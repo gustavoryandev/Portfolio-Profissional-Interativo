@@ -87,6 +87,14 @@ A interface é responsiva, bilíngue e respeita a preferência por movimento red
 
 Em produção, a Vercel atende as rotas API e serve a aplicação. No desenvolvimento, o plugin em server/devApi.js encaminha /api/chat e /api/contact aos mesmos handlers. O arquivo vercel.json direciona /chat à aplicação React.
 
+### Fontes dos projetos e da conversa
+
+Os 15 projetos têm um ID comum nas duas fontes. `src/data/perfil.json` guarda títulos, sinopses, tecnologias e links. `src/data/projectDossiers.js` guarda os fatos editoriais em português e inglês, a evidência de contribuição individual quando disponível e os nós dos diagramas. Uma alteração de autoria ou estado deve ser feita na fonte correspondente.
+
+O catálogo oferece o dossiê em todas as paletas. A Garagem, a Cidadela e Beyond conservam suas apresentações dimensionais. A navegação direta usa o ID do projeto, como em `/?project=car-rental#projetos`.
+
+Em perguntas sobre projetos, `server/projectContext.js` seleciona as fichas a partir da pergunta e, em uma continuação, do assunto anterior. O servidor acrescenta ao contexto da Gemini até três fichas no idioma do turno. A consulta funciona desde a primeira mensagem. Se a geração falhar durante uma pergunta identificável sobre um único projeto, o fluxo de recuperação pode apresentar a ficha local junto ao aviso de indisponibilidade.
+
 ## Capturas de tela
 
 **Portfólio no desktop**
@@ -188,6 +196,9 @@ O package.json não define um script npm test. Execute as suítes existentes dir
     npm run build
 
 ## Documentação
+
+
+As referências abaixo incluem material histórico da pasta local `docs/`. O resumo versionado para um checkout novo está na passagem de sessão.
 
 - [Astra Arcade e recordes locais](docs/astra-arcade.md)
 - [Configuração do contato](docs/contact-email.md)
