@@ -117,3 +117,7 @@ test-results/
 
 # Documentação interna mantida apenas localmente
 /docs/
+
+# Documentos locais do Codex
+/AGENTS.md
+/SESSION_HANDOFF.md
