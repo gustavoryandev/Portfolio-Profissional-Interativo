@@ -14,8 +14,8 @@
   html {
     scroll-behavior: auto;
   }
-  /* Only explicitly marked dimensional artwork runs on mobile. */
-  #root, #root *:where(:not([data-rick-motion], [data-rick-motion] *)), #root *::before, #root *::after, #root dialog::backdrop {
+  /* Allow the themed openings while keeping ordinary mobile surfaces still. */
+  #root, #root *:where(:not([data-rick-motion], [data-rick-motion] *, .heist-opening[data-still="false"], .heist-opening[data-still="false"] *)), #root *::before, #root *::after, #root dialog:not(.heist-opening[data-still="false"])::backdrop {
     animation: none !important;
   }
   #root, #root *:where(:not([data-rick-motion], [data-rick-motion] *)), #root *::before, #root *::after, #root dialog::backdrop {

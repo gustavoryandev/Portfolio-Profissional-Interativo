@@ -57,12 +57,18 @@
 .project-blueprint svg { width: 16px; height: 16px; }
 
 .dimension-project-details {
-  --dossier-fill: #172822;
-  --dossier-rule: #496442;
+  --dossier-fill: var(--panel-soft);
+  --dossier-rule: var(--line);
   border: 1px solid var(--dossier-rule);
   border-radius: 7px;
   background: var(--dossier-fill);
 }
+:root[data-theme="rick-morty"]:not([data-dimension="beyond-curve"]) .dimension-project-details {
+  --dossier-fill: #172822;
+  --dossier-rule: #496442;
+}
+.dossier-sheet .project-blueprint { color: var(--accent); background: var(--panel-soft); }
+.dossier-sheet .project-blueprint li { background: var(--panel); }
 :root[data-theme="rick-morty"][data-dimension="corrupted"] .dimension-project-details {
   --dossier-fill: #152e3e;
   --dossier-rule: #507387;
@@ -82,6 +88,7 @@
   list-style: none;
 }
 .dimension-project-details summary::-webkit-details-marker { display: none; }
+:root:not([data-theme="rick-morty"]) .dimension-project-details summary { color: var(--ink); }
 .dimension-project-details summary:hover { background: rgb(var(--palette-primary-rgb) / .08); }
 .dimension-project-details summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
 .dimension-project-details summary svg { flex-shrink: 0; }

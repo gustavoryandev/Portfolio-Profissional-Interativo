@@ -4,6 +4,7 @@ import {
   Mail, MessageCircle, Monitor, Search, ShoppingCart, Terminal, Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { localizedDossier, projectDossiers } from '../../data/projectDossiers.js';
 import './project-dossier.css';
 
 const blueprintIcons = {
@@ -12,7 +13,6 @@ const blueprintIcons = {
   list: List, lock: LockKeyhole, mail: Mail, screen: Monitor, search: Search,
   storage: Database, terminal: Terminal, users: Users,
 };
-const fields = ['problem', 'contribution', 'decision', 'status', 'result'];
 
 export function ProjectBlueprint({ nodes }) {
   const { t, i18n } = useTranslation();
@@ -28,22 +28,23 @@ export function ProjectBlueprint({ nodes }) {
   </figure>;
 }
 
-export function ProjectDossier({ dossier, citadel, open, onToggle }) {
+export function ProjectDossier({ projectId, title, dimensional, citadel, open, onToggle }) {
   const { t, i18n } = useTranslation();
-  const language = i18n.language.startsWith('en') ? 'en' : 'pt';
+  const dossier = projectDossiers[projectId];
+  const label = t(dimensional ? (citadel ? 'rick.dossier.report' : 'rick.dossier.archive') : 'projetos.dossier');
   const Icon = citadel ? ClipboardList : FolderOpen;
   return <details className="dimension-project-details" open={open} onToggle={onToggle}>
-    <summary>
+    <summary aria-label={`${label} — ${title}`}>
       <Icon size={16} aria-hidden="true" />
-      <span>{t(citadel ? 'rick.dossier.report' : 'rick.dossier.archive')}</span>
+      <span>{label}</span>
       <ChevronDown size={16} className="dossier-chevron" aria-hidden="true" />
     </summary>
-    <div className="dossier-sheet" data-rick-motion>
+    {open && <div className="dossier-sheet" data-rick-motion={dimensional || undefined}>
       <dl>
-        {fields.filter(field => dossier[field]).map(field => <div key={field}>
+        {Object.entries(localizedDossier(projectId, i18n.language)).map(([field, value]) => <div key={field}>
           <dt>{t(`rick.dossier.${field}`)}</dt>
           <dd>
-            {dossier[field][language]}
+            {value}
             {field === 'contribution' && dossier.contributionSource &&
               <a href={dossier.contributionSource} target="_blank" rel="noopener noreferrer">
                 {t('rick.dossier.evidence')} <ArrowUpRight size={12} aria-hidden="true" />
@@ -51,6 +52,7 @@ export function ProjectDossier({ dossier, citadel, open, onToggle }) {
           </dd>
         </div>)}
       </dl>
-    </div>
+      {!dimensional && dossier.blueprint && <ProjectBlueprint nodes={dossier.blueprint} />}
+    </div>}
   </details>;
 }

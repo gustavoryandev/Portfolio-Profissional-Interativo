@@ -58,6 +58,10 @@
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(var(--glass-sat));
   backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(var(--glass-sat));
 }
+.scroll-skills .glass-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 /* A janela externa já desfoca o fundo; cards internos só recebem o tom (evita blur empilhado). */
 .center-panel .glass-panel {
   -webkit-backdrop-filter: none;

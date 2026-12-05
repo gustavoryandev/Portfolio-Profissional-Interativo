@@ -30,8 +30,10 @@ Object.defineProperties(window.HTMLElement.prototype, {
   offsetHeight: { get() { return this.classList.contains('site-header') ? 80 : 590; } },
   offsetLeft: { get() { return [...this.parentElement.children].indexOf(this) * 320; } },
 });
+let stageReads = 0;
 window.HTMLElement.prototype.getBoundingClientRect = function () {
   if (this.id === 'projetos') return { top: 1000 - scrollY };
+  if (this.classList.contains('projects-pin')) stageReads++;
   return { height: this.classList.contains('projects-pin') ? 590 : 80 };
 };
 let nativeDirect;
@@ -41,6 +43,12 @@ const root = createRoot(document.getElementById('root'));
 await act(async () => root.render(<ProjectsScrollSection />));
 const section = document.getElementById('projetos');
 const track = section.querySelector('[data-projects-track]');
+const computedStyle = window.getComputedStyle.bind(window);
+let insetReads = 0;
+window.getComputedStyle = element => {
+  if (element === track) insetReads++;
+  return computedStyle(element);
+};
 const ids = () => children(track).map(node => node.dataset.projectId);
 const renderFrame = () => new Promise(resolve => setTimeout(resolve, 15));
 async function scroll(top) {
@@ -55,6 +63,8 @@ assert.deepEqual(ids().slice(0, 3), ['portfolio', 'car-rental', 'geosolar']);
 assert.equal(new Set(ids()).size, ids().length);
 await scroll(start);
 assert.equal(track.scrollLeft, 0);
+section.querySelector('[data-project-step="1"]').click();
+assert.equal(insetReads, 1, 'the 15 stops share the same track inset');
 await scroll(start - 32);
 section.querySelector('[data-project-step="-1"]').click();
 assert.equal(window.scrollY, start - 32, 'disabled previous does not pull the page into the pin');
@@ -110,9 +120,11 @@ await renderFrame();
 assert.equal(section.dataset.pinned, 'true', 'short desktop screens retain the mandatory horizontal pin');
 assert.equal(track.scrollLeft, oldLeft);
 desktop.matches = false;
+const readsBeforeNative = stageReads;
 window.dispatchEvent(new window.Event('resize'));
 await renderFrame();
 assert.equal(section.dataset.pinned, 'false');
+assert.equal(stageReads, readsBeforeNative, 'native scrolling does not measure unused pin height');
 const oldY = window.scrollY;
 key('End');
 assert.equal(window.scrollY, oldY, 'keyboard controls in native mode only scroll the rail');
@@ -130,6 +142,15 @@ assert.equal(nativeDirect, 'oficina-java');
 assert.equal(track.scrollLeft, run);
 
 const first = section.querySelector('[data-project-id="portfolio"]');
+const dossier = first.querySelector('details');
+assert.equal(dossier.open, false);
+await act(async () => { dossier.querySelector('summary').click(); await renderFrame(); });
+assert.equal(dossier.open, true);
+assert.equal(first.querySelector('.project-tile').dataset.detailsOpen, 'false', 'the regular summary and technologies keep their own mobile control');
+assert.ok(dossier.querySelector('dl dd'));
+assert.equal(dossier.querySelectorAll('.project-blueprint li').length, 3);
+await act(async () => { dossier.querySelector('summary').click(); await renderFrame(); });
+assert.equal(dossier.open, false);
 const techButton = first.querySelector('.project-tech-toggle');
 assert.equal(first.querySelectorAll('ul li').length, 3);
 await act(async () => techButton.click());

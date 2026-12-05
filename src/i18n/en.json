@@ -16,6 +16,7 @@
     "loading": "Loading résumé…"
   },
   "chat": {
+    "stopped": "Response stopped.",
     "surface": {
       "compact": "You’re in Compact Astra, the portfolio’s floating chat.",
       "full": "You’re in Full Astra, the dedicated chat page.",
@@ -615,6 +616,7 @@
     "erro": "❌ Failed to send message. Please try again."
   },
   "projetos": {
+    "dossier": "Project dossier",
     "heading": "My Projects",
     "subtitle": "Applications, studies and prototypes from my journey",
     "searchLabel": "Search projects",

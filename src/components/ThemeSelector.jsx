@@ -3,6 +3,8 @@ import { Palette } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ThemeContext, themes } from '../context/ThemeContext';
 import { isGaloTheme } from '../data/themes.js';
+import { REDUCED_MOTION_QUERY } from '../motionPreferences.js';
+import { useHeistOpening } from './heist/HeistExperience';
 import GaloCrest from './GaloCrest';
 import OptionMenu from './OptionMenu';
 
@@ -14,6 +16,7 @@ const groups = [
 export default function ThemeSelector() {
   const { t } = useTranslation();
   const { darkMode, theme = darkMode ? 'dark' : 'light', setTheme } = useContext(ThemeContext);
+  const openHeist = useHeistOpening();
 
   return <OptionMenu
     label={t('navbar.appearance.title')}
@@ -33,6 +36,9 @@ export default function ThemeSelector() {
       })),
     }))}
     value={theme}
-    onChange={setTheme}
+    onChange={selectedTheme => {
+      setTheme(selectedTheme);
+      if (!window.matchMedia?.(REDUCED_MOTION_QUERY).matches) openHeist?.(selectedTheme);
+    }}
   />;
 }

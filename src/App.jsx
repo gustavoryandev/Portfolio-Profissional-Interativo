@@ -33,7 +33,7 @@ export default function App() {
   const en = i18n.language.startsWith('en');
   const [route, setRoute] = useState(readRoute);
   const { path } = route;
-  const { setTheme, introScene } = useContext(ThemeContext) ?? {};
+  const { theme, setTheme, introScene } = useContext(ThemeContext) ?? {};
   const [lab] = useState(createLaboratory);
   const [actions] = useState(() => createAstraActionEngine({ lab, projectIds }));
   const [labHandoff, setLabHandoff] = useState(null);
@@ -169,6 +169,6 @@ export default function App() {
         arcade={full ? route.arcade : null} arcadeChallenge={route.challenge} onOpenArcade={openArcade} onCloseArcade={() => navigate('/chat')} /></Suspense>}
       {(full || opened) && <BeyondAchievement />}
     </dialog>
-    {showIntro && <AstraEntrance en={en} onFinish={finishIntro} />}
+    {showIntro && <AstraEntrance duration={theme === 'rick-morty' ? 2800 : 1600} en={en} onFinish={finishIntro} />}
   </AstraContext.Provider>;
 }

@@ -18,7 +18,7 @@ await build({
   format: 'esm',
   packages: 'external',
   jsx: 'automatic',
-  define: { 'import.meta.env': '{}' },
+  define: { 'import.meta.env': JSON.stringify({ VITE_RECAPTCHA_SITE_KEY: 'fixture-public-key' }) },
   logLevel: 'silent',
   plugins: [vitePublicUrls, {
     name: 'unused-pdf',
@@ -85,9 +85,9 @@ globalThis.fetch = async (_url, options) => {
 
 function streamResponse({ withFirstDelta = true } = {}) {
   const encoder = new TextEncoder();
+  let finished = false;
   return new Response(new ReadableStream({
     start(controller) {
-      let finished = false;
       const send = event => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       send({ type: 'meta', model: 'fixture' });
       if (withFirstDelta) send({ type: 'delta', text: 'STREAM_START ' });
@@ -102,6 +102,7 @@ function streamResponse({ withFirstDelta = true } = {}) {
         },
       };
     },
+    cancel() { finished = true; },
   }), { headers: { 'Content-Type': 'application/x-ndjson' } });
 }
 axios.defaults.adapter = async config => {
@@ -110,7 +111,7 @@ axios.defaults.adapter = async config => {
   return { data: { text: 'Resposta traduzida.' }, status: 200, statusText: 'OK', headers: {}, config };
 };
 
-const { App, ThemeProvider, HeistOpeningProvider, i18n, MessageBubble } = await import(output.href);
+const { App, ThemeProvider, HeistOpeningProvider, i18n, MessageBubble, SkillsGlobe } = await import(output.href);
 const { createRoot } = await import('react-dom/client');
 const { act } = await import('react');
 const $ = selector => document.querySelector(selector);
@@ -185,6 +186,31 @@ afterEach(async () => {
   if (root) {
     await act(async () => root.unmount());
     root = null;
+  }
+});
+
+test('the skills globe holds its pose during page scrolling and resumes afterwards', async () => {
+  const Observer = globalThis.IntersectionObserver;
+  const previousReducedMotion = reducedMotion;
+  reducedMotion = false;
+  globalThis.IntersectionObserver = undefined;
+  try {
+    root = createRoot(document.getElementById('root'));
+    await act(async () => root.render(React.createElement(SkillsGlobe, { skills: [{ nome: 'React' }] })));
+    const marker = $('li');
+    assert.ok(marker.style.transform);
+    window.dispatchEvent(new window.Event('scroll'));
+    const pose = marker.style.transform;
+    await new Promise(resolve => setTimeout(resolve, 65));
+    assert.equal(marker.style.transform, pose);
+    await until(() => marker.style.transform !== pose);
+    await click($('button'));
+    const pausedPose = marker.style.transform;
+    await new Promise(resolve => setTimeout(resolve, 65));
+    assert.equal(marker.style.transform, pausedPose);
+  } finally {
+    globalThis.IntersectionObserver = Observer;
+    reducedMotion = previousReducedMotion;
   }
 });
 
@@ -380,6 +406,31 @@ test('reply authorship stays with the original persona across a theme change dur
   assert.equal(finalAuthor, 'Birdperson');
 });
 
+test('the theme selector replays either Heist opening on every selection, including the active theme', async () => {
+  const dark = 'la-casa-de-papel-dark';
+  const light = 'la-casa-de-papel-light';
+  await mount('pt', '/chat', { theme: 'dark', reduce: false });
+  assert.equal($('.heist-opening'), null);
+  for (const theme of [dark, dark, light, light]) {
+    await click($('.astra-full .header-actions button[aria-haspopup="menu"]'));
+    await click($('.astra-full .option-menu-disclosure'));
+    await click($(`.astra-full [data-preview="${theme}"]`));
+    assert.equal($('.heist-opening[open]')?.dataset.variant, theme === dark ? 'heist' : 'plan');
+    assert.equal(document.documentElement.dataset.theme, theme);
+    await click($('.heist-opening-skip'));
+    assert.equal($('.heist-opening'), null);
+  }
+  await click($('.astra-full [data-preview="dark"]'));
+  assert.equal($('.heist-opening'), null);
+});
+
+test('choosing a Heist theme with reduced motion applies the palette without autoplay', async () => {
+  await mount('pt', '/chat', { theme: 'dark', reduce: true });
+  await click($('.astra-full [data-preview="la-casa-de-papel-light"]'));
+  assert.equal(document.documentElement.dataset.theme, 'la-casa-de-papel-light');
+  assert.equal($('.heist-opening'), null);
+});
+
 test('the Dalí mask switches Heist variants without changing the Professor or discarding history', async () => {
   const dark = 'la-casa-de-papel-dark';
   const light = 'la-casa-de-papel-light';
@@ -528,6 +579,74 @@ test('an error is displayed in the current locale without changing the request o
   assert.equal(requests[0].lang, 'en');
   assert.equal(completedReply('A resposta ficou incompleta.').querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
   assert.equal(translationRequests.length, 0);
+});
+
+test('stopping keeps received text and its author while the status follows the UI language', async () => {
+  await mount('pt');
+  await send('Explique um conceito.');
+  await click($('.chat-form [aria-label="Parar resposta"]'));
+  await until(() => completedReply('Resposta interrompida.'));
+  await act(async () => i18n.changeLanguage('en'));
+  const reply = completedReply('Response stopped.');
+  assert.ok(reply.textContent.includes('STREAM_START'));
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Birdperson');
+  assert.equal(translationRequests.length, 0);
+});
+
+test('a degraded NDJSON recovery replaces the preview and localizes without another model call', async () => {
+  await mount('en');
+  const stream = await send('Explain a project.');
+  const localizedText = { pt: 'A resposta ficou incompleta.', en: 'The answer is incomplete.' };
+  await act(async () => {
+    stream.push({ type: 'reset' });
+    stream.push({ type: 'meta', degraded: true, localizedText });
+    stream.finish(localizedText.en);
+  });
+  await until(() => completedReply(localizedText.en));
+  await act(async () => i18n.changeLanguage('pt'));
+  const reply = completedReply(localizedText.pt);
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
+  assert.ok(!reply.textContent.includes('STREAM_START'));
+  assert.equal(translationRequests.length, 0);
+});
+
+test('the Astra contact card reports which delivery succeeded when confirmation fails in either language', async () => {
+  await mount('pt');
+  nextResponses.push(() => Response.json({ response: '[CONTACT_FORM]' }));
+  await submit('Quero falar com o Gustavo.');
+  await until(() => $('.message-card form.contact-card'));
+  const form = $('.message-card form.contact-card');
+  const deliveries = [];
+  const previousFetch = globalThis.fetch;
+  window.grecaptcha = { ready: callback => callback(), execute: async () => 'fixture-token' };
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, '/api/contact');
+    const { kind } = JSON.parse(options.body);
+    deliveries.push(kind);
+    return kind === 'notification' ? Response.json({ ok: true }) : Response.json({ code: 'captcha_failed' }, { status: 403 });
+  };
+  try {
+    await act(async () => {
+      for (const [name, value] of Object.entries({ name: 'Local QA', email: 'qa@example.invalid', subject: 'Teste', message: 'Mensagem de teste local.' })) {
+        const input = form.elements.namedItem(name);
+        Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value);
+        input.dispatchEvent(new window.Event('input', { bubbles: true }));
+      }
+    });
+    await act(async () => {
+      form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    });
+    // The client spaces the two independent EmailJS templates by at least 1.1 s.
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1250)); });
+    assert.deepEqual(deliveries, ['notification', 'confirmation']);
+    assert.match(form.querySelector('[role="alert"]').textContent, /notificação para Gustavo já foi enviada/);
+    await act(async () => i18n.changeLanguage('en'));
+    assert.match(form.querySelector('[role="alert"]').textContent, /notification to Gustavo has already been sent/);
+    assert.equal(form.querySelector('fieldset').disabled, true);
+  } finally {
+    globalThis.fetch = previousFetch;
+    delete window.grecaptcha;
+  }
 });
 
 test('a Laboratory continuation retains its compact author and still needs review after moving to full Astra', async () => {

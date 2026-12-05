@@ -16,6 +16,7 @@
     "loading": "Carregando currículo…"
   },
   "chat": {
+    "stopped": "Resposta interrompida.",
     "surface": {
       "compact": "Você está na Astra compacta, a conversa flutuante do portfólio.",
       "full": "Você está na Astra completa, a página dedicada à conversa.",
@@ -615,6 +616,7 @@
     "erro": "❌ Falha ao enviar mensagem. Tente novamente."
   },
   "projetos": {
+    "dossier": "Dossiê do projeto",
     "heading": "Meus Projetos",
     "subtitle": "Aplicações, estudos e protótipos da minha trajetória",
     "sectionLabel": "PROJETOS",

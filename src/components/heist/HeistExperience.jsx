@@ -9,12 +9,20 @@ import { REDUCED_MOTION_QUERY } from '../../motionPreferences.js';
 const OpeningContext = createContext(null);
 const variantKey = theme => theme === HEIST_LIGHT ? 'heist.variant.light' : 'heist.variant.dark';
 
+export function useHeistOpening() {
+  return useContext(OpeningContext);
+}
+
 export function HeistOpeningProvider({ children }) {
   const { theme } = useContext(ThemeContext) ?? {};
   const [opening, setOpening] = useState(null);
-  const open = useCallback(opener => {
-    if (isHeistTheme(theme) && !document.hidden) setOpening({ theme, opener });
-  }, [theme]);
+  const open = useCallback((selectedTheme, opener) => {
+    if (!isHeistTheme(selectedTheme) || document.hidden) return;
+    try {
+      sessionStorage.setItem(`${selectedTheme}:opening-seen`, '1');
+    } catch { /* Playback also works when session storage is unavailable. */ }
+    setOpening(current => current?.theme === selectedTheme ? current : { theme: selectedTheme, opener });
+  }, []);
 
   const finish = useCallback(() => setOpening(null), []);
   useEffect(() => {
@@ -28,7 +36,7 @@ export function HeistOpeningProvider({ children }) {
 
 export function useHeistPortfolioOpening() {
   const { theme } = useContext(ThemeContext) ?? {};
-  const open = useContext(OpeningContext);
+  const open = useHeistOpening();
   const seen = useRef(new Set());
   useEffect(() => {
     if (!open || !isHeistTheme(theme) || window.location.pathname !== '/' || document.hidden || seen.current.has(theme)) return;
@@ -39,9 +47,8 @@ export function useHeistPortfolioOpening() {
     seen.current.add(theme);
     try {
       if (!forced && sessionStorage.getItem(storageKey)) return;
-      sessionStorage.setItem(storageKey, '1');
     } catch { /* Opening is still limited to once per mounted portfolio. */ }
-    open();
+    open(theme);
   }, [open, theme]);
 }
 
@@ -54,7 +61,7 @@ function HeistMask({ className }) {
 
 export function HeistHeaderBadge() {
   const { theme, setTheme } = useContext(ThemeContext) ?? {};
-  const open = useContext(OpeningContext);
+  const open = useHeistOpening();
   const { t } = useTranslation();
   if (!isHeistTheme(theme) || !open) return null;
   const companion = theme === HEIST_DARK ? HEIST_LIGHT : HEIST_DARK;
@@ -62,7 +69,7 @@ export function HeistHeaderBadge() {
   const label = canSwitch ? t('heist.opening.switch', { name: t(variantKey(companion)) }) : t('heist.opening.replay');
   return <button type="button" className="heist-mask-button" aria-label={label} title={label}
     aria-haspopup={canSwitch ? undefined : 'dialog'}
-    onClick={event => canSwitch ? setTheme(companion) : open(event.currentTarget)}>
+    onClick={event => canSwitch ? setTheme(companion) : open(theme, event.currentTarget)}>
     <HeistMask className="heist-mask-art" />
   </button>;
 }
@@ -79,7 +86,7 @@ export function HeistBackdrop({ theme }) {
 
 export function HeistOperationRecord({ onSectionLink }) {
   const { theme } = useContext(ThemeContext) ?? {};
-  const open = useContext(OpeningContext);
+  const open = useHeistOpening();
   const { t } = useTranslation();
   const recordKey = theme === HEIST_LIGHT ? 'heist.planRecord' : 'heist.record';
   return <details className="heist-record">
@@ -88,7 +95,7 @@ export function HeistOperationRecord({ onSectionLink }) {
       <p>{t(`${recordKey}.description`)}</p>
       <a href="#projetos" onClick={onSectionLink}>{t('heist.record.projects')}<ArrowUpRight size={14} aria-hidden="true" /></a>
       <a href="#laboratorio" onClick={onSectionLink}>{t('heist.record.lab')}<ArrowUpRight size={14} aria-hidden="true" /></a>
-      {open && <button type="button" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}>
+      {open && <button type="button" aria-haspopup="dialog" onClick={event => open(theme, event.currentTarget)}>
         <RotateCcw size={14} aria-hidden="true" />{t('heist.opening.replayFromRecord')}
       </button>}
     </div>

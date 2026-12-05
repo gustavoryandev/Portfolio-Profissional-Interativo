@@ -21,6 +21,7 @@ const copy = {
     provider_configuration: 'EmailJS could not authorize this submission. Please contact Gustavo directly by email.',
     network_error: 'You appear to be offline. Your message is preserved; reconnect and try again.',
     reference: 'Reference',
+    notificationSent: 'The notification to Gustavo has already been sent.',
   },
   pt: {
     title: 'Envie um e-mail', name: 'Seu nome', email: 'Seu e-mail', subject: 'Assunto', message: 'Mensagem',
@@ -39,6 +40,7 @@ const copy = {
     provider_configuration: 'O EmailJS não autorizou o envio. Entre em contato diretamente por e-mail.',
     network_error: 'Você parece estar sem conexão. Sua mensagem foi preservada; reconecte e tente novamente.',
     reference: 'Referência',
+    notificationSent: 'A notificação para Gustavo já foi enviada.',
   },
 };
 const empty = { name: '', email: '', subject: '', message: '', website: '' };
@@ -108,6 +110,7 @@ export default function ContactSection({ lang = 'pt', variant = 'chat', transmis
     <div ref={captchaRef} className="mt-4 max-w-full overflow-x-auto" />
     <div ref={statusRef} tabIndex={-1} role={status === 'error' ? 'alert' : 'status'} aria-live="polite" className="mt-4 break-words text-sm outline-none">
       {status === 'sent' && <CheckCircle className="mb-2 text-brand-400" aria-hidden="true" />}
+      {status === 'error' && result?.notificationSent && result.code !== 'confirmation_failed' && <p>{t.notificationSent}</p>}
       {status === 'loading' ? t.sending : status === 'sent' ? t.sent : status === 'error' ? t[result?.code] || t.error : ''}
       {result?.reference && <p className="mt-2 break-all">{t.reference}: {result.reference}</p>}
     </div>

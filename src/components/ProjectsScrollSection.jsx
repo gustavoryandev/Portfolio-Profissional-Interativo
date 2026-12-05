@@ -25,7 +25,7 @@ function connectTrack(section) {
 
   const bounds = () => section.getBoundingClientRect();
   const position = () => clamp(top - bounds().top, distance);
-  const slidePosition = slide => slide.offsetLeft - track.clientLeft - parseFloat(window.getComputedStyle(track).paddingLeft || '0');
+  const trackInset = () => track.clientLeft + parseFloat(window.getComputedStyle(track).paddingLeft || '0');
   const slides = () => [...track.querySelectorAll('[data-project-slide]')];
   const goTo = (left, movePage = pinned) => {
     const target = clamp(left, distance);
@@ -56,25 +56,37 @@ function connectTrack(section) {
   };
 
   function measure(reset = false) {
-    if (!track.clientWidth) return;
-    const sectionTop = bounds().top;
+    const width = track.clientWidth;
+    if (!width) return;
+    const nextDistance = Math.max(0, track.scrollWidth - width);
+    const willPin = desktop.matches && !reduced.matches && nextDistance > EPSILON;
+    const sectionTop = pinned || willPin ? bounds().top : 0;
     const inRun = pinned && sectionTop <= top + EPSILON && sectionTop >= top - distance - EPSILON;
-    top = (header?.offsetHeight ?? 0) + 16;
-    section.style.setProperty('--projects-pin-top', `${top}px`);
-    distance = Math.max(0, track.scrollWidth - track.clientWidth);
-    section.dataset.overflow = String(distance > EPSILON);
+    const nextTop = (header?.offsetHeight ?? 0) + 16;
+    if (nextTop !== top) section.style.setProperty('--projects-pin-top', `${nextTop}px`);
+    top = nextTop;
+    distance = nextDistance;
+    const overflow = String(distance > EPSILON);
+    if (section.dataset.overflow !== overflow) section.dataset.overflow = overflow;
     // The desktop stage has a viewport budget in CSS, independently of pinned state.
     // Never toggle pinning based on its measured height: doing so makes controls,
     // text wrapping and ResizeObserver feed back into each other at the boundary.
-    const height = stage.getBoundingClientRect().height;
-    pinned = desktop.matches && !reduced.matches && distance > EPSILON;
-    section.dataset.pinned = String(pinned);
-    section.style.height = pinned ? `${height + distance}px` : '';
+    pinned = willPin;
+    if (section.dataset.pinned !== String(pinned)) section.dataset.pinned = String(pinned);
+    section.style.height = pinned ? `${stage.getBoundingClientRect().height + distance}px` : '';
 
     // Only explicit navigation/filtering may move the document. Passive measuring
     // must not write scrollY, particularly after reaching either end of the rail.
-    if (reset) goTo(0, inRun);
-    update();
+    if (reset) {
+      goTo(0, inRun);
+      update();
+      return;
+    }
+    if (pinned) {
+      expectedLeft = clamp(top - sectionTop, distance);
+      if (Math.abs(track.scrollLeft - expectedLeft) >= 1) track.scrollLeft = expectedLeft;
+    }
+    showProgress();
   }
 
   function step(direction) {
@@ -82,7 +94,8 @@ function connectTrack(section) {
     const current = pinned ? position() : track.scrollLeft;
     const remaining = direction > 0 ? distance - current : current;
     if (remaining < EPSILON) return;
-    const stops = slides().map(slidePosition);
+    const inset = trackInset();
+    const stops = slides().map(slide => slide.offsetLeft - inset);
     const target = direction > 0 ? stops.find(left => left > current + EPSILON)
       : stops.findLast(left => left < current - EPSILON);
     goTo(target ?? (direction > 0 ? distance : 0));
@@ -101,7 +114,7 @@ function connectTrack(section) {
     event.preventDefault();
   }
   function reveal(slide, direct = false) {
-    const left = slidePosition(slide);
+    const left = slide.offsetLeft - trackInset();
     const current = pinned ? position() : track.scrollLeft;
     const outside = left < current - EPSILON || left + slide.offsetWidth > current + track.clientWidth + EPSILON;
     if (direct && !pinned) slide.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });

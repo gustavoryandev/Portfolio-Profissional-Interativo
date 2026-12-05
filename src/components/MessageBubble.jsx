@@ -246,11 +246,12 @@ function MessageBubble({ message, liveContext = {}, refreshing = [], onRefresh, 
     }).catch(() => { if (active) setTranslationFailed(true); });
     return () => { active = false; };
   }, [original, uiLanguage, needsTranslation, translations]);
-  const text = message.translationKey ? i18n.t(message.translationKey, { defaultValue: original })
+  const text = message.translationKey ? [message.partialText, i18n.t(message.translationKey, { defaultValue: original })].filter(Boolean).join('\n\n')
+    : message.degraded && message.localizedText?.[uiLanguage] ? message.localizedText[uiLanguage]
     : isUser || sourceLanguage === uiLanguage ? original : translations[uiLanguage] || original;
   const translating = needsTranslation && !translations[uiLanguage];
 
-  const segments = useMemo(() => (isUser ? [] : splitMessage(text)), [isUser, text]);
+  const segments = useMemo(() => (isUser ? [] : message.degraded ? [{ type: 'text', value: text }] : splitMessage(text)), [isUser, message.degraded, text]);
   const context = useMemo(() => mergeLiveContext(message?.context, liveContext), [message?.context, liveContext]);
   const hasCards = segments.some(segment => segment.type === 'card');
   const hasShareableCards = hasCards && segments.some(segment => segment.type === 'card' && segment.tag !== DESIGN_SYSTEM_CARD);

@@ -30,6 +30,65 @@ import perfil from '../data/perfil.json';
 import { isGaloTheme, isDimensionalTheme } from '../data/themes.js';
 import { BEYOND_CURVE } from '../data/rickDimensions.js';
 
+function PortfolioNavigation({ activeSection, en, onSectionLink }) {
+  const headerRef = useRef(null);
+  const [visibleSection, setVisibleSection] = useState(() => (
+    portfolioLinks.some(([id]) => id === activeSection) ? activeSection : 'inicio'
+  ));
+
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const page = header.closest('.scroll-portfolio');
+    const sections = portfolioLinks.map(([id]) => page.querySelector(`#${id}`));
+    let frame = null;
+    let headerHeight = 0;
+    let sectionTops = [];
+    let bottom = 0;
+
+    function updateSection() {
+      frame = null;
+      if (!headerHeight) return;
+      const y = window.scrollY;
+      const readingLine = y + Math.min(window.innerHeight, headerHeight + 17);
+      const section = y > 0 && y >= bottom ? sections.at(-1)
+        : sections[sectionTops.findLastIndex(top => top <= readingLine)];
+      setVisibleSection(section?.id ?? 'inicio');
+    }
+
+    function scheduleUpdate() {
+      if (frame === null) frame = requestAnimationFrame(updateSection);
+    }
+
+    function measure() {
+      headerHeight = header.offsetHeight;
+      page.style.setProperty('--portfolio-header-height', `${headerHeight}px`);
+      const y = window.scrollY;
+      sectionTops = sections.map(node => node.getBoundingClientRect().top + y);
+      bottom = document.documentElement.scrollHeight - window.innerHeight - 1;
+      scheduleUpdate();
+    }
+
+    measure();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', measure);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(header, { box: 'border-box' });
+    observer?.observe(page);
+    sections.forEach(node => observer?.observe(node, { box: 'border-box' }));
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', measure);
+      observer?.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <>
+    <Navbar ref={headerRef} portfolio activeSection={visibleSection} onSectionLink={onSectionLink} />
+    <MobileNav en={en} active={visibleSection} onSectionLink={onSectionLink} />
+  </>;
+}
+
 export default function PortfolioPage({ activeSection, projectFocus, onSectionLink }) {
   const { openAstra, openFull } = useAstra();
   const { theme, dimension, shipDeparted, markShipDeparted, introScene, crossing, effectsPaused } = useContext(ThemeContext) ?? {};
@@ -42,61 +101,13 @@ export default function PortfolioPage({ activeSection, projectFocus, onSectionLi
   const beyond = dimensional && dimension === BEYOND_CURVE;
   const { t, i18n } = useTranslation();
   const en = i18n.language.startsWith('en');
-  const pageRef = useRef(null);
   const heroRef = useRef(null);
   const heroActive = useCharacterActivity(heroRef, dimensional);
-  const headerRef = useRef(null);
-  const [visibleSection, setVisibleSection] = useState(() => (
-    portfolioLinks.some(([id]) => id === activeSection) ? activeSection : 'inicio'
-  ));
-
-  useLayoutEffect(() => {
-    const page = pageRef.current;
-    const header = headerRef.current;
-    const sections = portfolioLinks.map(([id]) => page.querySelector(`#${id}`));
-    let frame = null;
-
-    function updateSection() {
-      frame = null;
-      if (!header.offsetHeight) return;
-
-      const viewportHeight = window.innerHeight;
-      // Match the anchor clearance and allow for fractional scroll positions.
-      const readingLine = Math.min(viewportHeight, header.getBoundingClientRect().bottom + 17);
-      const atBottom = window.scrollY > 0 && window.scrollY + viewportHeight >= document.documentElement.scrollHeight - 1;
-      const section = atBottom ? sections.at(-1) : sections.findLast(node => node.getBoundingClientRect().top <= readingLine);
-      setVisibleSection(section?.id ?? 'inicio');
-    }
-
-    function scheduleUpdate() {
-      if (frame === null) frame = requestAnimationFrame(updateSection);
-    }
-
-    function measure() {
-      page.style.setProperty('--portfolio-header-height', `${header.offsetHeight}px`);
-      scheduleUpdate();
-    }
-
-    measure();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', measure);
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    observer?.observe(header, { box: 'border-box' });
-    observer?.observe(page);
-    return () => {
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', measure);
-      observer?.disconnect();
-      if (frame !== null) cancelAnimationFrame(frame);
-    };
-  }, []);
-
   const portrait = <img className="hero-photo" src="/perfil-foto.jpeg" alt={en ? 'Gustavo Ryan' : 'Foto de Gustavo Ryan'} width="572" height="777" fetchPriority="high" />;
-  return <div ref={pageRef} className="portfolio-app scroll-portfolio">
+  return <div className="portfolio-app scroll-portfolio">
     {dimensional && (beyond ? <MansionBackdrop /> : <DimensionalScene secret={secret} />)}
     <a className="skip-link" href="#main-content">{en ? 'Skip to content' : 'Pular para o conteúdo'}</a>
-    <Navbar ref={headerRef} portfolio activeSection={visibleSection} onSectionLink={onSectionLink} />
-    <MobileNav en={en} active={visibleSection} onSectionLink={onSectionLink} />
+    <PortfolioNavigation activeSection={activeSection} en={en} onSectionLink={onSectionLink} />
     <main id="main-content" tabIndex={-1} className="scroll-content">
       <section ref={heroRef} id="inicio" className="portfolio-hero" aria-labelledby="hero-title">
         {heist && <HeistBackdrop theme={theme} />}

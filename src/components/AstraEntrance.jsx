@@ -6,7 +6,7 @@ import useEntranceInteraction from '../hooks/useEntranceInteraction';
 import AstraAvatar from './AstraAvatar';
 import { useAssistantPersona } from '../context/AssistantAppearanceContext';
 
-export default function AstraEntrance({ en, onFinish }) {
+export default function AstraEntrance({ en, onFinish, duration = 1600 }) {
   const persona = useAssistantPersona('full');
   const { t } = useTranslation();
   const interaction = useEntranceInteraction();
@@ -15,14 +15,14 @@ export default function AstraEntrance({ en, onFinish }) {
 
   useEffect(() => {
     skipButton.current.focus({ preventScroll: true });
-    const timer = setTimeout(onFinish, 1600);
+    const timer = setTimeout(onFinish, duration);
     const skip = event => { if (event.key === 'Escape') onFinish(); };
     window.addEventListener('keydown', skip);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('keydown', skip);
     };
-  }, [onFinish]);
+  }, [onFinish, duration]);
 
   return (
     <main {...interaction} className="astra-entrance">

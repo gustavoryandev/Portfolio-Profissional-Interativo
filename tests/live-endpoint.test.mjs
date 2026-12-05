@@ -797,6 +797,9 @@ test('missing Gemini setup affects free questions on both surfaces and the same 
       assert.equal(result.code, 200);
       assert.equal(result.body.degraded, true);
       assert.equal(result.body.model, undefined);
+        assert.equal(result.body.response, result.body.localizedText[prompt.lang]);
+        assert.match(result.body.localizedText.pt, /não está configurado/);
+        assert.match(result.body.localizedText.en, /not configured/);
       assert.match(result.body.response, index === 0 ? /não está configurado/ : /not configured/);
     }
     const catalog = response();

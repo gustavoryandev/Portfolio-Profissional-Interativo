@@ -7,7 +7,13 @@ import { REDUCED_MOTION_QUERY } from '../motionPreferences';
 import useCharacterActivity from './rick/useCharacterActivity';
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-const spherePoint = (latitude, longitude) => [Math.cos(latitude) * Math.cos(longitude), Math.sin(latitude), Math.cos(latitude) * Math.sin(longitude)];
+// The wireframe is a fixed reference grid. Only the skill markers rotate.
+const globeGrid = <g transform="rotate(-9 300 250)">
+  <circle cx="300" cy="250" r="157" />
+  <path d="M143 250h314 M300 93v314" />
+  {[42, 82, 120, 148].map(radius => <ellipse key={radius} cx="300" cy="250" rx={radius} ry="157" />)}
+  {[-1, 0, 1].map(band => <ellipse key={band} cx="300" cy={250 + band * 78} rx={band ? 136 : 157} ry={band ? 14 : 18} />)}
+</g>;
 
 export default function SkillsGlobe(props) {
   const mobile = useMobileLayout();
@@ -17,7 +23,6 @@ export default function SkillsGlobe(props) {
 function InteractiveSkillsGlobe({ skills, en = false }) {
   const stage = useRef(null);
   const items = useRef([]);
-  const mesh = useRef(null);
   const angles = useRef({ x: -0.15, y: 0 });
   const targetAngles = useRef({ x: -0.15, y: 0 });
   const velocity = useRef({ x: 0, y: 0 });
@@ -34,17 +39,6 @@ function InteractiveSkillsGlobe({ skills, en = false }) {
     const radius = Math.sqrt(1 - y * y);
     return [Math.cos(index * GOLDEN_ANGLE) * radius, y, Math.sin(index * GOLDEN_ANGLE) * radius];
   }), [skills]);
-  const lines = useMemo(() => {
-    const result = [];
-    for (let latitude = -2; latitude <= 2; latitude++) {
-      result.push(Array.from({ length: 65 }, (_, i) => spherePoint(latitude * Math.PI / 6, i * Math.PI / 32)));
-    }
-    for (let longitude = 0; longitude < 12; longitude++) {
-      result.push(Array.from({ length: 33 }, (_, i) => spherePoint(-Math.PI / 2 + i * Math.PI / 32, longitude * Math.PI / 6)));
-    }
-    return result;
-  }, []);
-
   useEffect(() => {
     const query = window.matchMedia?.(REDUCED_MOTION_QUERY);
     const update = () => setReduced(query.matches);
@@ -56,6 +50,7 @@ function InteractiveSkillsGlobe({ skills, en = false }) {
     if (!active) return;
     let frame = 0;
     let previous = 0;
+    let scrollTimer = 0;
     let width = stage.current.clientWidth;
     let height = stage.current.clientHeight;
     const resize = new ResizeObserver(([entry]) => {
@@ -104,20 +99,33 @@ function InteractiveSkillsGlobe({ skills, en = false }) {
         element.style.opacity = String(0.32 + (z + 1) * 0.34);
         element.style.zIndex = String(Math.round((z + 1) * 100));
       });
-      mesh.current?.setAttribute('d', lines.map(line => line.map((point, index) => {
-        const [x, y] = project(point, 157);
-        return `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(' ')).join(' '));
       if (!still) schedule();
     };
     function schedule() {
-      if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+      if (!frame && !scrollTimer && !document.hidden) frame = requestAnimationFrame(draw);
     }
+    function suspendWhileScrolling() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = 0;
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrollTimer = 0;
+        schedule();
+      }, 140);
+    }
+    if (!still) window.addEventListener('scroll', suspendWhileScrolling, { passive: true });
     redraw.current = schedule;
     resize.observe(stage.current);
-    schedule();
-    return () => { cancelAnimationFrame(frame); resize.disconnect(); redraw.current = null; };
-  }, [points, lines, still, active]);
+    draw(performance.now());
+    return () => {
+      window.removeEventListener('scroll', suspendWhileScrolling);
+      window.clearTimeout(scrollTimer);
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      redraw.current = null;
+    };
+  }, [points, still, active]);
 
   const move = event => {
     const start = drag.current;
@@ -159,7 +167,7 @@ function InteractiveSkillsGlobe({ skills, en = false }) {
       drag.current = { x: event.clientX, y: event.clientY, time: event.timeStamp };
       event.currentTarget.setPointerCapture(event.pointerId);
     }} onPointerMove={move} onPointerUp={release} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}>
-      <svg className="pointer-events-none absolute inset-0 h-full w-full fill-none stroke-[var(--accent)] stroke-[0.7] opacity-[0.22]" viewBox="0 0 600 500" aria-hidden="true"><circle className="fill-[var(--panel-soft)] fill-opacity-50 stroke-opacity-40" cx="300" cy="250" r="163" /><path ref={mesh} /></svg>
+      <svg className="pointer-events-none absolute inset-0 h-full w-full fill-none stroke-[var(--accent)] stroke-[0.7] opacity-[0.22]" viewBox="0 0 600 500" aria-hidden="true"><circle className="fill-[var(--panel-soft)] fill-opacity-50 stroke-opacity-40" cx="300" cy="250" r="163" />{globeGrid}</svg>
       <ul className="m-0 list-none p-0" aria-label={en ? 'Technical skills' : 'Habilidades técnicas'}>
         {skills.map((skill, index) => <li ref={element => { items.current[index] = element; }} key={skill.nome} className="absolute left-1/2 top-1/2 flex flex-col items-center gap-[5px] whitespace-nowrap"><LanguageIcon name={skill.nome} size={32} className="pointer-events-none drop-shadow-[0_2px_5px_rgb(0_0_0_/_0.15)] max-[400px]:!h-[25px] max-[400px]:!w-[25px]" /><span className="rounded bg-[var(--panel)] px-[5px] py-0.5 text-[clamp(8px,1vw,11px)] font-semibold leading-[1.3] text-[var(--ink)]">{skill.nome}</span></li>)}
       </ul>

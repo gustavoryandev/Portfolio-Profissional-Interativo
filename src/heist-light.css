@@ -160,6 +160,13 @@
 }
 .heist-opening[data-variant="plan"] .heist-opening-skip:hover { background: var(--heist-document); }
 .heist-opening[data-still="true"] .heist-plan-sheet { display: none; }
+@media (width < 768px) and (prefers-reduced-motion: no-preference) {
+  .heist-plan-sheet { animation: heist-mobile-plan 1500ms cubic-bezier(.64, .03, .25, 1) both; }
+  @keyframes heist-mobile-plan {
+    0%, 28% { transform: translateY(0); }
+    to { transform: translateY(-102%); }
+  }
+}
 @media (prefers-reduced-motion: reduce) { .heist-plan-sheet { display: none; } }
 
 :root[data-theme="la-casa-de-papel-light"] .portfolio-app .site-header {

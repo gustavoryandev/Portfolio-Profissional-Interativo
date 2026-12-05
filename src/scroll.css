@@ -6,6 +6,12 @@
   overflow-x: clip;
 }
 .portfolio-app.scroll-portfolio { background-attachment: fixed; }
+@media (width < 768px) {
+  .portfolio-app.scroll-portfolio,
+  :root[data-custom-theme]:has(.scroll-portfolio) body {
+    background-attachment: scroll;
+  }
+}
 .brand-lockup .brand-title { margin: 0; color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: -.04em; }
 .scroll-nav {
   display: flex; align-items: center; gap: 3px; min-width: 0;
