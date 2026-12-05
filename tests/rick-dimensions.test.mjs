@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BEYOND_CURVE, beyondHintPersona, isBeyondCurveCommand, isBeyondHintQuestion, readRickDimension } from '../src/data/rickDimensions.js';
 import { themes } from '../src/data/themes.js';
+import { RICK_ARRIVAL_DURATION, RICK_INTRO_DURATION } from '../src/motionPreferences.js';
+
+test('Rick introductions reserve the full presentation time for each destination', () => {
+  assert.equal(RICK_INTRO_DURATION.garage, 3650);
+  assert.equal(RICK_INTRO_DURATION.citadel, 2850);
+  assert.equal(RICK_ARRIVAL_DURATION, 2850);
+});
 
 test('the secret command is an exact normalized utterance inside the Rick theme', () => {
   for (const command of ['Wubba Lubba Dub-Dub', 'Wubba Lubba Dub Dub', 'WubbaLubbaDubDub', 'Wabalaba dubdub',

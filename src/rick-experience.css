@@ -210,7 +210,7 @@
   pointer-events: none;
 }
 .dimension-ship {
-  --flight-time: 1.28s;
+  --flight-time: 2.48s;
   --flight-delay: 0s;
   --launch-x: 117%;
   --launch-y: -39%;
@@ -441,11 +441,11 @@
   background: repeating-linear-gradient(125deg, #bfac62 0 16px, #39453b 16px 32px);
 }
 .intro-airspace { position: absolute; inset: max(80px, 12%) 8% auto 52%; height: min(48%, 380px); overflow: clip; }
-.intro-spaceship { --flight-time: 1.12s; --flight-delay: 1.04s; position: absolute; width: min(65%, 390px, 51dvh); bottom: 12%; right: 9%; animation: garage-flyby var(--flight-time) var(--flight-delay) both; }
+.intro-spaceship { --flight-time: calc(var(--scene-duration) - 1.33s); --flight-delay: 1.04s; position: absolute; width: min(65%, 390px, 51dvh); bottom: 12%; right: 9%; animation: garage-flyby var(--flight-time) var(--flight-delay) both; }
 .intro-ground { position: absolute; inset: auto 8% 12% 52%; height: min(26%, 210px); overflow: clip; }
-.intro-pickle { position: absolute; width: 55px; height: 90px; bottom: 14%; left: 40%; animation: pickle-dash .43s 1.99s ease-in both; }
+.intro-pickle { position: absolute; width: 55px; height: 90px; bottom: 14%; left: 40%; animation: pickle-dash .43s calc(var(--scene-duration) - .46s) ease-in both; }
 .intro-pickle .series-character { width: 100%; height: 100%; }
-.intro-pickle > span:not(.series-character) { position: absolute; bottom: -10px; right: -8px; color: #c3c9a6; animation: screw-drop .31s 2.09s ease-in both; }
+.intro-pickle > span:not(.series-character) { position: absolute; bottom: -10px; right: -8px; color: #c3c9a6; animation: screw-drop .31s calc(var(--scene-duration) - .36s) ease-in both; }
 .intro-caption { position: absolute; left: max(24px, calc((100% - 1180px) / 2)); bottom: 12%; max-width: min(480px, 42%); padding: clamp(12px, 2vw, 24px); border: 4px solid #546457; border-radius: 12px; background: #08150f; color: #e7f7d8; box-shadow: 0 0 32px #91ce4b16; }
 .intro-caption small { display: block; margin-bottom: 7px; color: #b6dd8d; font: 11px ui-monospace, monospace; letter-spacing: .1em; }
 .intro-caption strong { display: block; font-size: clamp(21px, 3vw, 44px); letter-spacing: -.03em; }
@@ -459,7 +459,7 @@
 .intro-dock .intro-backdrop::after { background: linear-gradient(#0b203988, #0b2039df); }
 .intro-dock .intro-garage-door { display: none; }
 .intro-dock .intro-spaceship {
-  --flight-time: 1.17s; --flight-delay: 0s;
+  --flight-time: calc(var(--scene-duration) - .48s); --flight-delay: 0s;
   --hull-cue: landing-settle; --exhaust-cue: landing-thrust; --smoke-cue: landing-dust; --lamp-cue: landing-light;
   --approach-x: 48%; --approach-y: -53%;
   animation: citadel-land var(--flight-time) both;
@@ -476,7 +476,7 @@
   border: 1px solid #a3dbea8a;
   border-radius: 50%;
   background: radial-gradient(ellipse, #07101bd9 32%, #71a8b270 71%, transparent 74%);
-  animation: dock-contact 1.17s var(--rick-motion-ease) both;
+  animation: dock-contact calc(var(--scene-duration) - .48s) var(--rick-motion-ease) both;
 }
 .intro-dock .intro-caption { background: #0b1f2d; border-color: #62859b; }
 .intro-reception { position: absolute; right: 5%; bottom: 0; width: 110px; color: #d6e9f3; }
