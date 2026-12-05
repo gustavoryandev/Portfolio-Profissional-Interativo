@@ -287,7 +287,14 @@ html:has(.heist-opening[open]) { overflow: hidden; }
   }
   .heist-opening-frame { inset: 20px; }
   .heist-opening-skip { inset: auto 30px 30px auto; }
-  .heist-opening-shutters i { animation-duration: 1150ms; }
+  .heist-opening-shutters i {
+    width: 100%;
+    height: calc(50% + 1px);
+    animation: heist-mobile-shutter 1100ms cubic-bezier(.7, 0, .17, 1) 100ms both;
+  }
+  .heist-opening-shutters i:first-child { bottom: auto; border: 0; border-bottom: 2px solid #bd0b24; }
+  .heist-opening-shutters i:last-child { top: auto; border: 0; border-top: 2px solid #bd0b24; }
+  @keyframes heist-mobile-shutter { to { transform: translateY(var(--shutter-direction)); } }
   .heist-opening-frame span { box-shadow: none; --scan-distance: 89dvh; }
 }
 @media (prefers-reduced-motion: reduce) {

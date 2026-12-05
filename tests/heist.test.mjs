@@ -4,11 +4,32 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
+import postcss from 'postcss';
 import { assistantAppearance, assistantPersonaPresentation } from '../src/data/assistantPersonas.js';
 import { HEIST_DARK, HEIST_LIGHT } from '../src/data/heistThemes.js';
 import { themes } from '../src/data/themes.js';
 import { validateActions } from '../src/services/portfolioActions.js';
 import { assistantPersonaInstruction, isCharacterIntroduction, resolveAssistantPersona } from '../server/assistantPersona.js';
+
+test('mobile animation reset allows the moving Heist opening and still covers reduced motion', async () => {
+  const css = await readFile(new URL('../src/mobile.css', import.meta.url), 'utf8');
+  const dom = new JSDOM('<div id="root"><dialog class="heist-opening" data-still="false"><i></i></dialog></div>');
+  try {
+    const dialog = dom.window.document.querySelector('dialog');
+    const reset = [];
+    postcss.parse(css).walkDecls('animation', decl => {
+      if (decl.important && decl.value === 'none' && decl.parent.parent.params === '(width < 768px)') {
+        reset.push(...decl.parent.selectors.filter(selector => !selector.includes('::')));
+      }
+    });
+    for (const still of [false, true]) {
+      dialog.dataset.still = String(still);
+      for (const node of [dialog, dialog.firstElementChild]) {
+        assert.equal(reset.some(selector => node.matches(selector)), still);
+      }
+    }
+  } finally { dom.window.close(); }
+});
 
 test('O Assalto uses the existing theme slot and migrates directly before React', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
