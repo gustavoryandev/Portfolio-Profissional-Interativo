@@ -615,6 +615,7 @@
     "erro": "❌ Falha ao enviar mensagem. Tente novamente."
   },
   "projetos": {
+    "dossier": "Dossiê do projeto",
     "heading": "Meus Projetos",
     "subtitle": "Aplicações, estudos e protótipos da minha trajetória",
     "sectionLabel": "PROJETOS",

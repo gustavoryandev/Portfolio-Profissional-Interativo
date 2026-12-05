@@ -615,6 +615,7 @@
     "erro": "❌ Failed to send message. Please try again."
   },
   "projetos": {
+    "dossier": "Project dossier",
     "heading": "My Projects",
     "subtitle": "Applications, studies and prototypes from my journey",
     "searchLabel": "Search projects",

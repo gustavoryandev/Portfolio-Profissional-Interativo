@@ -1,6 +1,16 @@
 // Editorial facts from the catalog review in docs/github-projects.md and the linked commits.
 const text = (pt, en) => ({ pt, en });
 
+export const dossierFields = ['problem', 'contribution', 'decision', 'status', 'result'];
+
+export function localizedDossier(id, language) {
+  const dossier = projectDossiers[id];
+  if (!dossier || !Object.hasOwn(projectDossiers, id)) return null;
+  const lang = language?.startsWith('en') ? 'en' : 'pt';
+  return Object.fromEntries(dossierFields.filter(field => dossier[field]?.[lang])
+    .map(field => [field, dossier[field][lang]]));
+}
+
 export const projectDossiers = {
   portfolio: {
     problem: text('Reunir projetos, trajetória e formas de contato em uma interface que também aceite perguntas sobre o portfólio.', 'Bring projects, experience and ways to get in touch into an interface that also accepts questions about the portfolio.'),
@@ -81,7 +91,7 @@ export const projectDossiers = {
   },
   'car-rental': {
     problem: text('Modelar os dados de uma locadora, dos cadastros às solicitações, contratos e análises de crédito.', 'Model vehicle rental data, from account and vehicle records to requests, contracts and credit checks.'),
-    contribution: text('Implementei a migração Flyway com o esquema inicial do banco de locação.', 'I implemented the Flyway migration for the initial rental database schema.'),
+    contribution: text('Implementei a migração Flyway do esquema inicial de locação. Ela cria tabelas de contas, perfis de clientes, vínculos de emprego, veículos, solicitações, contratos de locação e crédito e histórico de status, com restrições e índices.', 'I implemented the Flyway migration for the initial rental schema. It creates tables for accounts, client profiles, employment, vehicles, requests, rental and credit contracts, and status history, with constraints and indexes.'),
     contributionSource: 'https://github.com/gustavoryandev/LABORATORIO-2-DIAW/commit/db93029f205310d8a69366660ad767949a9c1aee',
     decision: text('A base usa entidades Java e migrações SQL versionadas para PostgreSQL.', 'The foundation uses Java entities and versioned SQL migrations for PostgreSQL.'),
     status: text('Base em desenvolvimento, com modelagem UML, persistência e configuração inicial React/Vite.', 'Foundation in development, with UML models, persistence and an initial React/Vite setup.'),

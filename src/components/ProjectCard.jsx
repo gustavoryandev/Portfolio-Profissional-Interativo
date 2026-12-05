@@ -60,13 +60,14 @@ export default function ProjectCard({ project, onAskAstra, compact, featured }) 
   const description = projectContent(project, 'descricao', i18n.language, t);
   const dimensional = theme === 'rick-morty';
   const citadel = dimension === 'corrupted';
-  const dossier = dimensional ? projectDossiers[project.id] : undefined;
-  const expanded = dossier ? detailsOpen : descriptionOpen;
+  const dossier = projectDossiers[project.id];
+  const dimensionalDossier = dimensional && dossier;
+  const expanded = dimensionalDossier ? detailsOpen : descriptionOpen;
   const dimensionLabel = dimensional ? t(dimension === BEYOND_CURVE ? 'rick.beyond.archive' : citadel ? 'rick.archive' : 'rick.research') : undefined;
   const synopsis = description && <p id={descriptionId} className="mt-3" data-summary={compact && !expanded ? 'true' : undefined}>{description}</p>;
   return (
     <article className="project-tile glass-panel flex min-w-0 flex-col overflow-hidden" aria-labelledby={titleId} data-details-open={expanded} data-dimension-label={dimensionLabel}>
-      <ProjectPreview key={project.image?.src || 'empty'} image={project.image} title={title} dossier={dossier} scene={dimensionLabel
+      <ProjectPreview key={project.image?.src || 'empty'} image={project.image} title={title} dossier={dimensionalDossier} scene={dimensionLabel
         ? <ProjectMorty expanded={detailsOpen || descriptionOpen || showAll} label={dimensionLabel} />
         : null} />
       <div className="project-card-body flex flex-1 flex-col gap-5 p-5 sm:p-6">
@@ -77,14 +78,14 @@ export default function ProjectCard({ project, onAskAstra, compact, featured }) 
         </div>}
         <div className="project-card-copy">
           <h4 id={titleId}>{title}</h4>
-          {!dossier && synopsis}
-          {description && compact && !dossier && <button type="button" className="project-description-toggle" aria-expanded={descriptionOpen} aria-controls={`${descriptionId} ${techId}`}
+          {!dimensionalDossier && synopsis}
+          {description && compact && !dimensionalDossier && <button type="button" className="project-description-toggle" aria-expanded={descriptionOpen} aria-controls={`${descriptionId} ${techId}`}
             aria-label={t(descriptionOpen ? 'projetos.collapseDetailsLabel' : 'projetos.expandDetailsLabel', { title })}
             onClick={() => setDescriptionOpen(value => !value)}>{t(descriptionOpen ? 'projetos.collapseDetails' : 'projetos.expandDetails')}</button>}
         </div>
         {dossier && <>
-          <ProjectDossier dossier={dossier} citadel={citadel} open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} />
-          {synopsis && <div className="project-card-copy">{synopsis}</div>}
+          <ProjectDossier projectId={project.id} title={title} dimensional={dimensional} citadel={citadel} open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} />
+          {dimensional && synopsis && <div className="project-card-copy">{synopsis}</div>}
         </>}
         <div className="project-card-technologies">
           <ul id={techId} className="flex list-none flex-wrap gap-2 p-0" aria-label={t('projetos.technologies')}>
