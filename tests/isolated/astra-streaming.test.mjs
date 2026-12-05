@@ -381,6 +381,31 @@ test('reply authorship stays with the original persona across a theme change dur
   assert.equal(finalAuthor, 'Birdperson');
 });
 
+test('the theme selector replays either Heist opening on every selection, including the active theme', async () => {
+  const dark = 'la-casa-de-papel-dark';
+  const light = 'la-casa-de-papel-light';
+  await mount('pt', '/chat', { theme: 'dark', reduce: false });
+  assert.equal($('.heist-opening'), null);
+  for (const theme of [dark, dark, light, light]) {
+    await click($('.astra-full .header-actions button[aria-haspopup="menu"]'));
+    await click($('.astra-full .option-menu-disclosure'));
+    await click($(`.astra-full [data-preview="${theme}"]`));
+    assert.equal($('.heist-opening[open]')?.dataset.variant, theme === dark ? 'heist' : 'plan');
+    assert.equal(document.documentElement.dataset.theme, theme);
+    await click($('.heist-opening-skip'));
+    assert.equal($('.heist-opening'), null);
+  }
+  await click($('.astra-full [data-preview="dark"]'));
+  assert.equal($('.heist-opening'), null);
+});
+
+test('choosing a Heist theme with reduced motion applies the palette without autoplay', async () => {
+  await mount('pt', '/chat', { theme: 'dark', reduce: true });
+  await click($('.astra-full [data-preview="la-casa-de-papel-light"]'));
+  assert.equal(document.documentElement.dataset.theme, 'la-casa-de-papel-light');
+  assert.equal($('.heist-opening'), null);
+});
+
 test('the Dalí mask switches Heist variants without changing the Professor or discarding history', async () => {
   const dark = 'la-casa-de-papel-dark';
   const light = 'la-casa-de-papel-light';
