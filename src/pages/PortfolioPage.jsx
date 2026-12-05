@@ -55,16 +55,17 @@ export default function PortfolioPage({ activeSection, projectFocus, onSectionLi
     const header = headerRef.current;
     const sections = portfolioLinks.map(([id]) => page.querySelector(`#${id}`));
     let frame = null;
+    let headerHeight = 0;
+    let sectionTops = [];
+    let bottom = 0;
 
     function updateSection() {
       frame = null;
-      if (!header.offsetHeight) return;
-
-      const viewportHeight = window.innerHeight;
-      // Match the anchor clearance and allow for fractional scroll positions.
-      const readingLine = Math.min(viewportHeight, header.getBoundingClientRect().bottom + 17);
-      const atBottom = window.scrollY > 0 && window.scrollY + viewportHeight >= document.documentElement.scrollHeight - 1;
-      const section = atBottom ? sections.at(-1) : sections.findLast(node => node.getBoundingClientRect().top <= readingLine);
+      if (!headerHeight) return;
+      const y = window.scrollY;
+      const readingLine = y + Math.min(window.innerHeight, headerHeight + 17);
+      const section = y > 0 && y >= bottom ? sections.at(-1)
+        : sections[sectionTops.findLastIndex(top => top <= readingLine)];
       setVisibleSection(section?.id ?? 'inicio');
     }
 
@@ -73,7 +74,11 @@ export default function PortfolioPage({ activeSection, projectFocus, onSectionLi
     }
 
     function measure() {
-      page.style.setProperty('--portfolio-header-height', `${header.offsetHeight}px`);
+      headerHeight = header.offsetHeight;
+      page.style.setProperty('--portfolio-header-height', `${headerHeight}px`);
+      const y = window.scrollY;
+      sectionTops = sections.map(node => node.getBoundingClientRect().top + y);
+      bottom = document.documentElement.scrollHeight - window.innerHeight - 1;
       scheduleUpdate();
     }
 
@@ -83,6 +88,7 @@ export default function PortfolioPage({ activeSection, projectFocus, onSectionLi
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(header, { box: 'border-box' });
     observer?.observe(page);
+    sections.forEach(node => observer?.observe(node, { box: 'border-box' }));
     return () => {
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', measure);
