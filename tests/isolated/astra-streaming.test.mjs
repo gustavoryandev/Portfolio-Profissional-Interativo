@@ -85,9 +85,9 @@ globalThis.fetch = async (_url, options) => {
 
 function streamResponse({ withFirstDelta = true } = {}) {
   const encoder = new TextEncoder();
+  let finished = false;
   return new Response(new ReadableStream({
     start(controller) {
-      let finished = false;
       const send = event => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       send({ type: 'meta', model: 'fixture' });
       if (withFirstDelta) send({ type: 'delta', text: 'STREAM_START ' });
@@ -102,6 +102,7 @@ function streamResponse({ withFirstDelta = true } = {}) {
         },
       };
     },
+    cancel() { finished = true; },
   }), { headers: { 'Content-Type': 'application/x-ndjson' } });
 }
 axios.defaults.adapter = async config => {
@@ -527,6 +528,35 @@ test('an error is displayed in the current locale without changing the request o
   await until(() => completedReply('A resposta ficou incompleta.'));
   assert.equal(requests[0].lang, 'en');
   assert.equal(completedReply('A resposta ficou incompleta.').querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
+  assert.equal(translationRequests.length, 0);
+});
+
+test('stopping keeps received text and its author while the status follows the UI language', async () => {
+  await mount('pt');
+  await send('Explique um conceito.');
+  await click($('.chat-form [aria-label="Parar resposta"]'));
+  await until(() => completedReply('Resposta interrompida.'));
+  await act(async () => i18n.changeLanguage('en'));
+  const reply = completedReply('Response stopped.');
+  assert.ok(reply.textContent.includes('STREAM_START'));
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Birdperson');
+  assert.equal(translationRequests.length, 0);
+});
+
+test('a degraded NDJSON recovery replaces the preview and localizes without another model call', async () => {
+  await mount('en');
+  const stream = await send('Explain a project.');
+  const localizedText = { pt: 'A resposta ficou incompleta.', en: 'The answer is incomplete.' };
+  await act(async () => {
+    stream.push({ type: 'reset' });
+    stream.push({ type: 'meta', degraded: true, localizedText });
+    stream.finish(localizedText.en);
+  });
+  await until(() => completedReply(localizedText.en));
+  await act(async () => i18n.changeLanguage('pt'));
+  const reply = completedReply(localizedText.pt);
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
+  assert.ok(!reply.textContent.includes('STREAM_START'));
   assert.equal(translationRequests.length, 0);
 });
 

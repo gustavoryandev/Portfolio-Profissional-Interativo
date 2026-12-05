@@ -262,15 +262,15 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
     function reportFailure(cancelled) {
       if (!cancelled) setInput(current => current || query);
       const errorKey = persona ? `${persona.key}.error` : 'chat.erro';
-      const notice = cancelled
-        ? (requestLanguage.startsWith('en') ? 'Response stopped.' : 'Resposta interrompida.')
-        : t(errorKey, { lng: requestLanguage });
+      const noticeKey = cancelled ? 'chat.stopped' : errorKey;
+      const notice = t(noticeKey, { lng: requestLanguage });
+      const partialText = cancelled ? buffer?.getText() : undefined;
       updateHandoff(notice);
       appendMessage({
         id, sender: 'ai', author: replyAuthor, degraded: true, lang: requestLanguage,
         tone: cancelled ? undefined : 'error',
-        translationKey: cancelled ? undefined : errorKey,
-        text: cancelled ? [buffer?.getText(), notice].filter(Boolean).join('\n\n') : notice,
+        translationKey: noticeKey, partialText,
+        text: [partialText, notice].filter(Boolean).join('\n\n'),
       });
     }
 
@@ -351,6 +351,7 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
         author: replyAuthor,
         text: response,
         translationKey: data.translationKey,
+        localizedText: data.localizedText,
         context: data.liveContext,
         lang: replyLanguage,
         model: data.model,

@@ -39,13 +39,17 @@ export async function requestChatStream(payload, { signal: callerSignal, onEvent
     if (event.type === 'error') throw new Error(event.error || 'Chat stream failed');
     if (event.type === 'meta') {
       Object.assign(result, { model: event.model, chatContext: event.chatContext, liveContext: event.liveContext });
-      if (event.degraded === true) result.degraded = true;
+      if (event.degraded === true) {
+        result.degraded = true;
+        result.localizedText = event.localizedText;
+      }
     }
     if (event.type === 'context') result.liveContext = event.liveContext;
     if (event.type === 'reset') {
       text = '';
       delete result.actions;
       delete result.degraded;
+      delete result.localizedText;
     }
     if (event.type === 'actions') result.actions = event.actions;
     if (event.type === 'delta') {

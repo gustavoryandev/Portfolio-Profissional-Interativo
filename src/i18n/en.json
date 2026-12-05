@@ -16,6 +16,7 @@
     "loading": "Loading résumé…"
   },
   "chat": {
+    "stopped": "Response stopped.",
     "surface": {
       "compact": "You’re in Compact Astra, the portfolio’s floating chat.",
       "full": "You’re in Full Astra, the dedicated chat page.",
