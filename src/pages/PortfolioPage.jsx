@@ -30,29 +30,15 @@ import perfil from '../data/perfil.json';
 import { isGaloTheme, isDimensionalTheme } from '../data/themes.js';
 import { BEYOND_CURVE } from '../data/rickDimensions.js';
 
-export default function PortfolioPage({ activeSection, projectFocus, onSectionLink }) {
-  const { openAstra, openFull } = useAstra();
-  const { theme, dimension, shipDeparted, markShipDeparted, introScene, crossing, effectsPaused } = useContext(ThemeContext) ?? {};
-  const galo = isGaloTheme(theme);
-  const heist = isHeistTheme(theme);
-  const persona = useAssistantPersona();
-  const fullPersona = useAssistantPersona('full');
-  const dimensional = isDimensionalTheme(theme);
-  const secret = dimension === 'corrupted';
-  const beyond = dimensional && dimension === BEYOND_CURVE;
-  const { t, i18n } = useTranslation();
-  const en = i18n.language.startsWith('en');
-  const pageRef = useRef(null);
-  const heroRef = useRef(null);
-  const heroActive = useCharacterActivity(heroRef, dimensional);
+function PortfolioNavigation({ activeSection, en, onSectionLink }) {
   const headerRef = useRef(null);
   const [visibleSection, setVisibleSection] = useState(() => (
     portfolioLinks.some(([id]) => id === activeSection) ? activeSection : 'inicio'
   ));
 
   useLayoutEffect(() => {
-    const page = pageRef.current;
     const header = headerRef.current;
+    const page = header.closest('.scroll-portfolio');
     const sections = portfolioLinks.map(([id]) => page.querySelector(`#${id}`));
     let frame = null;
     let headerHeight = 0;
@@ -97,12 +83,31 @@ export default function PortfolioPage({ activeSection, projectFocus, onSectionLi
     };
   }, []);
 
-  const portrait = <img className="hero-photo" src="/perfil-foto.jpeg" alt={en ? 'Gustavo Ryan' : 'Foto de Gustavo Ryan'} width="572" height="777" fetchPriority="high" />;
-  return <div ref={pageRef} className="portfolio-app scroll-portfolio">
-    {dimensional && (beyond ? <MansionBackdrop /> : <DimensionalScene secret={secret} />)}
-    <a className="skip-link" href="#main-content">{en ? 'Skip to content' : 'Pular para o conteúdo'}</a>
+  return <>
     <Navbar ref={headerRef} portfolio activeSection={visibleSection} onSectionLink={onSectionLink} />
     <MobileNav en={en} active={visibleSection} onSectionLink={onSectionLink} />
+  </>;
+}
+
+export default function PortfolioPage({ activeSection, projectFocus, onSectionLink }) {
+  const { openAstra, openFull } = useAstra();
+  const { theme, dimension, shipDeparted, markShipDeparted, introScene, crossing, effectsPaused } = useContext(ThemeContext) ?? {};
+  const galo = isGaloTheme(theme);
+  const heist = isHeistTheme(theme);
+  const persona = useAssistantPersona();
+  const fullPersona = useAssistantPersona('full');
+  const dimensional = isDimensionalTheme(theme);
+  const secret = dimension === 'corrupted';
+  const beyond = dimensional && dimension === BEYOND_CURVE;
+  const { t, i18n } = useTranslation();
+  const en = i18n.language.startsWith('en');
+  const heroRef = useRef(null);
+  const heroActive = useCharacterActivity(heroRef, dimensional);
+  const portrait = <img className="hero-photo" src="/perfil-foto.jpeg" alt={en ? 'Gustavo Ryan' : 'Foto de Gustavo Ryan'} width="572" height="777" fetchPriority="high" />;
+  return <div className="portfolio-app scroll-portfolio">
+    {dimensional && (beyond ? <MansionBackdrop /> : <DimensionalScene secret={secret} />)}
+    <a className="skip-link" href="#main-content">{en ? 'Skip to content' : 'Pular para o conteúdo'}</a>
+    <PortfolioNavigation activeSection={activeSection} en={en} onSectionLink={onSectionLink} />
     <main id="main-content" tabIndex={-1} className="scroll-content">
       <section ref={heroRef} id="inicio" className="portfolio-hero" aria-labelledby="hero-title">
         {heist && <HeistBackdrop theme={theme} />}
