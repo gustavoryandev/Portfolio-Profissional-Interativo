@@ -111,7 +111,7 @@ axios.defaults.adapter = async config => {
   return { data: { text: 'Resposta traduzida.' }, status: 200, statusText: 'OK', headers: {}, config };
 };
 
-const { App, ThemeProvider, HeistOpeningProvider, i18n, MessageBubble } = await import(output.href);
+const { App, ThemeProvider, HeistOpeningProvider, i18n, MessageBubble, SkillsGlobe } = await import(output.href);
 const { createRoot } = await import('react-dom/client');
 const { act } = await import('react');
 const $ = selector => document.querySelector(selector);
@@ -186,6 +186,31 @@ afterEach(async () => {
   if (root) {
     await act(async () => root.unmount());
     root = null;
+  }
+});
+
+test('the skills globe holds its pose during page scrolling and resumes afterwards', async () => {
+  const Observer = globalThis.IntersectionObserver;
+  const previousReducedMotion = reducedMotion;
+  reducedMotion = false;
+  globalThis.IntersectionObserver = undefined;
+  try {
+    root = createRoot(document.getElementById('root'));
+    await act(async () => root.render(React.createElement(SkillsGlobe, { skills: [{ nome: 'React' }] })));
+    const marker = $('li');
+    assert.ok(marker.style.transform);
+    window.dispatchEvent(new window.Event('scroll'));
+    const pose = marker.style.transform;
+    await new Promise(resolve => setTimeout(resolve, 65));
+    assert.equal(marker.style.transform, pose);
+    await until(() => marker.style.transform !== pose);
+    await click($('button'));
+    const pausedPose = marker.style.transform;
+    await new Promise(resolve => setTimeout(resolve, 65));
+    assert.equal(marker.style.transform, pausedPose);
+  } finally {
+    globalThis.IntersectionObserver = Observer;
+    reducedMotion = previousReducedMotion;
   }
 });
 
