@@ -21,6 +21,20 @@ test('server rejects invalid v3 assessments before sending email', async t => {
       assert.equal(sent.accessToken, 'private');
       assert.equal(sent.template_id, 'me');
       assert.ok(!('g-recaptcha-response' in sent.template_params));
+      await handler({ method: 'POST', body: { ...body, kind: 'confirmation', 'g-recaptcha-response': 'fresh-token' } }, res);
+      const confirmation = JSON.parse(calls[3][1].body);
+      assert.equal(confirmation.template_id, 'sender');
+      assert.equal(confirmation.template_params.to_email, body.email);
+      assert.notEqual(sent.template_params.to_email, body.email);
     }
+  }
+  for (const key of ['RECAPTCHA_SECRET_KEY', 'EMAILJS_PRIVATE_KEY']) {
+    process.env[key] = '';
+    globalThis.fetch = () => assert.fail('unconfigured delivery must not reach a provider');
+    const res = { setHeader() {}, status(value) { this.code = value; return this; }, json(body) { this.body = body; } };
+    await handler({ method: 'POST', body }, res);
+    assert.equal(res.code, 503);
+    assert.equal(res.body.code, 'unavailable');
+    process.env[key] = keys[key];
   }
 });

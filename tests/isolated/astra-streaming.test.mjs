@@ -18,7 +18,7 @@ await build({
   format: 'esm',
   packages: 'external',
   jsx: 'automatic',
-  define: { 'import.meta.env': '{}' },
+  define: { 'import.meta.env': JSON.stringify({ VITE_RECAPTCHA_SITE_KEY: 'fixture-public-key' }) },
   logLevel: 'silent',
   plugins: [vitePublicUrls, {
     name: 'unused-pdf',
@@ -558,6 +558,45 @@ test('a degraded NDJSON recovery replaces the preview and localizes without anot
   assert.equal(reply.querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
   assert.ok(!reply.textContent.includes('STREAM_START'));
   assert.equal(translationRequests.length, 0);
+});
+
+test('the Astra contact card reports which delivery succeeded when confirmation fails in either language', async () => {
+  await mount('pt');
+  nextResponses.push(() => Response.json({ response: '[CONTACT_FORM]' }));
+  await submit('Quero falar com o Gustavo.');
+  await until(() => $('.message-card form.contact-card'));
+  const form = $('.message-card form.contact-card');
+  const deliveries = [];
+  const previousFetch = globalThis.fetch;
+  window.grecaptcha = { ready: callback => callback(), execute: async () => 'fixture-token' };
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, '/api/contact');
+    const { kind } = JSON.parse(options.body);
+    deliveries.push(kind);
+    return kind === 'notification' ? Response.json({ ok: true }) : Response.json({ code: 'captcha_failed' }, { status: 403 });
+  };
+  try {
+    await act(async () => {
+      for (const [name, value] of Object.entries({ name: 'Local QA', email: 'qa@example.invalid', subject: 'Teste', message: 'Mensagem de teste local.' })) {
+        const input = form.elements.namedItem(name);
+        Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value);
+        input.dispatchEvent(new window.Event('input', { bubbles: true }));
+      }
+    });
+    await act(async () => {
+      form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    });
+    // The client spaces the two independent EmailJS templates by at least 1.1 s.
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1250)); });
+    assert.deepEqual(deliveries, ['notification', 'confirmation']);
+    assert.match(form.querySelector('[role="alert"]').textContent, /notificação para Gustavo já foi enviada/);
+    await act(async () => i18n.changeLanguage('en'));
+    assert.match(form.querySelector('[role="alert"]').textContent, /notification to Gustavo has already been sent/);
+    assert.equal(form.querySelector('fieldset').disabled, true);
+  } finally {
+    globalThis.fetch = previousFetch;
+    delete window.grecaptcha;
+  }
 });
 
 test('a Laboratory continuation retains its compact author and still needs review after moving to full Astra', async () => {
