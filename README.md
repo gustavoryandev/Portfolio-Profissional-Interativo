@@ -89,9 +89,13 @@ Em produção, a Vercel atende as rotas API e serve a aplicação. No desenvolvi
 
 ### Fontes dos projetos e da conversa
 
-Os 15 projetos têm um ID comum nas duas fontes. `src/data/perfil.json` guarda títulos, sinopses, tecnologias e links. `src/data/projectDossiers.js` guarda os fatos editoriais em português e inglês, a evidência de contribuição individual quando disponível e os nós dos diagramas. Uma alteração de autoria ou estado deve ser feita na fonte correspondente.
+Os 16 projetos têm um ID comum nas duas fontes. `src/data/perfil.json` guarda títulos, sinopses, tecnologias e links. `src/data/projectDossiers.js` guarda os fatos editoriais em português e inglês, a evidência de contribuição individual quando disponível e os nós dos diagramas. Uma alteração de autoria ou estado deve ser feita na fonte correspondente.
 
 O catálogo oferece o dossiê em todas as paletas. A Garagem, a Cidadela e Beyond conservam suas apresentações dimensionais. A navegação direta usa o ID do projeto, como em `/?project=car-rental#projetos`.
+
+A central em `/#demos` abre depois da galeria. O canal 01 apresenta o portfólio e o canal 02 apresenta a plataforma GEOSOLAR da PUC Minas. A ficha da plataforma fica em `/?project=geosolar-platform#projetos`. O módulo acadêmico de autenticação conserva o endereço `/?project=geosolar#projetos`.
+
+Cada canal usa a captura local até o visitante escolher **Ao vivo**. A central consulta os cabeçalhos da publicação em `/api/demo-availability` ao iniciar a demonstração. A página incorporada do próprio portfólio oculta a central para impedir novas incorporações. Para atualizar as capturas, execute `node scripts/capture-demos.mjs` com o Chrome instalado. Com o Vite em execução, `node tests/browser/demo-center.mjs http://127.0.0.1:5173` exercita a central no navegador. Ambos aceitam a variável `CHROMIUM_PATH` para outro executável Chromium.
 
 Em perguntas sobre projetos, `server/projectContext.js` seleciona as fichas a partir da pergunta e, em uma continuação, do assunto anterior. O servidor acrescenta ao contexto da Gemini até três fichas no idioma do turno. A consulta funciona desde a primeira mensagem. Se a geração falhar durante uma pergunta identificável sobre um único projeto, o fluxo de recuperação pode apresentar a ficha local junto ao aviso de indisponibilidade.
 
