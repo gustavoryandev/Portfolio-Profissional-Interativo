@@ -1,4 +1,36 @@
 {
+  "demos": {
+    "titles": {
+      "garage": "TV Interdimensional",
+      "citadel": "Central de Transmissões Multiversais",
+      "beyond": "Frequências Além da Curva",
+      "bank": "Câmeras do Banco",
+      "monitor": "Central de Monitoramento",
+      "arena": "Telão da Arena",
+      "showcase": "Vitrine Interativa de Projetos"
+    },
+    "portfolio": "Portfólio Profissional Interativo",
+    "channel": "Canal {{number}} — {{title}}",
+    "previous": "Canal anterior",
+    "next": "Próximo canal",
+    "select": "Selecionar canal",
+    "mode": "Modo de visualização",
+    "capture": "Captura de tela",
+    "live": "Ao vivo",
+    "external": "Abrir em nova aba",
+    "repository": "Repositório",
+    "close": "Fechar",
+    "loading": "Carregando a aplicação…",
+    "liveHelp": "Se o site não aparecer, selecione Captura de tela ou abra a aplicação em nova aba.",
+    "frameTitle": "Aplicação interativa — {{title}}",
+    "skipFrame": "Pular a aplicação incorporada",
+    "offline": "A aplicação está indisponível. Exibindo a captura de tela.",
+    "blocked": "A incorporação está indisponível. Exibindo a captura de tela.",
+    "timeout": "A aplicação demorou para responder. Exibindo a captura de tela.",
+    "noCapture": "A captura está indisponível. Abra a aplicação em nova aba.",
+    "portfolioAlt": "Página inicial do portfólio de Gustavo Ryan, com apresentação e retrato.",
+    "geoAlt": "Página inicial do GEOSOLAR com acesso à simulação de economia de energia solar."
+  },
   "resume": {
     "title": "Currículo",
     "pages_one": "{{count}} página",
@@ -667,8 +699,6 @@
     "astraPrompt": "Qual foi a contribuição do Gustavo no projeto {{title}}?",
     "portfolio_proj_title": "Portfólio Interativo IA Generativa",
     "portfolio_proj_desc": "Portfólio em React, Tailwind CSS e Vercel Serverless Functions que simula um chat de IA (Gemini API) com renderização dinâmica de cards visuais.",
-    "geosolar_proj_title": "GEOSOLAR - Sistema de Autenticação",
-    "geosolar_proj_desc": "Módulo de segurança em Java (Spring Boot) e Thymeleaf para mapeamento de potencial solar, aplicando arquitetura MVC.",
     "carrinho_proj_title": "Carrinho de Compras em Java",
     "carrinho_proj_desc": "Sistema de gestão de caixa e carrinho de compras orientado a objetos em Java."
   },

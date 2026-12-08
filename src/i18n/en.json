@@ -1,4 +1,36 @@
 {
+  "demos": {
+    "titles": {
+      "garage": "Interdimensional TV",
+      "citadel": "Multiversal Broadcast Center",
+      "beyond": "Frequencies Beyond the Curve",
+      "bank": "Bank Surveillance Cameras",
+      "monitor": "Monitoring Center",
+      "arena": "Arena Big Screen",
+      "showcase": "Interactive Project Showcase"
+    },
+    "portfolio": "Interactive Professional Portfolio",
+    "channel": "Channel {{number}} — {{title}}",
+    "previous": "Previous channel",
+    "next": "Next channel",
+    "select": "Select channel",
+    "mode": "Viewing mode",
+    "capture": "Screenshot",
+    "live": "Live",
+    "external": "Open in new tab",
+    "repository": "Repository",
+    "close": "Close",
+    "loading": "Loading the application…",
+    "liveHelp": "If the site does not appear, choose Screenshot or open the application in a new tab.",
+    "frameTitle": "Interactive application — {{title}}",
+    "skipFrame": "Skip the embedded application",
+    "offline": "The application is unavailable. Showing the screenshot.",
+    "blocked": "Embedding is unavailable. Showing the screenshot.",
+    "timeout": "The application took too long to respond. Showing the screenshot.",
+    "noCapture": "The screenshot is unavailable. Open the application in a new tab.",
+    "portfolioAlt": "Gustavo Ryan’s portfolio homepage with his introduction and portrait.",
+    "geoAlt": "GEOSOLAR homepage with the option to estimate solar energy savings."
+  },
   "resume": {
     "title": "Résumé",
     "pages_one": "{{count}} page",
@@ -667,8 +699,6 @@
     "astraPrompt": "What did Gustavo contribute to the {{title}} project?",
     "portfolio_proj_title": "Interactive AI Portfolio",
     "portfolio_proj_desc": "Portfolio built with React, Tailwind CSS, and Vercel Serverless Functions simulating an AI chat (Gemini API) with dynamic visual cards.",
-    "geosolar_proj_title": "GEOSOLAR - Auth System",
-    "geosolar_proj_desc": "Security module built with Java (Spring Boot) and Thymeleaf for solar potential mapping using MVC architecture.",
     "carrinho_proj_title": "CLI Shopping Cart in Java",
     "carrinho_proj_desc": "Object-oriented checkout and shopping cart management system in Java."
   },
