@@ -47,7 +47,8 @@ test('typed dossier questions send only the requested editorial facts in either 
     for (const [id, pt, en] of [
       ['car-rental', 'Qual o escopo da migração do ROTA?', 'What is the scope of the ROTA migration?'],
       ['snakepy', 'Qual foi a contribuição individual de Gustavo no SnakePy?', 'What did Gustavo contribute to SnakePy?'],
-      ['geosolar', 'Quais telas foram desenvolvidas no GEOSOLAR?', 'Which screens were built for GEOSOLAR?'],
+      ['geosolar-platform', 'Quais telas foram desenvolvidas no GEOSOLAR?', 'Which screens were built for GEOSOLAR?'],
+      ['geosolar', 'Como funciona o LoginPucDiaw?', 'How does LoginPucDiaw work?'],
       ['clima-api', 'Qual é o estado atual do ClimaAPI?', 'What is the current state of ClimaAPI?'],
     ]) {
       for (const lang of ['pt', 'en']) for (const surface of ['compact', 'full']) {
@@ -63,6 +64,10 @@ test('typed dossier questions send only the requested editorial facts in either 
           assert.equal(instruction.includes(dossier.problem[lang]), otherId === id, otherId);
         }
         for (const fact of Object.values(localizedDossier(id, lang))) assert.ok(instruction.includes(fact));
+        if (id === 'geosolar-platform') {
+          const project = profile.projetos.find(entry => entry.id === id);
+          assert.ok(instruction.includes(project.demoUrl) && instruction.includes(project.githubUrl));
+        }
         assert.match(instruction, /Perguntas sobre um projeto específico ou teoria de programação não autorizam o card/);
       }
     }
@@ -75,7 +80,7 @@ test('typed dossier questions send only the requested editorial facts in either 
 
 test('project selection covers both catalog languages, comparisons and scoped follow-ups', () => {
   const projects = profile.projetos;
-  assert.equal(projects.length, 15);
+  assert.equal(projects.length, 16);
   assert.deepEqual(projects.map(p => p.id).sort(), Object.keys(projectDossiers).sort());
   const select = (question, previous = '') => projectsForQuestion(projects, question, previous).map(p => p.id);
   for (const p of projects) for (const lang of ['pt', 'en']) assert.deepEqual(select(p.titulo[lang]), [p.id]);

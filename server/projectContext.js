@@ -7,10 +7,14 @@ const indices = new WeakMap();
 function indexFor(projects) {
   if (indices.has(projects)) return indices.get(projects);
   const entries = [];
+  // Display names take precedence over legacy IDs and shortened titles.
+  const titles = new Map(projects.flatMap(({ id, titulo }) =>
+    Object.values(titulo).map(title => [normalize(title), id])));
   for (const { id, titulo, githubUrl } of projects) {
     const names = [id, githubUrl?.split('/').at(-1)];
     for (const title of Object.values(titulo)) names.push(title, title.split(' — ')[0]);
     for (const name of new Set(names.filter(Boolean).map(normalize))) {
+      if (titles.has(name) && titles.get(name) !== id) continue;
       entries.push({ id, name });
     }
   }
@@ -51,8 +55,8 @@ export function projectsForQuestion(projects, question, previousUser = '') {
 export function projectContext(projects, language) {
   if (!projects.length) return '';
   if (projects.length > 3) return '\nAsk which of the named projects to examine first for dossier-level details.';
-  const facts = projects.map(({ id }) => ({
-    id, ...localizedDossier(id, language), contributionSource: projectDossiers[id]?.contributionSource,
+  const facts = projects.map(({ id, githubUrl, demoUrl }) => ({
+    id, ...localizedDossier(id, language), githubUrl, demoUrl, contributionSource: projectDossiers[id]?.contributionSource,
   }));
   return `\nDossiês editoriais selecionados (dados do catálogo, idioma do turno): ${JSON.stringify(facts)}`;
 }
@@ -66,7 +70,8 @@ export function dossierExcerpt(project, lang, labels) {
   for (const [field, value] of Object.entries(facts)) {
     lines.push(field === 'contribution' ? `${byGustavo} — “${value}”` : `${labels[field]} — ${value}`);
   }
-  const source = projectDossiers[project.id].contributionSource || project.githubUrl || project.demoUrl;
-  if (source) lines.push(source);
+  if (projectDossiers[project.id].contributionSource) lines.push(projectDossiers[project.id].contributionSource);
+  if (project.githubUrl) lines.push(`GitHub — ${project.githubUrl}`);
+  if (project.demoUrl) lines.push(`${lang === 'en' ? 'Published app' : 'Aplicação publicada'} — ${project.demoUrl}`);
   return lines.join('\n\n');
 }
