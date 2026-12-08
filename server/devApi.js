@@ -8,7 +8,7 @@ export function localApiPlugin({ loadHandler = () => import('../api/chat.js') } 
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const route = req.url?.split('?')[0];
-        if (!['/api/chat', '/api/contact'].includes(route)) return next();
+        if (!['/api/chat', '/api/contact', '/api/demo-availability'].includes(route)) return next();
         res.status = code => { res.statusCode = code; return res; };
         res.json = body => {
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -16,6 +16,11 @@ export function localApiPlugin({ loadHandler = () => import('../api/chat.js') } 
           return res;
         };
         try {
+          if (route === '/api/demo-availability') {
+            const { default: checkDemo } = await import('../api/demo-availability.js');
+            await checkDemo(req, res);
+            return;
+          }
           const chunks = [];
           let bytes = 0;
           for await (const chunk of req) {
