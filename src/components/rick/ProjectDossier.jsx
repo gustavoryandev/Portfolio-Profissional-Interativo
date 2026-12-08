@@ -28,8 +28,9 @@ export function ProjectBlueprint({ nodes }) {
   </figure>;
 }
 
-export function ProjectDossier({ projectId, title, dimensional, citadel, open, onToggle }) {
+export function ProjectDossier({ project, title, dimensional, citadel, open, onToggle }) {
   const { t, i18n } = useTranslation();
+  const projectId = project.id;
   const dossier = projectDossiers[projectId];
   const label = t(dimensional ? (citadel ? 'rick.dossier.report' : 'rick.dossier.archive') : 'projetos.dossier');
   const Icon = citadel ? ClipboardList : FolderOpen;
@@ -52,6 +53,10 @@ export function ProjectDossier({ projectId, title, dimensional, citadel, open, o
           </dd>
         </div>)}
       </dl>
+      {project.demoUrl && <div className="dossier-sources">
+        <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">{t('demos.external')} ↗</a>
+        {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">{t('demos.repository')} ↗</a>}
+      </div>}
       {!dimensional && dossier.blueprint && <ProjectBlueprint nodes={dossier.blueprint} />}
     </div>}
   </details>;

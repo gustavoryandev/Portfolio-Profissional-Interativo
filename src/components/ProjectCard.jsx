@@ -84,7 +84,7 @@ export default function ProjectCard({ project, onAskAstra, compact, featured }) 
             onClick={() => setDescriptionOpen(value => !value)}>{t(descriptionOpen ? 'projetos.collapseDetails' : 'projetos.expandDetails')}</button>}
         </div>
         {dossier && <>
-          <ProjectDossier projectId={project.id} title={title} dimensional={dimensional} citadel={citadel} open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} />
+          <ProjectDossier project={project} title={title} dimensional={dimensional} citadel={citadel} open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} />
           {dimensional && synopsis && <div className="project-card-copy">{synopsis}</div>}
         </>}
         <div className="project-card-technologies">
