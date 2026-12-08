@@ -1,4 +1,5 @@
 import useRickThemeMusic from '../hooks/useRickThemeMusic';
+import { isEmbeddedPortfolio } from '../data/demoPresentation';
 import useRickExploration from '../hooks/useRickExploration';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isGaloTheme, isDimensionalTheme, legacyThemeIds, themePalettes, themes } from '../data/themes.js';
@@ -190,10 +191,10 @@ export function ThemeProvider({ children }) {
       anthem.current.pause();
       anthem.current.currentTime = 0;
     }
-    if (nextTheme === 'rick-morty') selectMusic(selectedDimension.current, !wasRick);
+    if (nextTheme === 'rick-morty') selectMusic(selectedDimension.current, !wasRick && !isEmbeddedPortfolio());
     else if (wasRick) stopMusic();
 
-    if (isGalo && !wasGalo) playAnthem();
+    if (isGalo && !wasGalo && !isEmbeddedPortfolio()) playAnthem();
   }, [introScene, markShipDeparted, playAnthem, selectMusic, stopMusic]);
 
   const arrive = useCallback((next, withDock = false) => {
@@ -236,7 +237,7 @@ export function ThemeProvider({ children }) {
     if (destination === BEYOND_CURVE && !unlocked.current) return false;
     tripLocked.current = true;
     if (destination === BEYOND_CURVE || selectedDimension.current === BEYOND_CURVE) {
-      selectMusic(destination, true, extended && !direct ? .48 : 1);
+      selectMusic(destination, !isEmbeddedPortfolio(), extended && !direct ? .48 : 1);
     }
     setAchievementVisible(false);
     if (introScene === 'garage') markShipDeparted();
@@ -304,7 +305,9 @@ export function ThemeProvider({ children }) {
     else delete root.dataset.dimension;
     root.classList.toggle('dark', darkMode);
     root.toggleAttribute('data-custom-theme', Boolean(palette.name));
-    try { localStorage.setItem('theme', theme); localStorage.setItem(RICK_DIMENSION_KEY, dimension); } catch { /* The palette still works without storage. */ }
+    if (!isEmbeddedPortfolio()) {
+      try { localStorage.setItem('theme', theme); localStorage.setItem(RICK_DIMENSION_KEY, dimension); } catch { /* The palette still works without storage. */ }
+    }
     if (scrollPosition.current) {
       const { left, top, section, sectionTop } = scrollPosition.current;
       // A taller mobile dock can shift all sections below the hero.
