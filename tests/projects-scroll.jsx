@@ -59,12 +59,13 @@ async function scroll(top) {
 const run = track.scrollWidth - track.clientWidth;
 assert.equal(section.dataset.pinned, 'true');
 assert.equal(parseFloat(section.style.height), 590 + run);
-assert.deepEqual(ids().slice(0, 3), ['portfolio', 'car-rental', 'geosolar']);
+assert.deepEqual(ids().slice(0, 3), ['portfolio', 'car-rental', 'geosolar-platform']);
+assert.ok(ids().indexOf('geosolar') >= 3, 'the authentication project retains its catalog link');
 assert.equal(new Set(ids()).size, ids().length);
 await scroll(start);
 assert.equal(track.scrollLeft, 0);
 section.querySelector('[data-project-step="1"]').click();
-assert.equal(insetReads, 1, 'the 15 stops share the same track inset');
+assert.equal(insetReads, 1, 'all stops share the same track inset');
 await scroll(start - 32);
 section.querySelector('[data-project-step="-1"]').click();
 assert.equal(window.scrollY, start - 32, 'disabled previous does not pull the page into the pin');

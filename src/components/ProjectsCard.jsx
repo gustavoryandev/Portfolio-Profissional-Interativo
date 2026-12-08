@@ -8,8 +8,8 @@ import ScrollReveal from './ui/ScrollReveal';
 import { projectContent } from '../data/projectContent';
 
 const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const FEATURED_IDS = ['portfolio', 'terminal-portfolio', 'pokedex', 'geosolar', 'secure-login', 'github-profile'];
-const SHOWCASE_IDS = ['portfolio', 'car-rental', 'geosolar'];
+const FEATURED_IDS = ['portfolio', 'terminal-portfolio', 'pokedex', 'geosolar-platform', 'car-rental', 'github-profile'];
+const SHOWCASE_IDS = ['portfolio', 'car-rental', 'geosolar-platform'];
 
 export default function ProjectsCard({ reveal = false, showcase = false, preview = false, onViewAll, projectFocus, onAskAstra, onResultsChange }) {
   const { t, i18n } = useTranslation();
