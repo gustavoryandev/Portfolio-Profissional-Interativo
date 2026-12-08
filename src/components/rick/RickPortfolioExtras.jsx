@@ -1,13 +1,11 @@
 import { useContext, useState } from 'react';
-import { BookOpen, ChevronDown, CircuitBoard, Clapperboard, Database, IdCard, Terminal, Tv, Wrench } from 'lucide-react';
+import { BookOpen, ChevronDown, CircuitBoard, Clapperboard, Database, IdCard, Terminal, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ThemeContext } from '../../context/ThemeState';
 import { discoveries } from '../../hooks/useRickExploration';
 import { BEYOND_CURVE_TRACK, RICK_THEME_TRACK } from '../../services/rickThemeMusic';
 import { BEYOND_CURVE } from '../../data/rickDimensions';
 import { resumeUrl } from '../../data/resume';
-import { projectContent } from '../../data/projectContent';
-import OptionMenu from '../OptionMenu';
 import perfil from '../../data/perfil.json';
 import SceneBackdrop from './SceneBackdrop';
 import { useReducedSceneMotion } from './sceneAssets';
@@ -41,42 +39,6 @@ export function CitadelCredential() {
       <a href={`https://github.com/${perfil.github}`} target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href={perfil.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a href={resumeUrl(i18n.language)} download>{t('navbar.baixarCv')}</a>
-    </div>
-  </Fold>;
-}
-
-const demonstrationIds = ['portfolio', 'geosolar'];
-const demonstrations = demonstrationIds.map(id => perfil.projetos.find(project => project.id === id && project.image?.src)).filter(Boolean);
-
-export function InterdimensionalTV({ onSectionLink }) {
-  const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [channel, setChannel] = useState(demonstrations[0]?.id);
-  const selected = demonstrations.find(project => project.id === channel) ?? demonstrations[0];
-  if (!selected) return null;
-  const title = projectContent(selected, 'titulo', i18n.language, t);
-  return <Fold icon={Tv} label={t('rick.extras.tv.title')} className="rick-tv" onToggle={event => setOpen(event.currentTarget.open)}>
-    <div className="rick-tv-controls">
-      <span className="rick-tv-channel-label">{t('rick.extras.tv.channel')}</span>
-      <OptionMenu
-        label={t('rick.extras.tv.channel')}
-        triggerLabel={`${t('rick.extras.tv.channel')}: ${title}`}
-        triggerClassName="rick-tv-channel"
-        triggerContent={<><span>{title}</span><ChevronDown size={16} aria-hidden="true" /></>}
-        groups={[{ options: demonstrations.map(project => ({ id: project.id, label: projectContent(project, 'titulo', i18n.language, t) })) }]}
-        value={channel}
-        onChange={setChannel}
-        width={360}
-      />
-    </div>
-    {open && <figure key={channel} className="rick-tv-screen" data-rick-motion>
-      <img src={selected.image.src} alt={selected.image.altKey ? t(selected.image.altKey) : t('projetos.previewAlt', { title })} decoding="async" />
-      <figcaption>{t('rick.extras.tv.capture', { title })}</figcaption>
-    </figure>}
-    <div className="rick-extra-links">
-      <a href={`/?project=${selected.id}#projetos`} onClick={onSectionLink}>{t('rick.extras.tv.project')}</a>
-      {selected.demoUrl && <a href={selected.demoUrl}>{t('projetos.viewDemo')}</a>}
-      {selected.githubUrl && <a href={selected.githubUrl} target="_blank" rel="noopener noreferrer">{t('projetos.viewProject')}</a>}
     </div>
   </Fold>;
 }

@@ -23,7 +23,9 @@ import PortraitPortal from '../components/rick/PortraitPortal';
 import DimensionalScene, { MansionBackdrop } from '../components/DimensionalScene';
 import { PortfolioShip } from '../components/rick/DimensionShip';
 import useCharacterActivity from '../components/rick/useCharacterActivity';
-import { CitadelCredential, InterdimensionalTV, RickExtraArchive, RickObjects } from '../components/rick/RickPortfolioExtras';
+import { CitadelCredential, RickExtraArchive, RickObjects } from '../components/rick/RickPortfolioExtras';
+import DemoCenter from '../components/DemoCenter';
+import { isEmbeddedPortfolio } from '../data/demoPresentation';
 import DimensionAstraSignal from '../components/DimensionAstraSignal';
 import { CitadelWindows, GarageWorkbench, CitadelReception } from '../components/RickDimensionExperience';
 import perfil from '../data/perfil.json';
@@ -89,7 +91,7 @@ function PortfolioNavigation({ activeSection, en, onSectionLink }) {
   </>;
 }
 
-export default function PortfolioPage({ activeSection, projectFocus, onSectionLink }) {
+export default function PortfolioPage({ activeSection, projectFocus, onSectionLink, visible = true }) {
   const { openAstra, openFull } = useAstra();
   const { theme, dimension, shipDeparted, markShipDeparted, introScene, crossing, effectsPaused } = useContext(ThemeContext) ?? {};
   const galo = isGaloTheme(theme);
@@ -180,7 +182,7 @@ export default function PortfolioPage({ activeSection, projectFocus, onSectionLi
         </ScrollReveal>
       </section>
       <ProjectsScrollSection projectFocus={projectFocus} />
-      {dimensional && <InterdimensionalTV onSectionLink={onSectionLink} />}
+      {visible && !isEmbeddedPortfolio() && <DemoCenter theme={theme} dimension={dimension} onSectionLink={onSectionLink} />}
       <CodePlayground />
       <section id="habilidades" className="scroll-section" aria-labelledby="skills-title">
         <ScrollReveal><p className="section-eyebrow">04 / {en ? 'TOOLKIT' : 'TECNOLOGIAS'}</p><h2 id="skills-title">{en ? 'What I build with.' : 'Com o que eu construo.'}</h2></ScrollReveal>

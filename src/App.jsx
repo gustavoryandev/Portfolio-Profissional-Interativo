@@ -156,7 +156,7 @@ export default function App() {
   if (!['/', '/chat'].includes(path)) return <main className="route-loading"><h1>404</h1><a href="/">{en ? 'Back to portfolio' : 'Voltar ao portfólio'}</a></main>;
   return <AstraContext.Provider value={{ lab, actions, labHandoff, setLabHandoff, actionUi,
     openAstra, openFull, returnPortfolio: event => { event.preventDefault(); close(); navigate('/'); } }}>
-    <div hidden={full} inert={Boolean(introScene)}>{portfolioVisited.current && <PortfolioIntro en={en}><PortfolioPage activeSection={route.section || 'inicio'} projectFocus={route.project || route.technology ? route : null} onSectionLink={followSectionLink} /></PortfolioIntro>}
+    <div hidden={full} inert={Boolean(introScene)}>{portfolioVisited.current && <PortfolioIntro en={en}><PortfolioPage visible={!full} activeSection={route.section || 'inicio'} projectFocus={route.project || route.technology ? route : null} onSectionLink={followSectionLink} /></PortfolioIntro>}
       {!full && !opened && <BeyondAchievement />}
     </div>
     <dialog inert={showIntro || Boolean(introScene)} style={showIntro ? { visibility: 'hidden' } : undefined} ref={dialog} role={full ? 'main' : undefined} className={`astra-shell ${full ? 'astra-shell-full' : 'astra-shell-modal'}`} aria-label={persona ? (en ? `Conversation with ${assistantName}` : `Conversa com ${assistantName}`) : (en ? 'Astra conversation' : 'Conversa com a Astra')} onCancel={() => setOpened(false)} onKeyDown={trapFocus}
