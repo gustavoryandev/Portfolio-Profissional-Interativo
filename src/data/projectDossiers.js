@@ -31,6 +31,15 @@ export const projectDossiers = {
     result: text('O catálogo inclui os 151 Pokémon de Kanto, com busca, filtro por tipo e comparação de atributos.', 'The catalog includes all 151 Kanto Pokémon, with search, type filters and stat comparison.'),
     blueprint: [['cloud', 'PokéAPI', 'PokéAPI'], ['list', 'Pokédex', 'Pokédex'], ['storage', 'Capturados', 'Caught']],
   },
+  'geosolar-platform': {
+    problem: text('A equipe da PUC Minas criou o GEOSOLAR para quem precisa decidir se vale a pena instalar painéis solares em um imóvel e encontrar profissionais para a instalação.', 'The PUC Minas team built GEOSOLAR for property owners deciding whether solar panels are worth installing and looking for installers.'),
+    contribution: text('Implementei o controlador REST de simulações solares em Spring Boot.', 'I implemented the Spring Boot REST controller for solar simulations.'),
+    contributionSource: 'https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8243100-mentalist/commit/1fe45a5fed03a6c20db2daa411d35c196310910f',
+    decision: text('O frontend React consulta uma API Spring Boot com persistência em MongoDB. A estimativa de geração usa PVGIS, com NASA POWER como fonte alternativa, e o cálculo da economia considera a tarifa da concessionária.', 'The React frontend calls a Spring Boot API backed by MongoDB. Generation estimates use PVGIS with NASA POWER as a fallback, and savings calculations use the local utility tariff.'),
+    status: text('Projeto acadêmico em grupo com aplicação publicada. O simulador aceita visitantes e o histórico de simulações exige uma conta.', 'Published academic team project. Visitors can run a simulation and account holders can save their results.'),
+    result: text('O formulário reúne localização, consumo e dados do imóvel. O relatório em PDF apresenta painéis, geração, custo, economia e retorno estimados. Um diretório permite filtrar profissionais por serviço, região e avaliação.', 'The form collects location, consumption and property details. The PDF report covers panel count, generation, cost, savings and estimated payback. A directory lets visitors filter installers by service, region and rating.'),
+    blueprint: [['screen', 'Imóvel e consumo', 'Property and usage'], ['cloud', 'Dados solares', 'Solar data'], ['chart', 'Viabilidade', 'Feasibility']],
+  },
   geosolar: {
     problem: text('Construir a interface acadêmica de acesso e recuperação de senha do GEOSOLAR.', 'Build the academic GEOSOLAR sign-in and password recovery interface.'),
     decision: text('Controladores MVC servem as páginas Thymeleaf e o envio de e-mail fica em um serviço próprio.', 'MVC controllers serve Thymeleaf pages and email delivery is handled in its own service.'),

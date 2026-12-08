@@ -231,12 +231,13 @@
     "categoria": "fullstack",
     "tipo": "project",
     "image": { "src": "/portfolio-interativo-ia.png" },
-    "githubUrl": null,
+    "githubUrl": "https://github.com/gustavoryandev/Portfolio-Profissional-Interativo",
     "chavesI18n": {
       "titulo": "projetos.portfolio_proj_title",
       "descricao": "projetos.portfolio_proj_desc"
     },
-    "demoUrl": "/"
+    "demoUrl": "https://gustavoryan.vercel.app",
+    "demoChannel": { "number": 1, "embeddable": true, "capture": "/demos/portfolio.jpg", "titleKey": "demos.portfolio", "altKey": "demos.portfolioAlt" }
   },
   {
     "id": "github-profile",
@@ -279,6 +280,21 @@
     "githubUrl": "https://github.com/gustavoryandev/PokedexReact-Vite"
   },
   {
+    "id": "geosolar-platform",
+    "titulo": { "pt": "GEOSOLAR", "en": "GEOSOLAR" },
+    "descricao": {
+      "pt": "Simulador solar desenvolvido em equipe na PUC Minas. A partir do endereço, do consumo e do telhado, estima a geração, o investimento e o prazo de retorno. Também ajuda a encontrar profissionais de instalação.",
+      "en": "A solar feasibility tool built by a team at PUC Minas. It estimates generation, investment and payback from the address, energy usage and roof characteristics, and helps homeowners find installers."
+    },
+    "techs": ["React", "Java", "Spring Boot", "MongoDB", "Vite", "Tailwind CSS"],
+    "categoria": "fullstack",
+    "tipo": "project",
+    "image": { "src": "/demos/geosolar.jpg", "altKey": "demos.geoAlt" },
+    "githubUrl": "https://github.com/ICEI-PUC-Minas-PMGES-TI/pmg-es-2026-2-ti2-8243100-mentalist",
+    "demoUrl": "https://geo-solar.vercel.app",
+    "demoChannel": { "number": 2, "embeddable": true }
+  },
+  {
     "id": "geosolar",
     "titulo": {
       "pt": "GEOSOLAR — Interface de Autenticação",
@@ -299,11 +315,7 @@
     "categoria": "fullstack",
     "tipo": "project",
     "image": { "src": "/geosolar-login.png" },
-    "githubUrl": "https://github.com/gustavoryandev/LoginPucDiaw",
-    "chavesI18n": {
-      "titulo": "projetos.geosolar_proj_title",
-      "descricao": "projetos.geosolar_proj_desc"
-    }
+    "githubUrl": "https://github.com/gustavoryandev/LoginPucDiaw"
   },
   {
     "id": "snakepy",
