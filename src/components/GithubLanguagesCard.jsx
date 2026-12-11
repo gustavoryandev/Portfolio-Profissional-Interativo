@@ -1,3 +1,4 @@
+import { localeFor } from '../i18n/languages.js';
 import { CardShell, CardHeader } from './ui/CardShell';
 import LanguageIcon from './LanguageIcon';
 import { useId, useMemo } from 'react';
@@ -30,6 +31,16 @@ const copy = {
     note: 'Code bytes summed across owned public repositories (forks excluded).',
     unavailable: 'Language data is unavailable at the moment.',
     empty: 'No languages in public repositories yet.',
+  },
+  es: {
+    title: "Idiomas más utilizados",
+    count: n => `${n} lenguajes en los repositorios públicos`,
+    countOne: "1 lenguaje en los repositorios públicos",
+    others: n => `+ ${n} más`,
+    barLabel: "Distribución de idiomas",
+    note: "Código de bytes resumidos entre los repositorios públicos de propiedad (se excluyen las horquillas).",
+    unavailable: "Los datos de lenguajes no están disponibles por el momento.",
+    empty: "Aún no hay lenguajes registrados en los repositorios públicos.",
   },
 };
 
@@ -68,7 +79,7 @@ function groupRest(items, limit, othersLabel) {
 
 export default function GithubLanguages({ context, lang = 'pt' }) {
   const t = copy[lang] || copy.pt;
-  const locale = lang === 'en' ? 'en-US' : 'pt-BR';
+  const locale = localeFor(lang);
 
   const fmtCount = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const fmtPercent = useMemo(

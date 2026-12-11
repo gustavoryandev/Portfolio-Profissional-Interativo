@@ -1,3 +1,4 @@
+import { supportedLanguage } from '../i18n/languages.js';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CheckCircle, LoaderCircle, Mail, Radio, Send } from 'lucide-react';
 import { submitContact } from '../services/contact.js';
@@ -10,7 +11,7 @@ const copy = {
     send: 'Send message', sending: 'Verifying and sending…', retry: 'Try again',
     captcha_failed: 'Verification was not completed. Please allow Google reCAPTCHA and try again in one minute. If you already received a confirmation, do not resend.',
     sent: 'Your message was sent and a confirmation email is on its way. Please check your inbox and spam folder.',
-    note: 'You will receive an email confirming receipt of your message.',
+    note: 'You will receive a confirmation by email. The form uses Google reCAPTCHA for verification and EmailJS for delivery.',
     validation_error: 'Check the fields: name (2–100 characters), subject (3–160), message (10–5,000), and a valid email address.',
     error: 'We could not complete your submission. Your message is preserved. Please try again later.',
     confirmation_failed: 'Your message was sent to Gustavo, but the confirmation email failed. Try again to send only the confirmation.',
@@ -23,13 +24,32 @@ const copy = {
     reference: 'Reference',
     notificationSent: 'The notification to Gustavo has already been sent.',
   },
+  es: {
+    title: "Envíame un correo electrónico", name: "Tu nombre", email: "Tu correo electrónico", subject: "Asunto", message: "Mensaje",
+    transmission: "Enviar una transmisión por correo electrónico",
+    send: "Enviar mensaje", sending: "Verificando y enviando…", retry: "Reintentar",
+    captcha_failed: "La verificación quedó incompleta. Permite que se ejecute Google reCAPTCHA y vuelve a intentarlo en un minuto. Si ya recibiste la confirmación, evita reenviar el mensaje.",
+    sent: "Enviamos tu mensaje y el correo de confirmación está en camino. Revisa la bandeja de entrada y el correo no deseado.",
+    note: 'Recibirás una confirmación por correo. El formulario usa Google reCAPTCHA para verificar el envío y EmailJS para entregar el mensaje.',
+    validation_error: "Revisa el nombre (2–100 caracteres), el asunto (3–160), el mensaje (10–5000) y la dirección de correo electrónico.",
+    error: "No pudimos completar el envío. Tu mensaje sigue en el formulario. Inténtalo más tarde.",
+    confirmation_failed: "Enviamos tu mensaje a Gustavo, pero falló el correo de confirmación. Si reintentas, solo se enviará la confirmación.",
+    delivery_unknown: "No pudimos verificar la entrega. Revisa tu bandeja de entrada o contacta directamente a Gustavo con la referencia que aparece abajo. El reenvío está desactivado para evitar duplicados.",
+    rate_limited: "Demasiados intentos. Espera antes de volver a intentarlo (hasta una hora).",
+    in_progress: "Este mensaje ya se está procesando. Espera unos segundos y vuelve a intentarlo para consultar el estado.",
+    unavailable: "El servicio de correo no está disponible. Puedes escribirle directamente a Gustavo.",
+    provider_configuration: "EmailJS no pudo autorizar este envío. Escríbele directamente a Gustavo.",
+    network_error: "Parece que no tienes conexión. Tu mensaje sigue en el formulario. Vuelve a conectarte e inténtalo de nuevo.",
+    reference: "Referencia",
+    notificationSent: "La notificación a Gustavo ya ha sido enviada.",
+  },
   pt: {
     title: 'Envie um e-mail', name: 'Seu nome', email: 'Seu e-mail', subject: 'Assunto', message: 'Mensagem',
     transmission: 'Enviar uma transmissão por e-mail',
     send: 'Enviar mensagem', sending: 'Verificando e enviando…', retry: 'Tentar novamente',
     captcha_failed: 'A verificação não foi concluída. Permita o Google reCAPTCHA e tente novamente em um minuto. Se já recebeu a confirmação, não reenvie.',
     sent: 'Sua mensagem foi enviada e um e-mail de confirmação está a caminho. Confira sua caixa de entrada e spam.',
-    note: 'Você receberá um e-mail confirmando o recebimento da mensagem.',
+    note: 'Você receberá uma confirmação por e-mail. O formulário usa Google reCAPTCHA na verificação e EmailJS na entrega.',
     validation_error: 'Confira os campos: nome (2–100 caracteres), assunto (3–160), mensagem (10–5.000) e um e-mail válido.',
     error: 'Não foi possível concluir o envio. Sua mensagem foi preservada. Tente novamente mais tarde.',
     confirmation_failed: 'Sua mensagem foi enviada ao Gustavo, mas a confirmação falhou. Tente novamente para enviar apenas a confirmação.',
@@ -46,7 +66,7 @@ const copy = {
 const empty = { name: '', email: '', subject: '', message: '', website: '' };
 
 export default function ContactSection({ lang = 'pt', variant = 'chat', transmission = false }) {
-  const language = lang.startsWith('en') ? 'en' : 'pt';
+  const language = supportedLanguage(lang) ?? 'pt';
   const t = copy[language];
   const id = useId();
   const [fields, setFields] = useState(empty);
@@ -85,7 +105,7 @@ export default function ContactSection({ lang = 'pt', variant = 'chat', transmis
   }
 
   const Icon = transmission ? Radio : Mail;
-  return <form onSubmit={handleSubmit} aria-labelledby={`${id}-title`} aria-busy={status === 'loading'}
+  return <form noValidate onSubmit={handleSubmit} aria-labelledby={`${id}-title`} aria-busy={status === 'loading'}
     data-rick-transmission={transmission ? status : undefined}
     className={`portfolio-card contact-card card-surface mt-2 w-full min-w-0 p-5 sm:p-6 ${variant === 'chat' ? 'max-w-md' : ''}`}>
     <div className="mb-4 flex items-center gap-3"><Icon size={24} className="shrink-0 text-brand-400" aria-hidden="true" />

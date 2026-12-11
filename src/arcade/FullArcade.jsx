@@ -1,3 +1,4 @@
+import { languageIndex } from '../i18n/languages.js';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BarChart3, ChevronDown, ChevronLeft, Gamepad2, Pause, Play, RotateCcw, Sparkles, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import OptionMenu from '../components/OptionMenu';
@@ -9,15 +10,16 @@ import './arcade.css';
 
 const icons = { up: ArrowUp, down: ArrowDown, left: ArrowLeft, right: ArrowRight };
 const visualKey = 'astra-arcade-visual';
-const visualModes = { classic: ['Clássico', 'Classic'], astra: ['Tema Astra', 'Astra Theme'] };
+const visualModes = { classic: ['Clássico', 'Classic', "Clásico"], astra: ['Tema Astra', 'Astra Theme', "Tema Astra"] };
 const controlLabels = {
-  up: ['Cima', 'Up'], down: ['Baixo', 'Down'], left: ['Esquerda', 'Left'], right: ['Direita', 'Right'],
-  drop: ['Soltar', 'Drop'], hold: ['Guardar', 'Hold'], reverse: ['Girar ↶', 'Rotate ↶'],
+  up: ['Cima', 'Up', "Arriba"], down: ['Baixo', 'Down', "Abajo"], left: ['Esquerda', 'Left', "Izquierda"], right: ['Direita', 'Right', "Derecha"],
+  drop: ['Soltar', 'Drop', "Soltar"], hold: ['Guardar', 'Hold', "Guardar"], reverse: ['Girar ↶', 'Rotate ↶', "Girar ↶"],
 };
 
-function DifficultyMenu({ value, onChange, en, lobby = false }) {
-  const label = lobby ? (en ? 'Run difficulty' : 'Dificuldade da partida') : (en ? 'Difficulty' : 'Dificuldade');
-  const lang = Number(en);
+function DifficultyMenu({ value, onChange, language, lobby = false }) {
+  const lang = languageIndex(language);
+  const tr = (pt, en, es) => [pt, en, es][lang];
+  const label = lobby ? (tr('Dificuldade da partida', 'Run difficulty', "Dificultad de la partida")) : (tr('Dificuldade', 'Difficulty', "Dificultad"));
   const options = difficulties.map((id, index) => ({
     id,
     label: difficultyName[id][lang],
@@ -42,31 +44,31 @@ function Cover({ id }) {
   return <svg className="arcade-cover" viewBox="0 0 200 110" aria-hidden="true">{artwork[id]}</svg>;
 }
 
-function Dashboard({ records, en }) {
-  const tr = (pt, english) => en ? english : pt;
-  const lang = Number(en);
+function Dashboard({ records, language }) {
+  const lang = languageIndex(language);
+  const tr = (pt, en, es) => [pt, en, es][lang];
   const { totals, favorite, recent, achievements } = records;
   const trends = gameIds.map(id => [id, recent.filter(run => run.game === id).slice(0, 6).reverse()]).filter(([, runs]) => runs.length);
   return <div className="arcade-dashboard">
     <div className="arcade-kpis">
-      <div><span>{tr('Partidas', 'Runs')}</span><strong>{totals.played}</strong></div>
-      <div><span>{tr('Vitórias / derrotas', 'Wins / losses')}</span><strong>{totals.wins} / {totals.losses}</strong></div>
-      <div><span>{tr('Tempo em jogo', 'Playtime')}</span><strong>{formatTime(totals.seconds)}</strong></div>
-      <div><span>{tr('Favorito', 'Favorite')}</span><strong>{favorite ? games[favorite].name : '—'}</strong></div>
+      <div><span>{tr('Partidas', 'Runs', "Partidas")}</span><strong>{totals.played}</strong></div>
+      <div><span>{tr('Vitórias / derrotas', 'Wins / losses', "Victorias / derrotas")}</span><strong>{totals.wins} / {totals.losses}</strong></div>
+      <div><span>{tr('Tempo em jogo', 'Playtime', "Tiempo de juego")}</span><strong>{formatTime(totals.seconds)}</strong></div>
+      <div><span>{tr('Favorito', 'Favorite', "Favorito")}</span><strong>{favorite ? games[favorite].name : '—'}</strong></div>
     </div>
     <section className="arcade-stat-section">
-      <h3>{tr('Recordes pessoais', 'Personal bests')}</h3>
+      <h3>{tr('Recordes pessoais', 'Personal bests', "Récords personales")}</h3>
       <div className="arcade-records">
         {gameIds.map(id => <div key={id}><span>{games[id].name}</span><strong>{records.games[id].best}</strong>
-          <small>{tr('Nível', 'Level')} {records.games[id].level || '—'} · {records.games[id].played} {tr('partidas', 'runs')}</small></div>)}
+          <small>{tr('Nível', 'Level', "Nivel")} {records.games[id].level || '—'} · {records.games[id].played} {tr('partidas', 'runs', "partidas")}</small></div>)}
       </div>
     </section>
     <section className="arcade-stat-section">
-      <h3>{tr('Conquistas', 'Achievements')}</h3>
+      <h3>{tr('Conquistas', 'Achievements', "Logros")}</h3>
       <ul className="arcade-achievements">
         {achievements.map((achievement, index) => {
           const [, , count, goal] = achievement;
-          const label = achievement[lang];
+          const label = achievement[lang === 2 ? 4 : lang];
           return <li key={label}><Trophy size={18} aria-hidden="true" className={count >= goal ? 'arcade-unlocked' : undefined} />
             <div><label htmlFor={'arcade-achievement-' + index}>{label}</label><progress id={'arcade-achievement-' + index} value={Math.min(count, goal)} max={goal} /></div>
             <span>{Math.min(count, goal)} / {goal}</span></li>;
@@ -74,26 +76,26 @@ function Dashboard({ records, en }) {
       </ul>
     </section>
     <section className="arcade-stat-section">
-      <h3>{tr('Evolução da pontuação', 'Score trends')}</h3>
+      <h3>{tr('Evolução da pontuação', 'Score trends', "Tendencias de la puntuación")}</h3>
       {trends.length ? <div className="arcade-trends">{trends.map(([id, runs]) => {
         const max = Math.max(1, ...runs.map(run => run.score));
         return <div key={id} style={{ '--game-color': games[id].color }}><strong>{games[id].name}</strong>
           <ol>{runs.map(run => <li key={run.id} style={{ '--bar-height': Math.max(5, run.score / max * 100) + '%' }}><span>{run.score}</span></li>)}</ol></div>;
-      })}</div> : <p>{tr('As primeiras partidas aparecerão aqui.', 'Your first runs will appear here.')}</p>}
+      })}</div> : <p>{tr('As primeiras partidas aparecerão aqui.', 'Your first runs will appear here.', "Tus primeras partidas aparecerán aquí.")}</p>}
     </section>
     <section className="arcade-stat-section">
-      <h3>{tr('Sessões recentes', 'Recent runs')}</h3>
+      <h3>{tr('Sessões recentes', 'Recent runs', "Partidas recientes")}</h3>
       <ul className="arcade-recent">{recent.slice(0, 10).map(run => <li key={run.id}>
         <strong>{games[run.game].name}</strong><span>{difficultyName[run.difficulty][lang]} · {formatTime(run.seconds)}</span>
-        <span>{run.outcome === 'win' ? tr('Vitória', 'Win') : run.outcome === 'loss' ? tr('Derrota', 'Loss') : tr('Saída', 'Exit')}</span><b>{run.score}</b>
+        <span>{run.outcome === 'win' ? tr('Vitória', 'Win', "Victoria") : run.outcome === 'loss' ? tr('Derrota', 'Loss', "Derrota") : tr('Saída', 'Exit', "Salida")}</span><b>{run.score}</b>
       </li>)}</ul>
     </section>
   </div>;
 }
 
-function Control({ action, en, session, disabled }) {
+function Control({ action, language, session, disabled }) {
   const Icon = icons[action];
-  const label = controlLabels[action][Number(en)];
+  const label = controlLabels[action][languageIndex(language)];
   const source = 'pad-' + action;
   const hold = useRef(null);
   const stop = () => {
@@ -116,11 +118,11 @@ function Control({ action, en, session, disabled }) {
     }}>{Icon ? <Icon size={20} aria-hidden="true" /> : label}</button>;
 }
 
-function GameView({ session, state, en, onLobby, visualMode }) {
+function GameView({ session, state, language, onLobby, visualMode }) {
   const game = games[state.game];
-  const tr = (pt, english) => en ? english : pt;
-  const lang = Number(en);
-  const canvas = useArcadeCanvas(session, state.size, en, visualMode);
+  const lang = languageIndex(language);
+  const tr = (pt, en, es) => [pt, en, es][lang];
+  const canvas = useArcadeCanvas(session, state.size, language, visualMode);
   const handlers = useArcadeInput(session, state.game, canvas);
   const [showHelp, setShowHelp] = useState(false);
   const [coach, setCoach] = useState(false);
@@ -138,77 +140,77 @@ function GameView({ session, state, en, onLobby, visualMode }) {
 
   return <div className="arcade-view" style={{ '--game-color': game.color }}>
     <header className="arcade-game-header">
-      <button type="button" className="arcade-button" onClick={onLobby}><ChevronLeft size={17} aria-hidden="true" /> {tr('Jogos', 'Games')}</button>
+      <button type="button" className="arcade-button" onClick={onLobby}><ChevronLeft size={17} aria-hidden="true" /> {tr('Jogos', 'Games', "Juegos")}</button>
       <h2>{game.name}</h2>
-      <DifficultyMenu value={state.difficulty} en={en} onChange={difficulty => {
+      <DifficultyMenu value={state.difficulty} language={language} onChange={difficulty => {
         session.unlockSound();
         void session.dispatch({ type: 'game.setDifficulty', difficulty });
       }} />
     </header>
-    <div className="arcade-hud" aria-label={tr('Placar e estado', 'Score and state')}>
-      <span>{tr('Placar', 'Score')} <b>{state.score}</b></span>
-      <span>{tr('Recorde', 'Best')} <b>{state.best}</b></span>
-      <span>{tr('Nível', 'Level')} <b>{state.level}</b></span>
-      {state.lives !== null && <span>{tr('Vidas', 'Lives')} <b>{state.lives}</b></span>}
-      {state.timeLeft !== null && <span>{tr('Tempo', 'Time')} <b>{state.timeLeft}s</b></span>}
+    <div className="arcade-hud" aria-label={tr('Placar e estado', 'Score and state', "Puntuación y estado")}>
+      <span>{tr('Placar', 'Score', "Puntuación")} <b>{state.score}</b></span>
+      <span>{tr('Recorde', 'Best', "Récord")} <b>{state.best}</b></span>
+      <span>{tr('Nível', 'Level', "Nivel")} <b>{state.level}</b></span>
+      {state.lives !== null && <span>{tr('Vidas', 'Lives', "Vidas")} <b>{state.lives}</b></span>}
+      {state.timeLeft !== null && <span>{tr('Tempo', 'Time', "Tiempo")} <b>{state.timeLeft}s</b></span>}
       {state.game === 'pong' && <span>CPU <b>{state.metrics.opponent ?? 0}</b></span>}
-      {state.game === 'blocks' && <span>{tr('Linhas', 'Lines')} <b>{state.metrics.lines ?? 0} / 40</b></span>}
-      {state.challenge && <span><Trophy size={15} aria-hidden="true" /> {tr('Meta', 'Goal')} <b>{Math.min(state.score, state.challenge)} / {state.challenge}</b></span>}
+      {state.game === 'blocks' && <span>{tr('Linhas', 'Lines', "Líneas")} <b>{state.metrics.lines ?? 0} / 40</b></span>}
+      {state.challenge && <span><Trophy size={15} aria-hidden="true" /> {tr('Meta', 'Goal', "Objetivo")} <b>{Math.min(state.score, state.challenge)} / {state.challenge}</b></span>}
     </div>
     {state.size && <div className="arcade-board" style={{ '--board-width': state.size[0], '--board-height': state.size[1] }}>
       <canvas ref={canvas} tabIndex={0} aria-label={game.name + ' · ' + game.controls[lang]} {...handlers} />
       {(showHelp || state.status !== 'running') && <div className="arcade-overlay">
         <div id={showHelp ? 'arcade-game-help' : undefined}>
-          <strong role="status">{showHelp ? tr('Como jogar', 'How to play') : state.status === 'paused' ? tr('Pausado', 'Paused')
-            : state.result === 'win' ? tr('Vitória!', 'Victory!') : tr('Fim de jogo', 'Game over')}</strong>
+          <strong role="status">{showHelp ? tr('Como jogar', 'How to play', "Cómo jugar") : state.status === 'paused' ? tr('Pausado', 'Paused', "Pausa")
+            : state.result === 'win' ? tr('Vitória!', 'Victory!', "¡Victoria!") : tr('Fim de jogo', 'Game over', "Fin del juego")}</strong>
           {showHelp ? <>
             <p>{game.rules?.[lang] ?? game.description[lang]}</p>
             <p>{game.controls[lang]}</p>
-            <button type="button" className="arcade-button" onClick={() => setShowHelp(false)}>{tr('Fechar instruções', 'Close instructions')}</button>
+            <button type="button" className="arcade-button" onClick={() => setShowHelp(false)}>{tr('Fechar instruções', 'Close instructions', "Cerrar instrucciones")}</button>
           </>
-            : <>{state.status === 'ended' && <p>{tr('Pontuação final', 'Final score')} · {state.score}</p>}
+            : <>{state.status === 'ended' && <p>{tr('Pontuação final', 'Final score', "Puntuación final")} · {state.score}</p>}
           <button type="button" className="arcade-button arcade-primary" onClick={() => play(state.status === 'paused' ? 'game.resume' : 'game.restart')}>
-            <Play size={16} aria-hidden="true" /> {state.status === 'paused' ? tr('Continuar', 'Resume') : tr('Jogar de novo', 'Play again')}
+            <Play size={16} aria-hidden="true" /> {state.status === 'paused' ? tr('Continuar', 'Resume', "Reanudar") : tr('Jogar de novo', 'Play again', "Volver a jugar")}
           </button></>}
         </div>
       </div>}
     </div>}
-    {state.status === 'loading' && <p role="status">{tr('Carregando partida…', 'Loading game…')}</p>}
-    {state.status === 'error' && <p role="alert">{tr('O jogo não carregou. Use Reiniciar para tentar novamente.', 'The game did not load. Use Restart to try again.')}</p>}
-    {state.size && <div className={'arcade-pad arcade-pad-' + state.game} role="group" aria-label={tr('Controles do jogo', 'Game controls')}>
+    {state.status === 'loading' && <p role="status">{tr('Carregando partida…', 'Loading game…', "Cargando el juego...")}</p>}
+    {state.status === 'error' && <p role="alert">{tr('O jogo não carregou. Use Reiniciar para tentar novamente.', 'The game did not load. Use Restart to try again.', "El juego no se carga. Utilice Reiniciar para intentarlo de nuevo.")}</p>}
+    {state.size && <div className={'arcade-pad arcade-pad-' + state.game} role="group" aria-label={tr('Controles do jogo', 'Game controls', "Controles de juego")}>
       {(state.game === 'pong' ? ['up', 'down'] : ['up', 'left', 'down', 'right']).map(action =>
-        <Control key={action} action={action} en={en} session={session} disabled={state.status !== 'running'} />)}
+        <Control key={action} action={action} language={language} session={session} disabled={state.status !== 'running'} />)}
       {state.game === 'blocks' && <div className="arcade-special">
-        {['reverse', 'hold', 'drop'].map(action => <Control key={action} action={action} en={en} session={session} disabled={state.status !== 'running'} />)}
+        {['reverse', 'hold', 'drop'].map(action => <Control key={action} action={action} language={language} session={session} disabled={state.status !== 'running'} />)}
       </div>}
     </div>}
     <div className="arcade-game-actions">
-      <button type="button" className="arcade-button" disabled={!['running', 'paused'].includes(state.status)}
+      <button type="button" className="arcade-button" disabled={!['running', 'paused', "pausado"].includes(state.status)}
         onClick={() => play(state.status === 'paused' ? 'game.resume' : 'game.pause')}>
         {state.status === 'paused' ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-        {state.status === 'paused' ? tr('Continuar', 'Resume') : tr('Pausar', 'Pause')}
+        {state.status === 'paused' ? tr('Continuar', 'Resume', "Reanudar") : tr('Pausar', 'Pause', "Pausa")}
       </button>
-      <button type="button" className="arcade-button" disabled={state.status === 'loading'} onClick={() => play('game.restart')}><RotateCcw size={16} aria-hidden="true" /> {tr('Reiniciar', 'Restart')}</button>
+      <button type="button" className="arcade-button" disabled={state.status === 'loading'} onClick={() => play('game.restart')}><RotateCcw size={16} aria-hidden="true" /> {tr('Reiniciar', 'Restart', "Reiniciar")}</button>
       <button type="button" className="arcade-button" disabled={!state.size} aria-expanded={showHelp}
         aria-controls={showHelp ? 'arcade-game-help' : undefined} onClick={() => {
         if (!showHelp) void session.dispatch({ type: 'game.pause' });
         setShowHelp(!showHelp);
-      }}>{tr('Controles', 'Controls')}</button>
-      <button type="button" className="arcade-button" aria-expanded={coach} onClick={() => setCoach(!coach)}><Sparkles size={16} aria-hidden="true" /> Astra Coach</button>
+      }}>{tr('Controles', 'Controls', "Controles")}</button>
+      <button type="button" className="arcade-button" aria-expanded={coach} onClick={() => setCoach(!coach)}><Sparkles size={16} aria-hidden="true" /> {tr('Astra Coach', 'Astra Coach', 'Consejos de Astra')}</button>
     </div>
-    <p className="arcade-key-hint">{tr('Enter / Esc para pausar no tabuleiro.', 'Enter / Esc to pause on the board.')}</p>
+    <p className="arcade-key-hint">{tr('Enter / Esc para pausar no tabuleiro.', 'Enter / Esc to pause on the board.', "Pulsa Enter o Esc para pausar desde el tablero.")}</p>
     {coach && <aside className="arcade-note">
-      <strong>Astra Coach</strong><p>{game.tip[lang]}</p>
-      {state.game === 'snake' && state.metrics.food >= 5 && <p>{tr('A serpente já acelerou. Prepare a próxima curva cedo.', 'The snake has sped up. Queue your next turn early.')}</p>}
-      {state.game === 'maze' && state.lives === 1 && <p>{tr('Resta uma vida. Priorize corredores com mais de uma saída.', 'One life left. Favor corridors with more than one exit.')}</p>}
-      {state.game === 'pong' && state.metrics.opponent >= 5 && <p>{tr('A CPU está perto de vencer. Antecipe o rebote na parede.', 'The CPU is close to winning. Anticipate rebounds off the wall.')}</p>}
-      {state.game === 'frogger' && state.level > 1 && <p>{tr('O trânsito acelerou nesta fase. Use a margem central para planejar o próximo salto.', 'Traffic sped up on this stage. Use the median to plan the next hop.')}</p>}
-      {state.game === 'blocks' && state.level > 1 && <p>{tr('Os blocos estão caindo mais rápido. Use a próxima peça para planejar duas jogadas.', 'Blocks are falling faster. Use the preview to plan two moves ahead.')}</p>}
+      <strong>{tr("Astra Coach", "Astra Coach", "Consejos de Astra")}</strong><p>{game.tip[lang]}</p>
+      {state.game === 'snake' && state.metrics.food >= 5 && <p>{tr('A serpente já acelerou. Prepare a próxima curva cedo.', 'The snake has sped up. Queue your next turn early.', "La serpiente va más rápido. Prepara con tiempo tu próximo giro.")}</p>}
+      {state.game === 'maze' && state.lives === 1 && <p>{tr('Resta uma vida. Priorize corredores com mais de uma saída.', 'One life left. Favor corridors with more than one exit.', "Te queda una vida. Elige pasillos con más de una salida.")}</p>}
+      {state.game === 'pong' && state.metrics.opponent >= 5 && <p>{tr('A CPU está perto de vencer. Antecipe o rebote na parede.', 'The CPU is close to winning. Anticipate rebounds off the wall.', "La CPU está cerca de ganar. Anticipa los rebotes en la pared.")}</p>}
+      {state.game === 'frogger' && state.level > 1 && <p>{tr('O trânsito acelerou nesta fase. Use a margem central para planejar o próximo salto.', 'Traffic sped up on this stage. Use the median to plan the next hop.', "El tráfico se aceleró en esta etapa. Aprovecha el separador central para planear el próximo salto.")}</p>}
+      {state.game === 'blocks' && state.level > 1 && <p>{tr('Os blocos estão caindo mais rápido. Use a próxima peça para planejar duas jogadas.', 'Blocks are falling faster. Use the preview to plan two moves ahead.', "Los bloques están cayendo más rápido. Mira la próxima pieza para planear dos jugadas.")}</p>}
     </aside>}
   </div>;
 }
 
-export default function FullArcade({ ref, en, initialGame, challenge, onClose }) {
+export default function FullArcade({ ref, language, initialGame, challenge, onClose }) {
   const root = useRef(null);
   const active = useRef(false);
   const [session] = useState(() => createArcadeSession({ isFull: () => {
@@ -223,8 +225,8 @@ export default function FullArcade({ ref, en, initialGame, challenge, onClose })
     try { if (localStorage.getItem(visualKey) === 'astra') return 'astra'; } catch {}
     return 'classic';
   });
-  const tr = (pt, english) => en ? english : pt;
-  const lang = Number(en);
+  const lang = languageIndex(language);
+  const tr = (pt, en, es) => [pt, en, es][lang];
   const records = state.status === 'lobby' || dashboard ? getRecords() : null;
 
   useLayoutEffect(() => {
@@ -257,32 +259,32 @@ export default function FullArcade({ ref, en, initialGame, challenge, onClose })
     <header className="arcade-toolbar">
       <span><Gamepad2 size={21} aria-hidden="true" /> <b id="arcade-title">Astra Arcade</b></span>
       <div>
-        <OptionMenu label={tr('Visual do jogo', 'Game appearance')} width={185} value={visualMode}
+        <OptionMenu label={tr('Visual do jogo', 'Game appearance', "Apariencia del juego")} width={185} value={visualMode}
           triggerClassName="arcade-button" triggerContent={<>{visualModes[visualMode][lang]} <ChevronDown size={15} aria-hidden="true" /></>}
           groups={[{ options: Object.entries(visualModes).map(([id, labels]) => ({ id, label: labels[lang] })) }]}
           onChange={mode => {
             setVisualMode(mode);
             try { localStorage.setItem(visualKey, mode); } catch {}
           }} />
-        <button className="arcade-button" type="button" aria-pressed={state.sound} aria-label={tr('Som do arcade', 'Arcade sound')} title={tr('Som do arcade', 'Arcade sound')}
+        <button className="arcade-button" type="button" aria-pressed={state.sound} aria-label={tr('Som do arcade', 'Arcade sound', "Sonido de Arcade")} title={tr('Som do arcade', 'Arcade sound', "Sonido de Arcade")}
           onClick={() => session.toggleSound()}>{state.sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
         <button className="arcade-button" type="button" aria-pressed={dashboard} onClick={() => {
           if (!dashboard) { session.refreshRecords(); void session.dispatch({ type: 'game.pause' }); }
           setDashboard(!dashboard);
-        }}><BarChart3 size={17} aria-hidden="true" /> {tr('Estatísticas', 'Stats')}</button>
-        <button className="arcade-button" type="button" onClick={onClose}>{tr('Fechar arcade', 'Close arcade')}</button>
+        }}><BarChart3 size={17} aria-hidden="true" /> {tr('Estatísticas', 'Stats', "Estadísticas")}</button>
+        <button className="arcade-button" type="button" onClick={onClose}>{tr('Fechar arcade', 'Close arcade', "Cerrar arcade")}</button>
       </div>
     </header>
-    {dashboard ? <Dashboard records={records} en={en} />
-      : state.game ? <GameView key={state.game} session={session} state={state} en={en} onLobby={toLobby} visualMode={visualMode} />
+    {dashboard ? <Dashboard records={records} language={language} />
+      : state.game ? <GameView key={state.game} session={session} state={state} language={language} onLobby={toLobby} visualMode={visualMode} />
         : <>
           <div className="arcade-hero">
             <div>
-              <p>{tr('ESTAÇÃO DE JOGOS · ASTRA COMPLETA', 'GAME STATION · FULL ASTRA')}</p>
-              <h2>{tr('Escolha sua próxima partida', 'Pick your next game')}</h2>
-              <span>{tr('Cinco clássicos. Seus recordes e desafios em um só lugar.', 'Five classics. Your records and challenges in one place.')}</span>
+              <p>{tr('ESTAÇÃO DE JOGOS · ASTRA COMPLETA', 'GAME STATION · FULL ASTRA', "ESTACIÓN DE JUEGOS · ASTRA COMPLETA")}</p>
+              <h2>{tr('Escolha sua próxima partida', 'Pick your next game', "Elige tu próxima partida")}</h2>
+              <span>{tr('Cinco clássicos. Seus recordes e desafios em um só lugar.', 'Five classics. Your records and challenges in one place.', "Cinco clásicos. Tus récords y desafíos en un solo lugar.")}</span>
             </div>
-            <DifficultyMenu value={difficulty} onChange={setDifficulty} en={en} lobby />
+            <DifficultyMenu value={difficulty} onChange={setDifficulty} language={language} lobby />
           </div>
           <div className="arcade-cards">
             {playableGames.map((id, index) => {
@@ -296,10 +298,10 @@ export default function FullArcade({ ref, en, initialGame, challenge, onClose })
                 <div className="arcade-card-body">
                   <div className="arcade-card-tag"><span>{game.tag[lang]}</span><span>{difficultyName[game.difficulty][lang]}</span></div>
                   <h3>{game.name}</h3><p>{game.description[lang]}</p>
-                  <div className="arcade-card-best">{tr('Recorde pessoal', 'Personal best')} <b>{records.games[id].best}</b></div>
+                  <div className="arcade-card-best">{tr('Recorde pessoal', 'Personal best', "Récord personal")} <b>{records.games[id].best}</b></div>
                   <div className="arcade-card-actions">
-                    <button className="arcade-button arcade-primary" type="button" aria-label={tr('Jogar ', 'Play ') + game.name} onClick={() => launch(false)}><Play size={15} aria-hidden="true" /> {tr('Jogar', 'Play')}</button>
-                    <button className="arcade-button" type="button" aria-label={tr('Desafio de ', 'Challenge for ') + game.name} onClick={() => launch(true)}><Trophy size={15} aria-hidden="true" /> {tr('Desafio', 'Challenge')}</button>
+                    <button className="arcade-button arcade-primary" type="button" aria-label={tr('Jogar ', 'Play ', "Jugar a ") + game.name} onClick={() => launch(false)}><Play size={15} aria-hidden="true" /> {tr('Jogar', 'Play', "Jugar")}</button>
+                    <button className="arcade-button" type="button" aria-label={tr('Desafio de ', 'Challenge for ', "Desafío de ") + game.name} onClick={() => launch(true)}><Trophy size={15} aria-hidden="true" /> {tr('Desafio', 'Challenge', "Reto")}</button>
                   </div>
                 </div>
               </article>;

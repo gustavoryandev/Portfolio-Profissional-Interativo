@@ -1,6 +1,6 @@
 export const playgroundExamples = [
   {
-    id: 'bro-fit', pt: 'Bro Fit · Ficha de treino', en: 'Bro Fit · Workout plan',
+    id: 'bro-fit', pt: 'Bro Fit · Ficha de treino', en: 'Bro Fit · Workout plan', es: 'Bro Fit · Rutina de entrenamiento',
     source: 'https://github.com/gustavoryandev/Plano-gerenciamento-academia',
     code: `# Adaptacao em Python de Plano.java e MainTest.java.
 # Altere a ficha e os filtros abaixo, depois execute.
@@ -27,7 +27,7 @@ encontrados = sum(
 print(f"\\nExercicios com {series_busca} x {repeticoes_busca}: {encontrados}")`,
   },
   {
-    id: 'cart', pt: 'Carrinho de Compras', en: 'Shopping Cart',
+    id: 'cart', pt: 'Carrinho de Compras', en: 'Shopping Cart', es: "Carrito de compras",
     source: 'https://github.com/gustavoryandev/Pratica02-CarrinhoDeCompras',
     code: `# Adaptacao em Python de Carrinho.java, Produto.java e Item.java.
 # Edite os pares (codigo, quantidade) do pedido.

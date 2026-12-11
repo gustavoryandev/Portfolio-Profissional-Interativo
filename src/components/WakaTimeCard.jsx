@@ -25,6 +25,16 @@ const copy = {
     none: 'No activity recorded this week.',
     unavailable: 'WakaTime data is unavailable at the moment.',
   },
+  es: {
+    title: "WakaTime · esta semana",
+    range: "Los últimos 7 días",
+    total: "Tiempo total",
+    average: "Promedio diario",
+    editor: "Editor más utilizado",
+    languages: "Lenguajes de la semana",
+    none: "No hay actividad registrada esta semana.",
+    unavailable: "Los datos de WakaTime no están disponibles en este momento.",
+  },
 };
 
 const ui = {

@@ -33,7 +33,7 @@ globalThis.requestAnimationFrame = callback => setTimeout(callback, 0);
 globalThis.cancelAnimationFrame = clearTimeout;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { default: i18n } = await import('../src/i18n/index.js');
-for (const [language, expected] of [['pt', 'Gerando resposta'], ['en', 'Generating reply']]) {
+for (const [language, expected] of [['pt', 'Gerando resposta'], ['en', 'Generating reply'], ['es', 'Generando respuesta']]) {
   await i18n.changeLanguage(language);
   assert.equal(i18n.t('chat.digitando'), expected);
 }
@@ -81,6 +81,10 @@ assert.equal(card.closest('.chat-bubble'), null);
 assert.ok(card.closest('.message-card'));
 assert.equal(document.querySelector('.astra-label > span').textContent, 'Astra');
 await act(async () => { await i18n.changeLanguage('en'); });
+assert.equal(requests, 0);
+assert.match(document.body.textContent, /Resposta/);
+const translateButton = [...document.querySelectorAll('button')].find(button => button.textContent === 'Translate message');
+await act(async () => translateButton.click());
 assert.equal(requests, 1);
 assert.match(document.body.textContent, /Resposta/); // Keep readable original while waiting.
 assert.equal(document.querySelector('article'), card);
@@ -95,7 +99,9 @@ await act(async () => { await i18n.changeLanguage('pt'); });
 assert.match(document.body.textContent, /Resposta/);
 await act(async () => { await i18n.changeLanguage('en'); });
 assert.equal(requests, 1);
-await render(true, <MessageBubble message={{...message,id:'future'}} liveContext={context} />);
+await render(true, <MessageBubble key="future" message={{...message,id:'future'}} liveContext={context} />);
+assert.match(document.body.textContent, /Resposta/);
+await act(async () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Translate message').click());
 assert.match(document.body.textContent, /Translated/);
 assert.equal(requests, 1);
 for (const dark of [false,true]) {

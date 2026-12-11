@@ -1,3 +1,4 @@
+import { localeFor } from '../i18n/languages.js';
 import { useState, useEffect, useMemo } from 'react';
 import { Trophy, MapPin } from 'lucide-react';
 import { CardShell, CardHeader, CardFooter } from './ui/CardShell';
@@ -20,6 +21,15 @@ const translations = {
     boxDays: 'DAYS', boxHours: 'HOURS', boxMin: 'MIN', boxSec: 'SEC',
     viewTable: 'VIEW FULL TABLE', empty: 'No upcoming matches scheduled.',
     live: 'LIVE', today: 'Today', tbd: 'TBD',
+  },
+  es: {
+    title: 'Próximos partidos del Galo',
+    subtitle: 'Clube Atlético Mineiro • Datos de ESPN • Hora de Brasilia',
+    home: 'LOCAL', away: 'VISITANTE', nextMatchIn: 'Próximo partido en', in: 'en',
+    day: 'día', days: 'días', and: 'y', h: 'h',
+    boxDays: 'DÍAS', boxHours: 'HORAS', boxMin: 'MIN', boxSec: 'SEG',
+    viewTable: 'VER CALENDARIO COMPLETO', empty: 'No hay partidos programados por el momento.',
+    live: 'EN VIVO', today: 'Hoy', tbd: 'Por definir',
   },
 };
 
@@ -66,23 +76,29 @@ const LEAGUES_PT = {
   'CONMEBOL Libertadores': 'Libertadores',
   'CONMEBOL Sudamericana': 'Copa Sul-Americana',
 };
+const LEAGUES_ES = {
+  'Brazilian Serie A': 'Brasileirão Série A',
+  'Brazilian Mineiro 1': 'Campeonato Mineiro',
+  'CONMEBOL Libertadores': 'CONMEBOL Libertadores',
+  'CONMEBOL Sudamericana': 'CONMEBOL Sudamericana',
+};
+const TIME_ZONE = 'America/Sao_Paulo';
 
 export default function GaloCard({ context, lang = 'pt', limit = 3 }) {
   const t = translations[lang] || translations.pt;
-  const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+  const locale = localeFor(lang);
   // limit === null significa "todos" ([GALO_CARD:ALL]); slice(0, null) retornaria []
   const games = (Array.isArray(context?.galo?.games) ? context.galo.games : []).slice(0, limit ?? undefined);
 
-  const translateLeague = (league) => (lang === 'pt' ? LEAGUES_PT[league] || league : league);
+  const translateLeague = league => ({ pt: LEAGUES_PT, es: LEAGUES_ES }[lang]?.[league] ?? league);
 
   const formatMatchDate = (dateStr) => {
     const d = new Date(dateStr);
     if (!Number.isFinite(d.getTime())) return t.tbd;
-    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d).replace('.', '').toLowerCase();
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(d);
-    return `${weekday} • ${lang === 'pt' ? `${dd}/${mm}` : `${mm}/${dd}`} • ${time}`;
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: TIME_ZONE }).format(d).replace('.', '').toLowerCase();
+    const date = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: TIME_ZONE }).format(d);
+    const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE }).format(d);
+    return `${weekday} • ${date} • ${time}`;
   };
 
   const getRelativeTime = (dateStr) => {
@@ -130,7 +146,7 @@ export default function GaloCard({ context, lang = 'pt', limit = 3 }) {
                     <span className={`chip ${game.isHome ? 'chip--solid' : ''}`}>{game.isHome ? t.home : t.away}</span>
                     <span className="text-muted">{formatMatchDate(game.date)}</span>
                     <span className="flex items-center gap-1 text-muted">
-                      <MapPin size={12} aria-hidden="true" /> {game.venue === 'A definir' && lang === 'en' ? t.tbd : game.venue}
+                      <MapPin size={12} aria-hidden="true" /> {game.venue === 'A definir' ? t.tbd : game.venue}
                     </span>
                   </div>
 

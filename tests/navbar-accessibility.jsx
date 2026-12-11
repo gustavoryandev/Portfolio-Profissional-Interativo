@@ -22,6 +22,7 @@ const theme = {
 for (const [language, expectedLabel, expectedSelected] of [
   ['pt', 'Idioma', 'PT'],
   ['en', 'Language', 'EN'],
+  ['es', 'Idioma', 'ES'],
 ]) {
   await i18n.changeLanguage(language);
   const markup = renderToStaticMarkup(
@@ -35,7 +36,10 @@ for (const [language, expectedLabel, expectedSelected] of [
   const group = document.querySelector('.language-switch');
   assert.equal(group.getAttribute('role'), 'group');
   assert.equal(group.getAttribute('aria-label'), expectedLabel);
-  assert.deepEqual([...group.querySelectorAll('button')].map(button => button.textContent), ['PT', 'EN']);
+  const options = [...group.querySelectorAll('button')];
+  assert.deepEqual(options.map(button => button.textContent), ['PT', 'EN', 'ES']);
+  assert.deepEqual(options.map(button => button.getAttribute('aria-label')), ['Português', 'English', 'Español']);
+  assert.deepEqual(options.map(button => button.lang), ['pt-BR', 'en', 'es-419']);
   assert.equal([...group.querySelectorAll('button')].find(button => button.getAttribute('aria-pressed') === 'true')?.textContent, expectedSelected);
 }
 

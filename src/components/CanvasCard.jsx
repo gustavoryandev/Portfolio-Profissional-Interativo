@@ -39,6 +39,22 @@ const translations = {
     more: (n) => `+${n} course${n > 1 ? 's' : ''}`,
     open: 'Open Canvas in a new tab',
   },
+  es: {
+    canvas_title: "PUC Minas (Canvas)",
+    student_fallback: "Estudiante: Gustavo Ryan (Eng. de software)",
+    overview: "Vista general",
+    active_courses: "Cursos activos",
+    situation: "Situación",
+    status: "Situación regular",
+    unverified: "No verificado",
+    access: "Acceso al entorno virtual",
+    course_active: "EN PROGRESO",
+    empty: "No hay cursos activos en este momento.",
+    unavailable: "Los datos de Canvas LMS no están disponibles por el momento.",
+    synced: "Sincronizado en vivo",
+    more: n => `+${n} ${n === 1 ? 'curso' : 'cursos'}`,
+    open: "Abrir Canvas en una pestaña nueva",
+  },
 };
 
 // Tokens do design system Alvinegro + Azul (mesmos do GithubActivityCard)

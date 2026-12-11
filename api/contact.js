@@ -1,7 +1,13 @@
 import dotenv from 'dotenv';
 import { readFileSync } from 'node:fs';
+import { supportedLanguage } from '../src/i18n/languages.js';
 dotenv.config({ path: '.env.local', quiet: true });
 const profile = JSON.parse(readFileSync(new URL('../src/data/perfil.json', import.meta.url), 'utf8'));
+const confirmationCopy = {
+  pt: { confirmation_subject: 'Recebi sua mensagem', confirmation_intro: 'Obrigado pelo contato. Recebi sua mensagem e responderei assim que possível.', confirmation_reference: 'Referência' },
+  en: { confirmation_subject: 'I received your message', confirmation_intro: 'Thank you for reaching out. I received your message and will get back to you as soon as possible.', confirmation_reference: 'Reference' },
+  es: { confirmation_subject: 'Recibí tu mensaje', confirmation_intro: 'Gracias por escribirme. Recibí tu mensaje y te responderé lo antes posible.', confirmation_reference: 'Referencia' },
+};
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -34,12 +40,14 @@ export default async function handler(req, res) {
   } catch { return fail(403, 'captcha_failed'); }
   try {
     const notification = data.kind === 'notification';
+    const language = supportedLanguage(data.lang) ?? 'pt';
     const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
       body: JSON.stringify({ service_id: service, template_id: notification ? env.EMAILJS_TEMPLATE_ID_FOR_ME : env.EMAILJS_TEMPLATE_ID_FOR_SENDER,
         user_id: publicKey, accessToken: privateKey,
         template_params: { name: data.name, email: data.email, subject: data.subject, message: data.message, reference: data.reference,
-          to_email: notification ? profile.email : data.email, reply_to: notification ? data.email : profile.email } }),
+          to_email: notification ? profile.email : data.email, reply_to: notification ? data.email : profile.email,
+          ...(notification ? {} : { language, ...confirmationCopy[language] }) } }),
     });
     if (!response.ok) return fail(response.status >= 400 && response.status < 500 ? response.status : 502, 'send_failed');
     return res.status(200).json({ code: 'sent' });

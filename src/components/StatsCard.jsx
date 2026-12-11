@@ -1,3 +1,4 @@
+import { localeFor } from '../i18n/languages.js';
 import { CardShell } from './ui/CardShell';
 import LanguageIcon from './LanguageIcon';
 import React, { useState } from 'react';
@@ -130,7 +131,7 @@ export default function StatsCard({ context }) {
   const [range, setRange] = useState('all_time');
   const [details, reload] = useWakaTime(range);
   const [activity] = useWakaTime();
-  const locale = i18n.language.startsWith('en') ? 'en' : 'pt-BR';
+  const locale = localeFor(i18n.language);
   const historical = range === 'all_time' ? context?.wakatime : null;
   const wakatime = details?.status === 'ok' ? details : historical?.status === 'ok' ? historical : details;
   const label = name => t(`${detailsKey}.${name}`);

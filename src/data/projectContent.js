@@ -1,5 +1,7 @@
+import { supportedLanguage } from '../i18n/languages.js';
+
 export function projectContent(project, field, language, translate) {
-  const lang = language?.startsWith('en') ? 'en' : 'pt';
+  const lang = supportedLanguage(language) ?? 'pt';
   const value = project[field];
   if (typeof value === 'string') return value;
   if (value?.[lang]) return value[lang];

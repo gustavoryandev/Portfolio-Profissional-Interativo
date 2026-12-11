@@ -64,7 +64,7 @@ export default function ProjectsCard({ reveal = false, showcase = false, preview
         <button type="button" data-project-step="1" aria-controls={trackId} aria-label={t('projetos.next')}><ChevronRight size={18} aria-hidden="true" /></button>
       </div>}
       {!projects.length && <p className="py-8 text-center text-sm text-[var(--muted)]">{t('projetos.noResults')}</p>}
-      {preview && <button type="button" onClick={onViewAll} className="project-action mt-5 w-full">{i18n.language.startsWith('en') ? 'View more projects' : 'Ver mais projetos'} →</button>}
+      {preview && <button type="button" onClick={onViewAll} className="project-action mt-5 w-full">{t("interface.ProjectsCard.viewMoreProjects")} →</button>}
     </CardShell>
   );
 }

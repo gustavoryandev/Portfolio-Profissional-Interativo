@@ -35,6 +35,8 @@
     "title": "Currículo",
     "pages_one": "{{count}} página",
     "pages_other": "{{count}} páginas",
+
+    "pages_many": "{{count}} páginas",
     "page": "Página {{number}}",
     "zoomOut": "Diminuir zoom",
     "zoomIn": "Aumentar zoom",
@@ -48,6 +50,7 @@
     "loading": "Carregando currículo…"
   },
   "chat": {
+    "translateReply": "Traduzir mensagem",
     "stopped": "Resposta interrompida.",
     "surface": {
       "compact": "Você está na Astra compacta, a conversa flutuante do portfólio.",
@@ -160,6 +163,8 @@
       "draw": "Empate",
       "counted_one": "{{count}} lance avaliado",
       "counted_other": "{{count}} lances avaliados",
+
+      "counted_many": "{{count}} lances avaliados",
       "depth": "Profundidade alcançada · melhor: {{best}} · jogado: {{played}}",
       "method": "Como a Astra avalia",
       "methodDetails": "Cada lance recebe 100 × exp(−perda/25), com perda = máximo entre queda de chances e centipeões perdidos/10. A nota combina médias aritmética e harmônica suavizada. Selos táticos exigem variantes legais. O Elo não altera a avaliação. CAPS2 é a metodologia do Chess.com. Trocar o modo reinicia a análise; pausar preserva os lances concluídos.",
@@ -270,6 +275,7 @@
       "handoffNote": "Os tokens e controles compartilhados ficam em index.css. themes.css define as variações de tema, scroll.css organiza as seções e astra.css contém o layout e os recursos da Astra."
     },
     "resources": {
+      "languageTarget": "Mudar para {{language}}",
       "title": "Recursos da Astra",
       "close": "Fechar catálogo",
       "note": "Escolha um atalho ou escreva seu próprio pedido em português ou inglês. Digite /help para voltar a esta lista.",
@@ -451,6 +457,11 @@
       "pause": "Pausar o hino do Galo"
     },
     "appearance": {
+      "rick-morty": "Rick and Morty",
+      "galo": "Galo CAM Dark",
+      "galo-light": "Galo CAM Light",
+      "aurora": "Aurora",
+      "midnight-violet": "Midnight Violet",
       "title": "Aparência",
       "count": "{{count}} temas",
       "original": "Temas originais",
@@ -470,7 +481,8 @@
     "baixarCv": "Baixar CV",
     "idioma": "Idioma",
     "temaEscuro": "Modo Escuro",
-    "temaClaro": "Modo Claro"
+    "temaClaro": "Modo Claro",
+    "menu": "Menu"
   },
   "cards": {
     "spotify": {
@@ -1081,5 +1093,226 @@
     "watched": "Séries que assisti e gostei",
     "showAll": "Ver as {{count}} séries",
     "summary": "Entre família, amigos, esportes e uma boa partida, sempre cabe mais um episódio."
+  },
+  "portal": {
+    "metadata": {
+      "title": "Portais dimensionais · Gustavo Ryan",
+      "description": "Demonstração dos portais dimensionais de Gustavo Ryan"
+    },
+    "portfolio": "Portfólio",
+    "title": "Portais dimensionais",
+    "garage": "Garagem",
+    "citadel": "Cidadela",
+    "controls": "Controles do portal",
+    "open": "Abrir portal",
+    "close": "Fechar portal",
+    "phase": {
+      "opening": "Abrindo",
+      "open": "Aberto",
+      "closing": "Fechando",
+      "closed": "Fechado"
+    },
+    "pause": "Pausar energia",
+    "quality": {
+      "label": "Qualidade",
+      "auto": "Automática",
+      "low": "Baixa",
+      "high": "Alta"
+    },
+    "glow": "Brilho",
+    "photo": "Portal com fotografia"
+  },
+  "metadata": {
+    "title": "Gustavo Ryan | Portfólio",
+    "description": "Portfólio interativo de Gustavo Ryan com projetos, trajetória e a assistente Astra."
+  },
+  "interface": {
+    "App": {
+      "backToPortfolio": "Voltar ao portfólio",
+      "conversationWith": "Conversa com {{v1}}",
+      "astraConversation": "Conversa com a Astra",
+      "portfolio": "← Portfólio",
+      "open": "Abrir {{v1}} ↗",
+      "openFullAstra": "Abrir Astra completa ↗",
+      "close": "Fechar {{v1}}"
+    },
+    "PortfolioPage": {
+      "gustavoRyan": "Foto de Gustavo Ryan",
+      "skipToContent": "Pular para o conteúdo",
+      "softwareEngineeringPucMinas": "ENGENHARIA DE SOFTWARE · PUC MINAS",
+      "turningIdeasIntoDigitalExperiences": "Transformando ideias em experiências digitais.",
+      "javaSpringBootAndReactExploreMy": "Java, Spring Boot e React. Explore meus projetos, habilidades e a trajetória por trás do código.",
+      "talkTo": "Conversar com {{v1}}",
+      "talkToAstra": "Conversar com Astra",
+      "exploreProjects": "Explorar projetos",
+      "developer": "DESENVOLVEDOR",
+      "student": "ESTUDANTE",
+      "theJourney": "A TRAJETÓRIA",
+      "aboutMe": "Sobre mim",
+      "education": "Formação",
+      "softwareEngineering": "Engenharia de Software",
+      "focus": "Foco",
+      "goal": "Objetivo",
+      "firstOpportunityInSoftwareDevelopment": "Primeira oportunidade na área",
+      "toolkit": "TECNOLOGIAS",
+      "whatIBuildWith": "Com o que eu construo.",
+      "curiousAboutMyWork": "Quer conhecer melhor meu trabalho?",
+      "ask": "Perguntar ao {{v1}}",
+      "askAstra": "Perguntar pra Astra",
+      "backToTop": "Voltar ao topo ↑"
+    },
+    "ChatPage": {
+      "openingAstraArcade": "Abrindo Astra Arcade…",
+      "conversationWith": "Conversa com {{v1}}",
+      "talkTo": "Converse com {{v1}}",
+      "talkToAstra": "Converse com a Astra",
+      "aiAssistant": "Assistente de IA",
+      "astraArcadeGames": "Jogos do Astra Arcade",
+      "resources": "Recursos de {{v1}}",
+      "conversation": "Conversa",
+      "openArcade": "Abrir Arcade de {{v1}}",
+      "openInFullAstra": "Abrir na Astra Completa ↗",
+      "openAstraArcade": "Abrir Astra Arcade",
+      "stopResponse": "Parar resposta"
+    },
+    "Navbar": {
+      "gustavoRyanPortfolio": "Gustavo Ryan — portfólio",
+      "softwareEngineering": "Engenharia de Software",
+      "backToPortfolio": "← Voltar ao portfólio",
+      "portfolioSections": "Seções do portfólio"
+    },
+    "MobileNav": {
+      "mainNavigation": "Navegação principal",
+      "projects": "Projetos",
+      "explorePortfolio": "Explorar portfólio",
+      "closeMenu": "Fechar menu",
+      "moreSections": "Mais seções",
+      "portfolio": "Portfólio"
+    },
+    "PortfolioIntro": {
+      "gustavoRyanOpening": "Abertura Gustavo Ryan",
+      "engineeringAiExperience": "ENGENHARIA · IA · EXPERIÊNCIA",
+      "skipIntro": "Pular abertura"
+    },
+    "AstraEntrance": {
+      "aNewPerspective": "UMA NOVA PERSPECTIVA",
+      "meetTheMindBehind": "Conheça as ideias",
+      "theExperience": "por trás da experiência.",
+      "projectsIdeasAndTheJourneyLetsTalk": "Projetos, ideias e trajetória. Vamos conversar.",
+      "openingYourConversationWith": "Abrindo sua conversa com {{v1}}",
+      "openingYourConversationWithAstra": "Abrindo sua conversa com a Astra",
+      "portfolio": "Portfólio",
+      "skipAnimation": "Pular animação"
+    },
+    "PortfolioSection": {
+      "getToKnowMyJourney": "CONHEÇA MINHA TRAJETÓRIA",
+      "photoOf": "Foto de {{v1}}",
+      "downloadRsum": "Baixar currículo",
+      "letsTalk": "Vamos conversar",
+      "getInTouchByEmailOrThrough": "Entre em contato por e-mail ou pelas minhas redes profissionais."
+    },
+    "EducationSection": {
+      "logo": "Logo {{v1}}",
+      "inProgress": "Em andamento",
+      "completed": "Concluído",
+      "expectedGraduation": " · Formatura prevista",
+      "graduatedIn": " · Formado em {{v1}}",
+      "stacksAndToolsIAmDeveloping": "Stacks e ferramentas que desenvolvo",
+      "skillsDevelopedAtSchoolAndThroughFutsal": "Competências desenvolvidas na escola e no futsal"
+    },
+    "SkillsGlobe": {
+      "myTechnologyUniverse": "Meu universo de tecnologias",
+      "skillsInMyToolkit": "{{v1}} habilidades na minha bagagem",
+      "technicalSkills": "Habilidades técnicas",
+      "dragToExploreTheFullSkillList": "Arraste para explorar · Lista completa de habilidades abaixo",
+      "resume": "Retomar",
+      "pause": "Pausar"
+    },
+    "SkillsProficiencyCard": {
+      "proficiencyByTool": "Proficiência por ferramenta",
+      "myKnowledgeAlwaysEvolving": "Meus conhecimentos, em constante evolução.",
+      "skills": "habilidades",
+      "filterSkills": "Filtrar habilidades",
+      "all": "Todas",
+      "toBeDefined": "A definir",
+      "declaredProficiency": "Proficiência declarada",
+      "proficiency": "proficiência",
+      "percentageNotYetProvidedLevelToBe": "Percentual ainda não informado; nível a definir.",
+      "selfassessmentLearningAndImprovingThroughPractice": "Autoavaliação · Aprendizado e evolução com a prática.",
+      "proficiencySelfassessmentThesePercentagesReflectMyCurrent": "Autoavaliação de proficiência: os percentuais refletem meu nível atual e evoluem com aprendizado e prática. Básico: abaixo de 50% · Intermediário: 50–79% · Avançado: 80–100%."
+    },
+    "CodePlayground": {
+      "codeLab": "LABORATÓRIO",
+      "makeTheCodeYours": "Experimente. Altere. Execute.",
+      "exploreBroFitAndShoppingCartIn": "Explore o Bro Fit e o Carrinho de Compras em Java, Python e JavaScript.",
+      "programmingLanguage": "Linguagem de programação",
+      "reset": "Restaurar",
+      "chooseAnExample": "Escolha um exemplo",
+      "yourSpaceToExperimentEachLanguageKeeps": "Seu espaço para experimentar. Cada linguagem mantém seu rascunho enquanto esta página estiver aberta.",
+      "projectDemo": "Demonstração do projeto · ",
+      "viewOriginalJavaProject": "Ver projeto original em Java ↗",
+      "editableCode": "Código editável",
+      "consoleOutput": "Saída do console",
+      "executionResult": "Resultado da execução",
+      "noConsoleOutput": "Nenhuma saída no console.",
+      "yourCodeIsSentToWandboxOpenjdk": "Seu código é enviado ao Wandbox (OpenJDK 21). Parar encerra a espera, não a execução remota.",
+      "runsInYourBrowserPythonRequiresInternet": "Executa no navegador. Python requer internet no primeiro carregamento. Até 10 segundos por execução.",
+      "stop": "Parar",
+      "runCode": "Executar código"
+    },
+    "LaboratoryReview": {
+      "openLaboratory": "Abrir Laboratório",
+      "reviewAstrasCodeChanges": "Revise as alterações da Astra",
+      "reviewCodeBeforeRunning": "Revise o código antes de executar",
+      "proposedReplacements": "Substituições propostas",
+      "before": "Antes",
+      "empty": "(vazio)",
+      "after": "Depois",
+      "removed": "(removido)",
+      "javaExecutionSendsThisCodeToWandbox": "A execução de Java envia este código ao Wandbox.",
+      "applyAndRun": "Aplicar e executar",
+      "applyChanges": "Aplicar alterações",
+      "runCode": "Executar código",
+      "discard": "Descartar"
+    },
+    "AstraHero": {
+      "meet": "Conheça {{v1}}",
+      "meetAstra": "Conheça a Astra",
+      "helloIm": "Olá, eu sou",
+      "interactiveAiRsum": "Currículo IA interativo",
+      "gustavosAiAssistant": "Assistente IA do Gustavo",
+      "suggestedQuestions": "Sugestões de perguntas"
+    },
+    "ProjectCard": {
+      "askAbout": "Perguntar ao {{v1}} sobre {{v2}}",
+      "ask": "Perguntar ao {{v1}}"
+    },
+    "ProjectsCard": {
+      "viewMoreProjects": "Ver mais projetos"
+    },
+    "FullAstraCardLink": {
+      "open": "Abrir {{v1}}"
+    },
+    "MessageBubble": {
+      "exploreProjects": "Explorar projetos",
+      "exploreSkills": "Explorar habilidades"
+    },
+    "SpotifyCard": {
+      "notEnoughDataYet": "Ainda sem dados suficientes.",
+      "gustavosSpotify": "Spotify do Gustavo",
+      "currentlyListeningTo": "Ouvindo agora",
+      "nothingPlayingRightNow": "Nenhuma música tocando agora.",
+      "recentlyPlayed": "Reproduzidas recentemente",
+      "topTracks": "Músicas favoritas",
+      "topArtists": "Artistas favoritos"
+    }
+  },
+  "skillCategory": {
+    "Backend": "Back-end",
+    "Frontend": "Front-end",
+    "Banco de dados": "Bancos de dados",
+    "Ferramentas": "Ferramentas",
+    "Design": "Design",
+    "Formato de dados": "Dados"
   }
 }

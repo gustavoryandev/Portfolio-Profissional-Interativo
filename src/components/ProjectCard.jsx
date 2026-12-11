@@ -103,8 +103,8 @@ export default function ProjectCard({ project, onAskAstra, compact, featured }) 
           </a>}
           {project.demoUrl && <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="project-action" aria-label={t('projetos.openDemo', { title })}>{t('projetos.viewDemo')}<ArrowUpRight size={17} aria-hidden="true" /></a>}
           {onAskAstra && <button type="button" className="project-ask-astra" aria-haspopup="dialog"
-            aria-label={persona ? (i18n.language.startsWith('en') ? `Ask ${persona.name} about ${title}` : `Perguntar ao ${persona.name} sobre ${title}`) : t('projetos.askAstraLabel', { title })} onClick={event => onAskAstra(event, t('projetos.astraPrompt', { title }))}>
-            <Sparkles size={16} aria-hidden="true" />{persona ? (i18n.language.startsWith('en') ? `Ask ${persona.name}` : `Perguntar ao ${persona.name}`) : t('projetos.askAstra')}
+            aria-label={persona ? (t("interface.ProjectCard.askAbout", { v1: persona.name, v2: title })) : t('projetos.askAstraLabel', { title })} onClick={event => onAskAstra(event, t('projetos.astraPrompt', { title }))}>
+            <Sparkles size={16} aria-hidden="true" />{persona ? (t("interface.ProjectCard.ask", { v1: persona.name })) : t('projetos.askAstra')}
           </button>}
         </div>
       </div>

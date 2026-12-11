@@ -8,7 +8,7 @@ const keys = {
   ' ': 'drop', x: 'up', z: 'reverse', c: 'hold',
 };
 
-export function useArcadeCanvas(session, size, en, visualMode) {
+export function useArcadeCanvas(session, size, language, visualMode) {
   const canvas = useRef(null);
   const { theme } = useContext(ThemeContext) ?? {};
   const [width, height] = size ?? [];
@@ -36,7 +36,7 @@ export function useArcadeCanvas(session, size, en, visualMode) {
       if (node.width !== pixelWidth) node.width = pixelWidth;
       if (node.height !== pixelHeight) node.height = pixelHeight;
       ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
-      session.render(ctx, en, palette);
+      session.render(ctx, language, palette);
     };
 
     const tick = time => {
@@ -80,7 +80,7 @@ export function useArcadeCanvas(session, size, en, visualMode) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [session, width, height, en, theme, visualMode]);
+  }, [session, width, height, language, theme, visualMode]);
   return canvas;
 }
 

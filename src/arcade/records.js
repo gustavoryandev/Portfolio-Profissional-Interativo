@@ -49,15 +49,15 @@ export function getRecords() {
   }), blankGame());
   const favorite = gameIds.reduce((best, id) => records[id].played > (records[best]?.played ?? 0) ? id : best, null);
   const achievements = [
-    ['Primeira partida', 'First Game', totals.played, 1],
-    ['Primeira vitória', 'First Victory', totals.wins, 1],
-    ['Mestre da serpente', 'Snake Master', records.snake.best, games.snake.target],
-    ['Campeão de Pong', 'Pong Champion', records.pong.wins, 1],
-    ['Explorador do pulso', 'Maze Explorer', records.maze.level, 3],
-    ['Sobrevivente da travessia', 'Frogger Survivor', records.frogger.level, 3],
-    ['Estrategista orbital', 'Block Strategist', records.blocks.best, games.blocks.target],
-    ['Veterano do arcade', 'Arcade Veteran', totals.played, 25],
-    ['Desafiante da Astra', 'Astra Challenger', totals.challenges, 1],
+    ['Primeira partida', 'First Game', totals.played, 1, "Primera partida"],
+    ['Primeira vitória', 'First Victory', totals.wins, 1, "Primera victoria"],
+    ['Mestre da serpente', 'Snake Master', records.snake.best, games.snake.target, "Maestro de serpientes"],
+    ['Campeão de Pong', 'Pong Champion', records.pong.wins, 1, "Campeón de Pong"],
+    ['Explorador do pulso', 'Maze Explorer', records.maze.level, 3, "Explorador de laberintos"],
+    ['Sobrevivente da travessia', 'Frogger Survivor', records.frogger.level, 3, "Superviviente de Frogger"],
+    ['Estrategista orbital', 'Block Strategist', records.blocks.best, games.blocks.target, "Estratega de bloques"],
+    ['Veterano do arcade', 'Arcade Veteran', totals.played, 25, "Veterano del Arcade"],
+    ['Desafiante da Astra', 'Astra Challenger', totals.challenges, 1, "Desafiante de Astra"],
   ];
   return { games: records, recent, totals, favorite, achievements };
 }

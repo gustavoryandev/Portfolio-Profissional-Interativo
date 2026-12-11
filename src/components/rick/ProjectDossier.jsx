@@ -16,13 +16,13 @@ const blueprintIcons = {
 
 export function ProjectBlueprint({ nodes }) {
   const { t, i18n } = useTranslation();
-  const en = i18n.language.startsWith('en');
+  const labelIndex = languageIndex(i18n.language);
   return <figure className="project-blueprint">
     <figcaption>{t('rick.dossier.illustration')}</figcaption>
     <ol>
-      {nodes.map(([type, pt, english]) => {
+      {nodes.map(([type, ...labels]) => {
         const Icon = blueprintIcons[type];
-        return <li key={type}><Icon aria-hidden="true" /><span>{en ? english : pt}</span></li>;
+        return <li key={type}><Icon aria-hidden="true" /><span>{labels[labelIndex]}</span></li>;
       })}
     </ol>
   </figure>;
@@ -61,3 +61,4 @@ export function ProjectDossier({ project, title, dimensional, citadel, open, onT
     </div>}
   </details>;
 }
+import { languageIndex } from '../../i18n/languages.js';

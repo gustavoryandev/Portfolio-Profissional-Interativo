@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import useEntranceInteraction from '../hooks/useEntranceInteraction';
 import PortfolioLogo from './PortfolioLogo';
@@ -15,7 +16,8 @@ function shouldPlay() {
   return !window.location.hash;
 }
 
-export default function PortfolioIntro({ children, en }) {
+export default function PortfolioIntro({ children }) {
+  const { t } = useTranslation();
   useHeistPortfolioOpening();
   const interaction = useEntranceInteraction();
   const [playing, setPlaying] = useState(shouldPlay);
@@ -50,9 +52,9 @@ export default function PortfolioIntro({ children, en }) {
     if (!playing && completed.current) document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [playing]);
   if (!playing) return children;
-  return <div {...interaction} className="portfolio-opening" role="dialog" aria-modal="true" aria-label={en ? 'Gustavo Ryan opening' : 'Abertura Gustavo Ryan'}>
+  return <div {...interaction} className="portfolio-opening" role="dialog" aria-modal="true" aria-label={t("interface.PortfolioIntro.gustavoRyanOpening")}>
     <div className="opening-glow" aria-hidden="true" />
-    <div className="opening-brand"><PortfolioLogo className="opening-monogram" /><p>Gustavo Ryan<span>.ai</span></p><small>{en ? 'ENGINEERING · AI · EXPERIENCE' : 'ENGENHARIA · IA · EXPERIÊNCIA'}</small></div>
-    <button ref={button} type="button" className="opening-skip">{en ? 'Skip intro' : 'Pular abertura'} <span aria-hidden="true">↗</span></button>
+    <div className="opening-brand"><PortfolioLogo className="opening-monogram" /><p>Gustavo Ryan<span>.ai</span></p><small>{t("interface.PortfolioIntro.engineeringAiExperience")}</small></div>
+    <button ref={button} type="button" className="opening-skip">{t("interface.PortfolioIntro.skipIntro")} <span aria-hidden="true">↗</span></button>
   </div>;
 }

@@ -40,12 +40,12 @@ export function projectsForQuestion(projects, question, previousUser = '') {
   const index = indexFor(projects);
   let ids = mentioned(index, question);
   const query = normalize(question);
-  if (!ids.length && /\b(?:projeto|project)\b/.test(query)) {
+  if (!ids.length && /\b(?:projeto|proyecto|project)\b/.test(query)) {
     const byTechnology = projects.filter(project => project.techs?.some(tech =>
       ` ${query} `.includes(` ${normalize(tech)} `)));
     if (byTechnology.length) return byTechnology.length === 1 ? byTechnology : [];
   }
-  const followUp = /\b(?:arquitetura|architecture|contribui\w*|contribut\w*|equipe|team|limit\w*|estado|status|migration|migracao|tecnologias|technologies|telas|screens|decis\w*|funcionalidades|features|documentacao|documentation|this project|esse projeto|nesse projeto|como funciona|how does it work)\b/;
+  const followUp = /\b(?:arquitetura|arquitectura|architecture|contribui\w*|contribuc\w*|contribut\w*|aporte\w*|equipe|equipo|team|limit\w*|estado|status|migration|migracao|migracion|tecnologias|technologies|telas|pantallas|screens|decis\w*|funcionalidades|features|documentacao|documentacion|documentation|this project|esse projeto|nesse projeto|este proyecto|como funciona|how does it work)\b/;
   if (!ids.length && followUp.test(query)) {
     ids = mentioned(index, previousUser);
   }
@@ -65,13 +65,13 @@ export function projectContext(projects, language) {
 // retain their normal failure handling and never claim an action was performed.
 export function dossierExcerpt(project, lang, labels) {
   const facts = localizedDossier(project.id, lang);
-  const byGustavo = lang === 'en' ? 'Gustavo’s documented contribution' : 'Contribuição documentada de Gustavo';
+  const byGustavo = { en: 'Gustavo’s documented contribution', pt: 'Contribuição documentada de Gustavo', es: 'Contribución documentada de Gustavo' }[lang];
   const lines = [project.titulo[lang], project.descricao[lang]];
   for (const [field, value] of Object.entries(facts)) {
     lines.push(field === 'contribution' ? `${byGustavo} — “${value}”` : `${labels[field]} — ${value}`);
   }
   if (projectDossiers[project.id].contributionSource) lines.push(projectDossiers[project.id].contributionSource);
   if (project.githubUrl) lines.push(`GitHub — ${project.githubUrl}`);
-  if (project.demoUrl) lines.push(`${lang === 'en' ? 'Published app' : 'Aplicação publicada'} — ${project.demoUrl}`);
+  if (project.demoUrl) lines.push(`${{ en: 'Published app', pt: 'Aplicação publicada', es: 'Aplicación publicada' }[lang]} — ${project.demoUrl}`);
   return lines.join('\n\n');
 }

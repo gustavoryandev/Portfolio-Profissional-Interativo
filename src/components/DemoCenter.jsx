@@ -64,7 +64,7 @@ export default function DemoCenter({ theme, dimension, onSectionLink }) {
   const project = demoChannels[index];
   const presentation = demoPresentation(theme, dimension);
   const Icon = icons[presentation];
-  const titleFor = entry => entry.demoChannel.titleKey ? t(entry.demoChannel.titleKey) : entry.titulo[i18n.language.startsWith('en') ? 'en' : 'pt'];
+  const titleFor = entry => entry.demoChannel.titleKey ? t(entry.demoChannel.titleKey) : entry.titulo[i18n.resolvedLanguage];
   const channelName = entry => t('demos.channel', { number: String(entry.demoChannel.number).padStart(2, '0'), title: titleFor(entry) });
   const title = titleFor(project);
   const live = mode === 'live' && project.demoChannel.embeddable;

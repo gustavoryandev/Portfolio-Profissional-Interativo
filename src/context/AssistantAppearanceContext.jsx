@@ -18,6 +18,7 @@ export function useAssistantPersona(surface, author) {
   const presentation = assistantPersonaPresentation(id);
   if (!presentation) return null;
   const key = `${presentation.catalog}.${id}`;
+  const options = author?.language ? { lng: author.language } : undefined;
   return { id, key, image: presentation.image,
-    name: t(`${key}.name`), intro: t(`${key}.intro`), welcome: t(`${key}.welcome`) };
+    name: t(`${key}.name`, options), intro: t(`${key}.intro`, options), welcome: t(`${key}.welcome`, options) };
 }

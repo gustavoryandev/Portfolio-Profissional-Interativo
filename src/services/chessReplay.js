@@ -15,5 +15,5 @@ export function parseChessReplay(text) {
 
 export function isChessReplayRequest(text) {
   return /^\/pgn(?:\s|$)|^```pgn\s|^(?:\uFEFF)?\s*\[\w+\s+"|^\d+\.(?:\.\.)?\s*(?:[KQRBN]?[a-h][1-8]|O-O|[KQRBN][a-h1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8])/i.test(text)
-    || /^(?:(?:astra[, ]+)?(?:analise|analisa|analisar|análise de) (?:uma |a |minha )?partida(?: de xadrez)?|analyze (?:a |my |this )?(?:chess )?game)[.!?]?$/i.test(text);
+    || /^(?:(?:astra[, ]+)?(?:analise|analisa|analisar|análise de) (?:uma |a |minha )?partida(?: de xadrez)?|analyze (?:a |my |this )?(?:chess )?game|(?:analiza|analizar) (?:una |la |mi |esta )?partida(?: de ajedrez)?)[.!?]?$/i.test(text);
 }

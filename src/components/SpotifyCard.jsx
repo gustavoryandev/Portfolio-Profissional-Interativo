@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { CardShell } from './ui/CardShell';
 
 // Logo SVG oficial do Spotify
@@ -40,16 +41,16 @@ function ListSection({ title, items, isArtist, empty }) {
 }
 
 export default function SpotifyCard({ context, lang = 'pt' }) {
-  const en = lang.startsWith('en');
+  const { t } = useTranslation();
   const { current, recent = [], topTracks = [], topArtists = [] } = context?.spotify || {};
-  const empty = en ? 'Not enough data yet.' : 'Ainda sem dados suficientes.';
+  const empty = t("interface.SpotifyCard.notEnoughDataYet", { lng: lang });
 
   return (
     <CardShell className="spotify-card" size="lg">
-      <h2 className="mb-5 text-center text-xl font-semibold text-ink">{en ? 'Gustavo’s Spotify' : 'Spotify do Gustavo'}</h2>
+      <h2 className="mb-5 text-center text-xl font-semibold text-ink">{t("interface.SpotifyCard.gustavosSpotify", { lng: lang })}</h2>
 
       <div className="mb-5 flex flex-col items-center">
-        <h3 className="mb-4 text-sm font-bold text-ink">{en ? 'Currently listening to' : 'Ouvindo agora'}</h3>
+        <h3 className="mb-4 text-sm font-bold text-ink">{t("interface.SpotifyCard.currentlyListeningTo", { lng: lang })}</h3>
         {current ? (
           <a href={current.url} target="_blank" rel="noreferrer" className="group flex flex-col items-center">
             <img src={current.image} alt="" className="mb-3 h-16 w-16 rounded-md shadow-md transition-transform group-hover:scale-105" />
@@ -60,14 +61,14 @@ export default function SpotifyCard({ context, lang = 'pt' }) {
             </div>
           </a>
         ) : (
-          <span className="text-sm font-medium text-muted">{en ? 'Nothing playing right now.' : 'Nenhuma música tocando agora.'}</span>
+          <span className="text-sm font-medium text-muted">{t("interface.SpotifyCard.nothingPlayingRightNow", { lng: lang })}</span>
         )}
       </div>
 
       <div className="card-grid card-grid-wide">
-        <ListSection title={en ? 'Recently played' : 'Reproduzidas recentemente'} items={recent} empty={empty} />
-        <ListSection title={en ? 'Top tracks' : 'Músicas favoritas'} items={topTracks} empty={empty} />
-        <ListSection title={en ? 'Top artists' : 'Artistas favoritos'} items={topArtists} isArtist empty={empty} />
+        <ListSection title={t("interface.SpotifyCard.recentlyPlayed", { lng: lang })} items={recent} empty={empty} />
+        <ListSection title={t("interface.SpotifyCard.topTracks", { lng: lang })} items={topTracks} empty={empty} />
+        <ListSection title={t("interface.SpotifyCard.topArtists", { lng: lang })} items={topArtists} isArtist empty={empty} />
       </div>
 
       <div className="mt-5 flex items-end justify-between border-t border-line pt-5">

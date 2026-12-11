@@ -1,3 +1,4 @@
+import { languageIds, languageIndex, languages } from '../i18n/languages.js';
 import { useAssistantPersona } from '../context/AssistantAppearanceContext';
 import { useLayoutEffect, useRef } from 'react';
 import {
@@ -20,7 +21,7 @@ const portfolioActions = [
   ['openProject', Folder, [{ type: 'project.open', target: 'academia' }]],
   ['askProject', Sparkles, [{ type: 'navigate', target: 'projetos' }]],
   ['theme', Palette, [{ type: 'theme.set', target: 'aurora' }]],
-  ['language', Languages, en => [{ type: 'language.set', target: en ? 'pt' : 'en' }]],
+  ['language', Languages, lang => [{ type: 'language.set', target: languageIds[(languageIndex(lang) + 1) % languageIds.length] }]],
   ['metrics', BarChart3, [{ type: 'metrics.open', target: 'all' }]],
 ];
 const labActions = [
@@ -53,7 +54,7 @@ export default function AstraResources({ open, compact, disabled, triggerRef, on
   const { t, i18n } = useTranslation();
   const persona = useAssistantPersona();
   const fullPersona = useAssistantPersona('full');
-  const en = i18n.language.startsWith('en');
+  const language = i18n.resolvedLanguage;
   const panelRef = useRef(null);
   const closeRef = useRef(null);
   const drawerRef = useRef(false);
@@ -146,11 +147,14 @@ export default function AstraResources({ open, compact, disabled, triggerRef, on
           <ul className="astra-resources-list">
             {items.map(([key, Icon, action, arcadeShortcut]) => {
               const game = games[arcadeShortcut?.game];
+              const selectedActions = typeof action === 'function' ? action(language) : action;
+              const nextLanguage = key === 'language' ? selectedActions[0].target : null;
               let { title, description, prompt } = game ? {
                 title: game.name,
-                description: game.description[Number(en)],
+                description: game.description[languageIndex(language)],
                 prompt: t('chat.resources.arcadeGuide', { game: game.name }),
               } : t(`chat.resources.items.${key}`, { returnObjects: true });
+              if (nextLanguage) title = prompt = t('chat.resources.languageTarget', { language: languages[nextLanguage].name });
               if (persona) {
                 if (key === 'openFullVersion') title = t('rick.assistant.openFull', { name: fullPersona.name });
                 if (key === 'identifyVersion') description = t('rick.assistant.identify');
@@ -162,7 +166,7 @@ export default function AstraResources({ open, compact, disabled, triggerRef, on
                 <li key={key}>
                   <button type="button" className="astra-resource" disabled={disabled}
                     aria-labelledby={`astra-resource-${key}`} aria-describedby={`astra-resource-${key}-description`}
-                    title={prompt} onClick={() => handlePick(prompt, typeof action === 'function' ? action(en) : action, arcadeShortcut)}>
+                    title={prompt} onClick={() => handlePick(prompt, selectedActions, arcadeShortcut)}>
                     <Icon size={17} aria-hidden="true" />
                     <span>
                       <strong id={`astra-resource-${key}`}>{title}</strong>

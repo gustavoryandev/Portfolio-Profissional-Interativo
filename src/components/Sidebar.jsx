@@ -1,11 +1,11 @@
 import { Home, User, Code2, BriefcaseBusiness, GraduationCap, Star, Mail, TrendingUp } from 'lucide-react';
 import PortfolioLogo from './PortfolioLogo';
 export const sections = [
-  ['home', Home, 'Home', 'Home'], ['about', User, 'Sobre Mim', 'About Me'],
-  ['projects', Code2, 'Projetos', 'Projects'], ['experience', BriefcaseBusiness, 'Experiência', 'Experience'],
-  ['education', GraduationCap, 'Educação', 'Education'], ['skills', Star, 'Habilidades', 'Skills'],
-  ['proficiency', TrendingUp, 'Proficiência', 'Proficiency'],
-  ['contact', Mail, 'Contato', 'Contact'],
+  ['home', Home, 'Home', 'Home', "Inicio"], ['about', User, 'Sobre Mim', 'About Me', "Sobre mí"],
+  ['projects', Code2, 'Projetos', 'Projects', "Proyectos"], ['experience', BriefcaseBusiness, 'Experiência', 'Experience', "Experiencia"],
+  ['education', GraduationCap, 'Educação', 'Education', "Educación"], ['skills', Star, 'Habilidades', 'Skills', "Competencias"],
+  ['proficiency', TrendingUp, 'Proficiência', 'Proficiency', "Competencia"],
+  ['contact', Mail, 'Contato', 'Contact', "Contacto"],
 ];
 export default function Sidebar({ active, onSelect, onAsk, en }) {
   return <nav className="sidebar glass-panel" aria-label={en ? 'Main navigation' : 'Navegação principal'}>

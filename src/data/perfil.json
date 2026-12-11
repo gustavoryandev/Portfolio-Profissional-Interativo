@@ -11,43 +11,51 @@
 "time": "Clube Atlético Mineiro (Galo)",
 "bio": {
 "pt": "Estudo Engenharia de Software na PUC Minas e busco minha primeira oportunidade na área. Comecei a me interessar por tecnologia aos 18 anos.\n\nDesenvolvo aplicações back-end com Java e Spring Boot. Também trabalho com Python, HTML, CSS e JavaScript e estudo arquitetura de sistemas e desenvolvimento web.",
-"en": "I study Software Engineering at PUC Minas and am looking for my first opportunity in the field. I became interested in technology at 18.\n\nI build back-end applications with Java and Spring Boot. I also work with Python, HTML, CSS, and JavaScript and study systems architecture and web development."
+"en": "I study Software Engineering at PUC Minas and am looking for my first opportunity in the field. I became interested in technology at 18.\n\nI build back-end applications with Java and Spring Boot. I also work with Python, HTML, CSS, and JavaScript and study systems architecture and web development.",
+"es": "Estudio Ingeniería de Software en la PUC Minas y busco mi primera oportunidad en el área. Comencé a interesarme por la tecnología a los 18 años.\n\nDesarrollo aplicaciones de back-end con Java y Spring Boot. También trabajo con Python, HTML, CSS y JavaScript, y estudio arquitectura de sistemas y desarrollo web."
 },
 "futsalBio": {
 "pt": "Fora do ambiente acadêmico e tecnológico, dedico-me ao futebol, esporte que pratico desde os 7 anos de idade. Minha longa trajetória no futsal, com destaque para a vivência esportiva no Colégio Santo Antônio, foi fundamental para o desenvolvimento de competências comportamentais e cognitivas indispensáveis. Essa experiência me proporcionou não apenas disciplina, resiliência e forte espírito de trabalho em equipe, mas também lapidou meu raciocínio lógico, foco em resultados e a capacidade de tomada de rápida decisão sob pressão.",
-"en": "Outside of the academic and technological environment, I am dedicated to soccer, a sport I have practiced since I was 7 years old. My long trajectory in futsal, highlighted by my sports experience at Colégio Santo Antônio, was fundamental to developing indispensable behavioral and cognitive skills. This experience provided me not only with discipline, resilience, and a strong spirit of teamwork but also honed my logical reasoning, focus on results, and the ability to make quick decisions under pressure."
+"en": "Outside of the academic and technological environment, I am dedicated to soccer, a sport I have practiced since I was 7 years old. My long trajectory in futsal, highlighted by my sports experience at Colégio Santo Antônio, was fundamental to developing indispensable behavioral and cognitive skills. This experience provided me not only with discipline, resilience, and a strong spirit of teamwork but also honed my logical reasoning, focus on results, and the ability to make quick decisions under pressure.",
+"es": "Fuera del ámbito académico y tecnológico, practico fútbol desde los 7 años. Mi trayectoria en el fútbol sala, en especial en el Colégio Santo Antônio, fue fundamental para desarrollar habilidades personales y cognitivas. Esa experiencia fortaleció mi disciplina, resiliencia y capacidad para trabajar en equipo. También afinó mi razonamiento lógico, mi enfoque en los resultados y mi capacidad para tomar decisiones rápidas bajo presión."
 },
 "interesses": {
   "hobbies": [
     {
       "id": "family-friends",
       "pt": "Passar tempo com família e amigos",
-      "en": "Spending time with family and friends"
+      "en": "Spending time with family and friends",
+      "es": "Pasar tiempo con la familia y los amigos"
     },
     {
       "id": "tv",
       "pt": "Ver séries de TV",
-      "en": "Watching TV series"
+      "en": "Watching TV series",
+      "es": "Viendo series de televisión"
     },
     {
       "id": "sports",
       "pt": "Praticar esportes",
-      "en": "Playing sports"
+      "en": "Playing sports",
+      "es": "Practicar deportes"
     },
     {
       "id": "valorant",
       "pt": "Jogar Valorant",
-      "en": "Playing Valorant"
+      "en": "Playing Valorant",
+      "es": "Jugando Valorante"
     },
     {
       "id": "chess",
       "pt": "Jogar xadrez",
-      "en": "Playing chess"
+      "en": "Playing chess",
+      "es": "Jugando al ajedrez"
     },
     {
       "id": "clash-royale",
       "pt": "Jogar Clash Royale",
-      "en": "Playing Clash Royale"
+      "en": "Playing Clash Royale",
+      "es": "Jugando Clash Royale"
     }
   ],
   "series": {
@@ -55,75 +63,93 @@
     "assistidas": [
       {
         "pt": "La Casa de Papel",
-        "en": "Money Heist"
+        "en": "Money Heist",
+        "es": "La Casa de Papel"
       },
       {
         "pt": "BoJack Horseman",
-        "en": "BoJack Horseman"
+        "en": "BoJack Horseman",
+        "es": "BoJack Horseman"
       },
       {
         "pt": "Rick and Morty",
-        "en": "Rick and Morty"
+        "en": "Rick and Morty",
+        "es": "Rick and Morty"
       },
       {
         "pt": "Todo Mundo Odeia o Chris",
-        "en": "Everybody Hates Chris"
+        "en": "Everybody Hates Chris",
+        "es": "Todo el mundo odia a Chris"
       },
       {
         "pt": "Eu, a Patroa e as Crianças",
-        "en": "My Wife and Kids"
+        "en": "My Wife and Kids",
+        "es": "My Wife and Kids"
       },
       {
         "pt": "Breaking Bad",
-        "en": "Breaking Bad"
+        "en": "Breaking Bad",
+        "es": "Breaking Bad"
       },
       {
         "pt": "Peaky Blinders",
-        "en": "Peaky Blinders"
+        "en": "Peaky Blinders",
+        "es": "Peaky Blinders"
       },
       {
         "pt": "Dr. House",
-        "en": "House"
+        "en": "House",
+        "es": "Dr. House"
       },
       {
         "pt": "O Mentalista",
-        "en": "The Mentalist"
+        "en": "The Mentalist",
+        "es": "The Mentalist"
       },
       {
         "pt": "A Lista Negra",
-        "en": "The Blacklist"
+        "en": "The Blacklist",
+        "es": "The Blacklist"
       },
       {
         "pt": "Lupin",
-        "en": "Lupin"
+        "en": "Lupin",
+        "es": "Lupin"
       },
       {
         "pt": "Suits",
-        "en": "Suits"
+        "en": "Suits",
+        "es": "Suits"
       },
       {
         "pt": "Cobra Kai",
-        "en": "Cobra Kai"
+        "en": "Cobra Kai",
+        "es": "Cobra Kai"
       },
       {
         "pt": "Narcos",
-        "en": "Narcos"
+        "en": "Narcos",
+        "es": "Narcos"
       },
       {
         "pt": "O Gambito da Rainha",
-        "en": "The Queen’s Gambit"
+        "en": "The Queen’s Gambit",
+        "es": "Gambito de dama"
       },
       {
         "pt": "Berlim e as Joias de Paris",
-        "en": "Berlin and the Jewels of Paris"
+        "en": "Berlin and the Jewels of Paris",
+        "es": "Berlín y las joyas de París"
       },
       {
         "pt": "Berlim e a Dama com Arminho",
-        "en": "Berlin and the Lady with an Ermine"
+        "en": "Berlin and the Lady with an Ermine",
+        "es": "Berlín y la dama del armiño"
       },
       {
         "pt": "Como Vender Drogas Online (Rápido)",
-        "en": "How to Sell Drugs Online (Fast)"
+        "en": "How to Sell Drugs Online (Fast)",
+        "es": "How to Sell Drugs Online (Fast)"
       }
     ]
   }
@@ -154,37 +180,39 @@
   {
     "id": "puc-minas",
     "instituicao": "PUC Minas",
-    "curso": { "pt": "Bacharelado em Engenharia de Software", "en": "Bachelor’s Degree in Software Engineering" },
+    "curso": { "pt": "Bacharelado em Engenharia de Software", "en": "Bachelor’s Degree in Software Engineering", "es": "Ingeniería de Software" },
     "inicio": 2026,
     "conclusao": 2030,
     "conclusaoPrevista": true,
     "logo": "/logos/puc.jpg",
     "descricao": {
       "pt": "Formação em andamento, desenvolvendo minha base técnica em engenharia de software e aprimorando minhas stacks e ferramentas com estudos e projetos.",
-      "en": "Degree in progress, developing my technical foundation in software engineering and improving my stacks and tools through study and projects."
+      "en": "Degree in progress, developing my technical foundation in software engineering and improving my stacks and tools through study and projects.",
+      "es": "Actualmente curso Ingeniería de Software. Desarrollo mis bases técnicas y amplío mi dominio de tecnologías y herramientas a través del estudio y los proyectos."
     },
     "origemHabilidades": "skills"
   },
   {
     "id": "csa",
     "instituicao": "Colégio Santo Antônio (CSA)",
-    "curso": { "pt": "Ensino Fundamental II e Ensino Médio", "en": "Lower and Upper Secondary Education" },
+    "curso": { "pt": "Ensino Fundamental II e Ensino Médio", "en": "Lower and Upper Secondary Education", "es": "Educación básica y media" },
     "inicio": 2019,
     "conclusao": 2025,
     "conclusaoPrevista": false,
     "logo": "/logos/csa-logo.png",
     "descricao": {
       "pt": "Concluí o Ensino Fundamental II e o Ensino Médio no CSA, onde também pratiquei futsal. A formação escolar e a vivência esportiva contribuíram para meu raciocínio lógico, resolução de problemas, disciplina e demais competências comportamentais e cognitivas.",
-      "en": "I completed lower and upper secondary education at CSA, where I also played futsal. My education and sporting experience helped develop logical reasoning, problem-solving, discipline and other behavioral and cognitive skills."
+      "en": "I completed lower and upper secondary education at CSA, where I also played futsal. My education and sporting experience helped develop logical reasoning, problem-solving, discipline and other behavioral and cognitive skills.",
+      "es": "Completé la educación básica y media en el Colégio Santo Antônio, donde también practiqué fútbol sala. La formación y la experiencia deportiva me ayudaron a desarrollar el razonamiento lógico, la resolución de problemas, la disciplina y otras habilidades personales y cognitivas."
     },
     "habilidades": [
-      { "pt": "Disciplina", "en": "Discipline" },
-      { "pt": "Resiliência", "en": "Resilience" },
-      { "pt": "Trabalho em equipe", "en": "Teamwork" },
-      { "pt": "Raciocínio lógico", "en": "Logical reasoning" },
-      { "pt": "Resolução de problemas", "en": "Problem-solving" },
-      { "pt": "Foco em resultados", "en": "Results focus" },
-      { "pt": "Tomada de decisão sob pressão", "en": "Decision-making under pressure" }
+      { "pt": "Disciplina", "en": "Discipline", "es": "Disciplina" },
+      { "pt": "Resiliência", "en": "Resilience", "es": "Resiliencia" },
+      { "pt": "Trabalho em equipe", "en": "Teamwork", "es": "Trabajo en equipo" },
+      { "pt": "Raciocínio lógico", "en": "Logical reasoning", "es": "Razonamiento lógico" },
+      { "pt": "Resolução de problemas", "en": "Problem-solving", "es": "Solución de problemas" },
+      { "pt": "Foco em resultados", "en": "Results focus", "es": "Enfoque en los resultados" },
+      { "pt": "Tomada de decisão sob pressão", "en": "Decision-making under pressure", "es": "Toma de decisiones bajo presión" }
     ]
   }
 ],
@@ -215,11 +243,13 @@
     "id": "portfolio",
     "titulo": {
       "pt": "Portfólio Interativo IA Generativa",
-      "en": "Interactive AI Portfolio"
+      "en": "Interactive AI Portfolio",
+      "es": "Portafolio interactivo con IA"
     },
     "descricao": {
       "pt": "Portfólio conversacional com a assistente Astra, contexto profissional, cards de projetos, habilidades e integrações ao vivo.",
-      "en": "Conversational portfolio featuring the Astra assistant, professional context, project and skill cards, and live integrations."
+      "en": "Conversational portfolio featuring the Astra assistant, professional context, project and skill cards, and live integrations.",
+      "es": "Portafolio conversacional con Astra, contexto profesional, tarjetas de proyectos y habilidades e integraciones en vivo."
     },
     "techs": [
       "React",
@@ -242,12 +272,14 @@
   {
     "id": "github-profile",
     "titulo": {
-      "pt": "Perfil GitHub — Gustavo Ryan",
-      "en": "GitHub Profile — Gustavo Ryan"
+      "pt": "Perfil do GitHub — Gustavo Ryan",
+      "en": "GitHub Profile — Gustavo Ryan",
+      "es": "Perfil GitHub — Gustavo Ryan"
     },
     "descricao": {
       "pt": "README personalizado do meu perfil no GitHub, com apresentação profissional, tecnologias, projetos em destaque, estatísticas, contribuições em 3D e integrações com WakaTime e Spotify.",
-      "en": "Custom GitHub profile README with a professional introduction, technologies, featured projects, statistics, 3D contributions, and WakaTime and Spotify integrations."
+      "en": "Custom GitHub profile README with a professional introduction, technologies, featured projects, statistics, 3D contributions, and WakaTime and Spotify integrations.",
+      "es": "README personalizado para GitHub con presentación profesional, tecnologías, proyectos destacados, estadísticas, contribuciones en 3D e integraciones de WakaTime y Spotify."
     },
     "techs": ["Markdown", "HTML", "GitHub"],
     "categoria": "frontend",
@@ -259,11 +291,13 @@
     "id": "pokedex",
     "titulo": {
       "pt": "Legends Pokédex",
-      "en": "Legends Pokédex"
+      "en": "Legends Pokédex",
+      "es": "Legends Pokédex"
     },
     "descricao": {
       "pt": "Pokédex dos 151 Pokémon de Kanto com busca, filtros por tipo, comparação de atributos, capturados salvos no navegador e detalhes da PokéAPI. Projeto em dupla.",
-      "en": "A Pokédex of the 151 Kanto Pokémon with search, type filters, stat comparisons, captured Pokémon saved in the browser and PokéAPI details. Built as a pair project."
+      "en": "A Pokédex of the 151 Kanto Pokémon with search, type filters, stat comparisons, captured Pokémon saved in the browser and PokéAPI details. Built as a pair project.",
+      "es": "Pokédex de los 151 Pokémon de Kanto, desarrollado en pareja. Incluye búsqueda, filtros por tipo, comparación de atributos, registro local de capturas y fichas de PokéAPI."
     },
     "techs": [
       "React",
@@ -281,10 +315,11 @@
   },
   {
     "id": "geosolar-platform",
-    "titulo": { "pt": "GEOSOLAR", "en": "GEOSOLAR" },
+    "titulo": { "pt": "GEOSOLAR", "en": "GEOSOLAR", "es": "GEOSOLAR" },
     "descricao": {
       "pt": "Simulador solar desenvolvido em equipe na PUC Minas. A partir do endereço, do consumo e do telhado, estima a geração, o investimento e o prazo de retorno. Também ajuda a encontrar profissionais de instalação.",
-      "en": "A solar feasibility tool built by a team at PUC Minas. It estimates generation, investment and payback from the address, energy usage and roof characteristics, and helps homeowners find installers."
+      "en": "A solar feasibility tool built by a team at PUC Minas. It estimates generation, investment and payback from the address, energy usage and roof characteristics, and helps homeowners find installers.",
+      "es": "Plataforma de viabilidad solar desarrollada en equipo en la PUC Minas. Estima la generación, la inversión y el plazo de recuperación según la ubicación, el consumo eléctrico y las características del techo. También ayuda a encontrar instaladores."
     },
     "techs": ["React", "Java", "Spring Boot", "MongoDB", "Vite", "Tailwind CSS"],
     "categoria": "fullstack",
@@ -298,11 +333,13 @@
     "id": "geosolar",
     "titulo": {
       "pt": "GEOSOLAR — Interface de Autenticação",
-      "en": "GEOSOLAR — Authentication Interface"
+      "en": "GEOSOLAR — Authentication Interface",
+      "es": "GEOSOLAR — Interfaz de autenticación"
     },
     "descricao": {
       "pt": "Módulo acadêmico com páginas de login, cadastro e recuperação de senha renderizadas por Thymeleaf, rotas MVC e serviço de envio de e-mail. Desenvolvido em dupla.",
-      "en": "Academic module with Thymeleaf login, registration and password recovery pages, MVC routes and an email service. Built as a pair project."
+      "en": "Academic module with Thymeleaf login, registration and password recovery pages, MVC routes and an email service. Built as a pair project.",
+      "es": "Módulo académico desarrollado en pareja con pantallas Thymeleaf para iniciar sesión, registrarse y recuperar la contraseña, rutas MVC y un servicio de correo electrónico."
     },
     "techs": [
       "Java",
@@ -321,11 +358,13 @@
     "id": "snakepy",
     "titulo": {
       "pt": "SnakePy",
-      "en": "SnakePy"
+      "en": "SnakePy",
+      "es": "SnakePy"
     },
     "descricao": {
       "pt": "Jogo Snake em equipe com três dificuldades, pontuação, vidas, pausa, sons gerados em código e rankings por nível salvos em arquivos. Inclui testes das regras com Pytest.",
-      "en": "Team-built Snake game with three difficulty levels, scoring, lives, pause, code-generated sounds and per-level rankings saved to files. Includes rule tests with Pytest."
+      "en": "Team-built Snake game with three difficulty levels, scoring, lives, pause, code-generated sounds and per-level rankings saved to files. Includes rule tests with Pytest.",
+      "es": "Juego de Snake con tres niveles de dificultad, puntuación, vidas, pausa, sonidos generados por código y clasificaciones por nivel guardadas en archivos. Incluye pruebas de las reglas con Pytest."
     },
     "techs": [
       "Python",
@@ -341,11 +380,13 @@
     "id": "secure-login",
     "titulo": {
       "pt": "SecureLoginPUC",
-      "en": "SecureLoginPUC"
+      "en": "SecureLoginPUC",
+      "es": "SecureLoginPUC"
     },
     "descricao": {
       "pt": "Estudo de autenticação com perfis de usuário e administrador, Spring Security, validação reCAPTCHA, recuperação de senha e envio de e-mail, acompanhado de documentação por classe.",
-      "en": "Authentication study with user and administrator roles, Spring Security, reCAPTCHA validation, password recovery and email delivery, supported by class-by-class documentation."
+      "en": "Authentication study with user and administrator roles, Spring Security, reCAPTCHA validation, password recovery and email delivery, supported by class-by-class documentation.",
+      "es": "Estudio de autenticación con roles de usuario y administrador, Spring Security, validación con reCAPTCHA, recuperación de contraseña y envío de correo electrónico. Incluye documentación de cada clase."
     },
     "techs": [
       "Java",
@@ -365,11 +406,13 @@
     "id": "terminal-portfolio",
     "titulo": {
       "pt": "Portfólio Terminal",
-      "en": "Terminal Portfolio"
+      "en": "Terminal Portfolio",
+      "es": "Portafolio de terminal"
     },
     "descricao": {
       "pt": "Portfólio em uma interface de terminal com comandos para projetos, currículo e habilidades, globo 3D e integrações com GitHub, WakaTime, Spotify e Canvas.",
-      "en": "Portfolio presented as a terminal with commands for projects, résumé and skills, a 3D globe, and GitHub, WakaTime, Spotify and Canvas integrations."
+      "en": "Portfolio presented as a terminal with commands for projects, résumé and skills, a 3D globe, and GitHub, WakaTime, Spotify and Canvas integrations.",
+      "es": "Portafolio con interfaz de terminal, comandos para consultar proyectos, currículum y habilidades, un globo 3D e integraciones de GitHub, WakaTime, Spotify y Canvas LMS."
     },
     "techs": [
       "React",
@@ -389,11 +432,13 @@
     "id": "votacao-fazenda",
     "titulo": {
       "pt": "Votação A Fazenda",
-      "en": "A Fazenda Voting"
+      "en": "A Fazenda Voting",
+      "es": "Votación A Fazenda"
     },
     "descricao": {
       "pt": "Simulador acadêmico de votação com participantes, registro local de votos e resultados ordenados com percentuais. Navegação entre páginas com React Router e persistência no localStorage.",
-      "en": "Academic voting simulator with contestants, locally recorded votes and ranked percentage results. Uses React Router for page navigation and localStorage for persistence."
+      "en": "Academic voting simulator with contestants, locally recorded votes and ranked percentage results. Uses React Router for page navigation and localStorage for persistence.",
+      "es": "Simulador académico de votación con participantes, registro local de votos y resultados porcentuales ordenados. Usa React Router para la navegación y localStorage para la persistencia."
     },
     "techs": [
       "React",
@@ -411,11 +456,13 @@
     "id": "carrinho-cli",
     "titulo": {
       "pt": "Carrinho de Compras em Java",
-      "en": "Java Shopping Cart"
+      "en": "Java Shopping Cart",
+      "es": "Carrito de compras en Java"
     },
     "descricao": {
       "pt": "Sistema de faturamento no terminal com catálogo, inclusão e exclusão de itens, alteração de quantidades e cálculo da fatura, aplicando encapsulamento e ArrayList.",
-      "en": "Terminal billing system with a product catalog, item addition and removal, quantity changes and invoice calculation, applying encapsulation and ArrayList."
+      "en": "Terminal billing system with a product catalog, item addition and removal, quantity changes and invoice calculation, applying encapsulation and ArrayList.",
+      "es": "Sistema de facturación en terminal con catálogo de productos, altas y bajas de artículos, cambios de cantidad y cálculo de la factura. Aplica encapsulamiento y ArrayList."
     },
     "techs": [
       "Java",
@@ -436,11 +483,13 @@
     "id": "academia",
     "titulo": {
       "pt": "Bro Fit — Gestão de Academia",
-      "en": "Bro Fit — Gym Management"
+      "en": "Bro Fit — Gym Management",
+      "es": "Bro Fit — Gestión de gimnasio"
     },
     "descricao": {
       "pt": "Exercício de Programação Modular em Java com alunos, academia, exercícios e planos de treino individuais. Inclui manipulação de fichas e consultas por séries e repetições.",
-      "en": "Java Modular Programming exercise with students, a gym, exercises and individual training plans. Includes workout management and queries by sets and repetitions."
+      "en": "Java Modular Programming exercise with students, a gym, exercises and individual training plans. Includes workout management and queries by sets and repetitions.",
+      "es": "Ejercicio de programación modular en Java con alumnos, gimnasio, ejercicios y planes de entrenamiento individuales. Permite gestionar rutinas y consultarlas por series y repeticiones."
     },
     "techs": [
       "Java",
@@ -456,11 +505,13 @@
     "id": "mini-commerce",
     "titulo": {
       "pt": "Mini Comércio Digital",
-      "en": "Mini Digital Store"
+      "en": "Mini Digital Store",
+      "es": "Mini tienda digital"
     },
     "descricao": {
       "pt": "Catálogo interativo de produtos com busca por nome, filtro por categoria, detalhes e destaque de itens, usando dados locais e manipulação do DOM em JavaScript.",
-      "en": "Interactive product catalog with name search, category filters, item details and highlighting, built with local data and JavaScript DOM manipulation."
+      "en": "Interactive product catalog with name search, category filters, item details and highlighting, built with local data and JavaScript DOM manipulation.",
+      "es": "Catálogo interactivo con búsqueda por nombre, filtros por categoría, detalles y productos destacados. Usa datos locales y manipulación del DOM con JavaScript."
     },
     "techs": [
       "HTML",
@@ -479,11 +530,13 @@
     "id": "meddesk",
     "titulo": {
       "pt": "MedDesk — Gestão Hospitalar",
-      "en": "MedDesk — Hospital Management"
+      "en": "MedDesk — Hospital Management",
+      "es": "MedDesk — Gestión hospitalaria"
     },
     "descricao": {
       "pt": "Protótipo acadêmico em equipe com interfaces para agenda, consultas, histórico e internações. O repositório contém telas Thymeleaf, estilos, documentação UML e a base Spring Boot.",
-      "en": "Team academic prototype with appointment, consultation, history and hospitalization interfaces. The repository includes Thymeleaf templates, styles, UML documentation and a Spring Boot foundation."
+      "en": "Team academic prototype with appointment, consultation, history and hospitalization interfaces. The repository includes Thymeleaf templates, styles, UML documentation and a Spring Boot foundation.",
+      "es": "Prototipo académico en equipo con interfaces de agenda, consultas, historial e internaciones. El repositorio incluye plantillas Thymeleaf, estilos, documentación UML y una estructura inicial en Spring Boot."
     },
     "techs": [
       "Java",
@@ -501,11 +554,13 @@
     "id": "car-rental",
     "titulo": {
       "pt": "ROTA — Locação de Veículos",
-      "en": "ROTA — Vehicle Rental"
+      "en": "ROTA — Vehicle Rental",
+      "es": "ROTA — Alquiler de vehículos"
     },
     "descricao": {
       "pt": "Base em desenvolvimento para locação de veículos, com entidades Java, modelagem UML e migrações SQL para contas, veículos, solicitações, contratos e análise de crédito. Inclui configuração inicial React/Vite.",
-      "en": "Vehicle rental foundation in development with Java entities, UML models and SQL migrations for accounts, vehicles, requests, contracts and credit analysis. Includes an initial React/Vite setup."
+      "en": "Vehicle rental foundation in development with Java entities, UML models and SQL migrations for accounts, vehicles, requests, contracts and credit analysis. Includes an initial React/Vite setup.",
+      "es": "Base en desarrollo para el alquiler de vehículos, con entidades Java, modelos UML y migraciones SQL para cuentas, vehículos, solicitudes, contratos y análisis de crédito. Incluye una configuración inicial de React/Vite."
     },
     "techs": [
       "Java",
@@ -524,11 +579,13 @@
     "id": "clima-api",
     "titulo": {
       "pt": "ClimaAPI — Estudo de API REST",
-      "en": "ClimaAPI — REST API Study"
+      "en": "ClimaAPI — REST API Study",
+      "es": "ClimaAPI — Estudio de API REST"
     },
     "descricao": {
       "pt": "Estudo em construção de integração com Open-Meteo via RestTemplate. Contém consulta de cidades e esboços de endpoints meteorológicos, com funcionalidades ainda incompletas.",
-      "en": "Work-in-progress study integrating Open-Meteo through RestTemplate. Includes city lookup and draft weather endpoints, with features still incomplete."
+      "en": "Work-in-progress study integrating Open-Meteo through RestTemplate. Includes city lookup and draft weather endpoints, with features still incomplete.",
+      "es": "Estudio en desarrollo que integra Open-Meteo mediante RestTemplate. Incluye búsqueda de ciudades y borradores de endpoints meteorológicos. Algunas funciones están incompletas."
     },
     "techs": [
       "Java",
@@ -545,11 +602,13 @@
     "id": "oficina-java",
     "titulo": {
       "pt": "Oficina — Ordens de Serviço",
-      "en": "Workshop — Service Orders"
+      "en": "Workshop — Service Orders",
+      "es": "Taller — Órdenes de servicio"
     },
     "descricao": {
       "pt": "Exercício acadêmico de orientação a objetos com classes para ordens de serviço, mecânicos e boxes de oficina. O menu e parte das operações ainda estão em construção.",
-      "en": "Academic object-oriented exercise with service order, mechanic and workshop bay classes. The menu and some operations are still under construction."
+      "en": "Academic object-oriented exercise with service order, mechanic and workshop bay classes. The menu and some operations are still under construction.",
+      "es": "Ejercicio académico de programación orientada a objetos con clases para las órdenes de servicio, los mecánicos y los puestos de trabajo del taller. El menú y parte de las operaciones siguen en desarrollo."
     },
     "techs": [
       "Java",

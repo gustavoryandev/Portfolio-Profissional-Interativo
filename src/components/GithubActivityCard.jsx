@@ -1,3 +1,4 @@
+import { localeFor } from '../i18n/languages.js';
 import { CardShell } from './ui/CardShell';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Flame, Moon, Sun, Sunrise, Sunset } from 'lucide-react';
@@ -91,6 +92,49 @@ const TRANSLATIONS = {
     tarde: 'Afternoon',
     noite: 'Evening',
     weekDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  },
+  es: {
+    activity: "Actividad",
+    totalContributions: "Total de contribuciones",
+    lastYear: "Últimos 12 meses",
+    since: "Desde",
+    today: "hoy",
+    currentStreak: "Racha actual",
+    daysInRow: "Días seguidos",
+    longestStreak: "Racha más larga",
+    record: "Récord",
+    noStreak: "Sin racha activa",
+    day: "día",
+    days: "días",
+    contrib12months: "Contribuciones en los últimos 12 meses",
+    less: "Menos",
+    more: "Más",
+    bestDay: "Mejor día:",
+    contribution: "Contribución",
+    contributions: "Contribuciones",
+    contributionIn: "Contribución a",
+    contributionsIn: "Contribuciones a",
+    noContributionsIn: "Sin contribuciones",
+    untilToday: "Hasta ahora",
+    contribByYear: "Contribuciones por año",
+    windowNote: "Contada en los últimos 12 meses",
+    byDayOfWeek: "Por día de la semana",
+    commitTimes: "Horarios de commits",
+    peakAt: "Pico en",
+    peak: "Pico",
+    commitsAreFrom: "de los commits se registraron entre",
+    commits: "commits",
+    estimation: "Estimación a partir de una muestra de commits de GitHub • Hora de Brasilia",
+    sample: "Muestra",
+    noCommits: "No hay suficientes commits en la muestra para construir este gráfico todavía.",
+    updatedAt: "Actualizado en",
+    unavailable: "Las métricas de actividad GitHub no están disponibles o no están configuradas.",
+    calendarLabel: "Calendario de contribuciones para los últimos 12 meses",
+    madrugada: "Madrugada",
+    manha: "Mañana",
+    tarde: "Tarde",
+    noite: "Noche",
+    weekDays: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
   },
 };
 
@@ -540,7 +584,7 @@ function SummaryStat({ ui, icon, value, unit, label, note }) {
    ===================================================================== */
 export default function GithubActivityCard({ context, lang = 'pt' }) {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.pt;
-  const locale = lang === 'en' ? 'en-US' : 'pt-BR';
+  const locale = localeFor(lang);
   const f = getFormatters(locale);
 
   const github = context?.github;

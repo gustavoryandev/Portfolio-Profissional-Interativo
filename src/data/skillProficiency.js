@@ -4,6 +4,12 @@ export function proficiencyValue(skill) {
 }
 
 export function proficiencyLevel(percent, lang = 'pt') {
+  if (lang.startsWith('es')) {
+    if (proficiencyValue({ proficienciaPercentual: percent }) === null) return 'Nivel por definir';
+    if (percent >= 80) return 'Avanzado';
+    if (percent >= 50) return 'Intermedio';
+    return 'Básico';
+  }
   const en = lang.startsWith('en');
   if (proficiencyValue({ proficienciaPercentual: percent }) === null) return en ? 'Level to be defined' : 'Nível a definir';
   if (percent >= 80) return en ? 'Advanced' : 'Avançado';

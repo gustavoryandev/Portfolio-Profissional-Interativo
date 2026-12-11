@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import handler from '../api/contact.js';
+
+const confirmationTemplate = readFileSync(new URL('../email-templates/for-sender.html', import.meta.url), 'utf8');
+const confirmationFields = Array.from(confirmationTemplate.matchAll(/{{(\w+)}}/g), ([, field]) => field);
 
 test('server rejects invalid v3 assessments before sending email', async t => {
   const keys = { RECAPTCHA_SECRET_KEY: 'secret', RECAPTCHA_ALLOWED_HOSTNAMES: 'localhost', RECAPTCHA_MIN_SCORE: '0.5', EMAILJS_SERVICE_ID: 'service', EMAILJS_PUBLIC_KEY: 'public', EMAILJS_PRIVATE_KEY: 'private', EMAILJS_TEMPLATE_ID_FOR_ME: 'me', EMAILJS_TEMPLATE_ID_FOR_SENDER: 'sender' };
@@ -21,11 +25,28 @@ test('server rejects invalid v3 assessments before sending email', async t => {
       assert.equal(sent.accessToken, 'private');
       assert.equal(sent.template_id, 'me');
       assert.ok(!('g-recaptcha-response' in sent.template_params));
-      await handler({ method: 'POST', body: { ...body, kind: 'confirmation', 'g-recaptcha-response': 'fresh-token' } }, res);
-      const confirmation = JSON.parse(calls[3][1].body);
-      assert.equal(confirmation.template_id, 'sender');
-      assert.equal(confirmation.template_params.to_email, body.email);
       assert.notEqual(sent.template_params.to_email, body.email);
+      assert.equal(sent.template_params.confirmation_subject, undefined);
+      for (const [lang, language, subject, intro] of [
+        ['pt-BR', 'pt', 'Recebi sua mensagem', /Obrigado pelo contato/],
+        ['en', 'en', 'I received your message', /Thank you for reaching out/],
+        ['es-MX', 'es', 'Recibí tu mensaje', /Gracias por escribirme/],
+      ]) {
+        const before = calls.length;
+        await handler({ method: 'POST', body: { ...body, kind: 'confirmation', lang, 'g-recaptcha-response': 'fresh-token' } }, res);
+        assert.equal(res.statusCode, 200);
+        assert.equal(calls.length, before + 2);
+        assert.equal(calls[before][1].body.get('response'), 'fresh-token');
+        const confirmation = JSON.parse(calls.at(-1)[1].body);
+        assert.equal(confirmation.template_id, 'sender');
+        const params = confirmation.template_params;
+        for (const field of confirmationFields) assert.ok(params[field], `${language}:${field}`);
+        assert.equal(params.to_email, body.email);
+        assert.equal(params.language, language);
+        assert.equal(params.confirmation_subject, subject);
+        assert.match(params.confirmation_intro, intro);
+        assert.equal(params.message, body.message);
+      }
     }
   }
   for (const key of ['RECAPTCHA_SECRET_KEY', 'EMAILJS_PRIVATE_KEY']) {

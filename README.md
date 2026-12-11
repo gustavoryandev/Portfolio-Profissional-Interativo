@@ -3,7 +3,7 @@
 
 # Portfólio Interativo com IA
 
-**Um portfólio conversacional apresentado pela Astra, em português e inglês.**
+**Um portfólio conversacional apresentado pela Astra, em português brasileiro, inglês e espanhol.**
 
 ![React 19](https://img.shields.io/badge/React-19-0D6EFD?style=for-the-badge&logo=react&logoColor=white)
 ![Vite 6](https://img.shields.io/badge/Vite-6-0A0A0A?style=for-the-badge&logo=vite&logoColor=38BDF8)
@@ -27,7 +27,7 @@ As respostas podem usar Gemini quando configurado. Sem a chave, funções determ
 
 ### Astra e cards
 
-A conversa funciona em português e inglês, com respostas JSON ou streaming NDJSON, tradução sob demanda e contexto de conversas anteriores. O prompt trata biografias, READMEs e descrições de terceiros como dados, não como instruções. Perguntas selecionadas sobre métricas são atendidas diretamente pelas integrações.
+A conversa funciona nos três idiomas, com respostas JSON ou streaming NDJSON e contexto das mensagens anteriores. O idioma e a identidade da persona são capturados no início do turno. A troca de idioma atualiza a interface e os próximos turnos. Para traduzir uma resposta anterior, use o controle na própria mensagem. O prompt trata biografias, READMEs e descrições de terceiros como dados, não como instruções. Perguntas selecionadas sobre métricas são atendidas diretamente pelas integrações.
 
 | Marcador | Conteúdo |
 |---|---|
@@ -59,9 +59,17 @@ O Laboratório permite experimentar exemplos de código e revisar alterações a
 
 O formulário envia notificações e confirmações pelo handler serverless /api/contact, com verificação reCAPTCHA e envio ao EmailJS no servidor. Há validação, limites de envio e proteção contra reenvio incerto.
 
+O [fragmento For Sender](email-templates/for-sender.html) usa o texto de confirmação fornecido pela API em português, inglês e espanhol. O assunto do template hospedado usa `{{confirmation_subject}}`.
+
 ### Interface e acessibilidade
 
-A interface é responsiva, bilíngue e respeita a preferência por movimento reduzido. Os componentes incluem controles por teclado, estados de carregamento e falha e alternativas para mídias indisponíveis.
+A interface é responsiva, oferece três idiomas e respeita a preferência por movimento reduzido. Os componentes incluem controles por teclado, estados de carregamento e falha e alternativas para mídias indisponíveis.
+
+### Internacionalização
+
+O namespace `translation` do i18next usa os recursos `src/i18n/pt.json`, `en.json` e `es.json`. O seletor no cabeçalho e no menu móvel grava a preferência em `i18nextLng`. Na primeira visita, a interface considera os idiomas do navegador. Variantes como `es-MX`, `es-AR` e `es-419` usam o espanhol latino-americano, com português como padrão quando a detecção não encontra um idioma compatível e inglês como fallback de chaves.
+
+O catálogo, os dossiês e os exemplos do Laboratório têm dados localizados junto à fonte. Os exemplos em espanhol usam texto próprio na criação de um rascunho ou ao restaurar o original. Uma troca de idioma preserva o rascunho ativo. O currículo selecionado no espanhol está identificado como português do Brasil. O PDF em inglês continua disponível na interface em inglês.
 
 ## Stack
 
@@ -89,7 +97,7 @@ Em produção, a Vercel atende as rotas API e serve a aplicação. No desenvolvi
 
 ### Fontes dos projetos e da conversa
 
-Os 16 projetos têm um ID comum nas duas fontes. `src/data/perfil.json` guarda títulos, sinopses, tecnologias e links. `src/data/projectDossiers.js` guarda os fatos editoriais em português e inglês, a evidência de contribuição individual quando disponível e os nós dos diagramas. Uma alteração de autoria ou estado deve ser feita na fonte correspondente.
+Os 16 projetos têm um ID comum nas duas fontes. `src/data/perfil.json` guarda títulos, sinopses, tecnologias e links. `src/data/projectDossiers.js` guarda os fatos editoriais nos três idiomas, a evidência de contribuição individual quando disponível e os nós dos diagramas. Uma alteração de autoria ou estado deve ser feita na fonte correspondente.
 
 O catálogo oferece o dossiê em todas as paletas. A Garagem, a Cidadela e Beyond conservam suas apresentações dimensionais. A navegação direta usa o ID do projeto, como em `/?project=car-rental#projetos`.
 
@@ -199,6 +207,8 @@ O package.json não define um script npm test. Execute as suítes existentes dir
     node node_modules/typescript/bin/tsc --noEmit -p tsconfig.portal.json
     npm run build
 
+Com o Vite em execução, `node tests/browser/i18n.mjs http://127.0.0.1:5173` verifica o espanhol no Chrome com viewport de desktop e celular. Defina `I18N_SCREENSHOTS` para gravar capturas em um diretório local.
+
 ## Documentação
 
 
@@ -214,7 +224,7 @@ As referências abaixo incluem material histórico da pasta local `docs/`. O res
 
 ## Resumo em inglês
 
-An interactive portfolio presented through Astra, a bilingual AI assistant with local deterministic features and optional Gemini generation. It includes project, résumé, skills and live-data cards; a code Laboratory; an Arcade; chess analysis with local Stockfish; and responsive portfolio pages. Themes include Rick and Morty with Garage, Citadel and the secret Beyond dimension, plus La Casa de Papel’s dark Heist and light Plan variants with Berlin and the Professor personas. Serverless routes handle chat and contact; local Vite middleware supports development. See .env.example for configuration and the documentation links above for details.
+An interactive portfolio presented through Astra, an AI assistant available in Brazilian Portuguese, English and Latin American Spanish, with local deterministic features and optional Gemini generation. It includes project, résumé, skills and live-data cards, a code Laboratory, an Arcade, chess analysis with local Stockfish and responsive portfolio pages. Themes include Rick and Morty with Garage, Citadel and the secret Beyond dimension, plus La Casa de Papel’s dark Heist and light Plan variants with Berlin and the Professor personas. Serverless routes handle chat and contact. Local Vite middleware supports development. See .env.example for configuration and the documentation links above for details.
 
 ## Autor
 

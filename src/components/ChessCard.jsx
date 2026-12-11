@@ -1,3 +1,4 @@
+import { localeFor } from '../i18n/languages.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
@@ -252,7 +253,7 @@ export default function ChessCard({ context, lang = 'pt' }) {
 
   const username = profile.username || 'seunome6679';
   const profileUrl = profile.url || `https://www.chess.com/member/${username}`;
-  const locale = lang === 'en' ? 'en-US' : 'pt-BR';
+  const locale = localeFor(lang);
   const fmt = (n) => (n === null || n === undefined ? '--' : Number(n).toLocaleString(locale));
 
   let countryName = null;

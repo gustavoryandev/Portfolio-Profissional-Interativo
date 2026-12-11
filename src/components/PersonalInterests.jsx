@@ -7,7 +7,7 @@ const icons = { 'family-friends': Heart, tv: Tv, sports: Trophy, valorant: Cross
 
 export default function PersonalInterests() {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith('en') ? 'en' : 'pt';
+  const lang = i18n.resolvedLanguage;
   const { hobbies, series } = perfil.interesses;
   return <section className="personal-interests" aria-label={t('interests.title')}>
     <header><p className="section-eyebrow">{t('interests.eyebrow')}</p><h3>{t('interests.title')}</h3><p>{t('interests.summary')}</p></header>

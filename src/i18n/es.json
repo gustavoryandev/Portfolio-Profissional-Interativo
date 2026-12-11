@@ -1,0 +1,1319 @@
+{
+  "demos": {
+    "titles": {
+      "garage": "TV Interdimensional",
+      "citadel": "Centro de Transmisiones Multiversales",
+      "beyond": "Frecuencias Más Allá de la Curva",
+      "bank": "Cámaras del Banco",
+      "monitor": "Centro de Monitoreo",
+      "arena": "Pantalla Gigante del Estadio",
+      "showcase": "Vitrina Interactiva de Proyectos"
+    },
+    "portfolio": "Portafolio profesional interactivo",
+    "channel": "Canal {{number}} — {{title}}",
+    "previous": "Canal anterior",
+    "next": "Siguiente canal",
+    "select": "Seleccionar canal",
+    "mode": "Modo de visualización",
+    "capture": "Captura de pantalla",
+    "live": "En vivo",
+    "external": "Abrir en nueva pestaña",
+    "repository": "Repositorio",
+    "close": "Cerrar",
+    "loading": "Cargando la aplicación…",
+    "liveHelp": "Si el sitio no aparece, elige Captura de pantalla o abre la aplicación en una pestaña nueva.",
+    "frameTitle": "Aplicación interactiva — {{title}}",
+    "skipFrame": "Saltar la aplicación incorporada",
+    "offline": "La aplicación no está disponible. Mostrando la captura de pantalla.",
+    "blocked": "La aplicación no se puede mostrar aquí. Se muestra la captura de pantalla.",
+    "timeout": "La aplicación tardó demasiado en responder. Mostrando la captura de pantalla.",
+    "noCapture": "La captura de pantalla no está disponible. Abra la aplicación en una nueva pestaña.",
+    "portfolioAlt": "Página de inicio del portafolio de Gustavo Ryan, con su presentación y retrato.",
+    "geoAlt": "Página de inicio de GEOSOLAR con la opción de estimar el ahorro de energía solar."
+  },
+  "resume": {
+    "title": "Currículum (portugués de Brasil)",
+    "pages_one": "{{count}} página",
+    "pages_other": "{{count}} páginas",
+    "page": "Página {{number}}",
+    "zoomOut": "Reducir",
+    "zoomIn": "Ampliar",
+    "fit": "Ajustar al ancho",
+    "expand": "Expandir panel",
+    "collapse": "Contraer panel",
+    "download": "Descargar currículum en portugués de Brasil (PDF)",
+    "document": "Currículum en portugués de Brasil",
+    "error": "No se pudo mostrar el currículum. Intente de nuevo o utilice el botón de descarga.",
+    "retry": "Inténtalo de nuevo.",
+    "loading": "Cargando currículum…",
+    "pages_many": "{{count}} páginas"
+  },
+  "chat": {
+    "stopped": "La respuesta se detuvo.",
+    "surface": {
+      "compact": "Estás en Astra compacta, el chat flotante del portafolio.",
+      "full": "Estás en Astra completa, la página de conversación.",
+      "viewFull": "Ver en Astra completa",
+      "fullOnlyCard": "Este recurso está disponible en Astra completa."
+    },
+    "quickWelcome": "¡Hola! Soy Astra. Pregúntame por el trabajo de Gustavo, explora un proyecto o prueba con «Abre el Laboratorio».",
+    "galoWelcome": {
+      "greeting": "¡Hola, hincha del Galo! ¿Quieres explorar los proyectos de Gustavo o saber cómo le fue al Galo en su último partido?",
+      "shortcuts": "Atajos de Astra",
+      "projects": "Explorar proyectos",
+      "lastMatch": "Último partido del Galo",
+      "matchPrompt": "¿Cómo le fue al Galo en su último partido?",
+      "matchUnavailable": "Por ahora no pude confirmar el último partido del Galo en ESPN. Vuelve a intentarlo en unos momentos."
+    },
+    "erro": "No pude procesar tu pregunta en este momento. Vuelve a intentarlo en unos momentos.",
+    "aiNotConfigured": "El servicio de IA para preguntas abiertas no está configurado en este entorno.",
+    "liveData": {
+      "loading": "Cargando datos de integración…",
+      "notConfigured": "Integración no configurada en este entorno.",
+      "unauthorized": "La integración rechazó las credenciales o denegó el acceso.",
+      "rateLimited": "La integración alcanzó su límite de solicitud. Espere antes de intentarlo de nuevo.",
+      "empty": "La integración no devolvió datos para esta solicitud.",
+      "pending": "La solicitud aún está pendiente. Inténtelo de nuevo en breve.",
+      "unavailable": "Datos temporalmente no disponibles.",
+      "stale": "Mostrando los últimos datos disponibles. Actualizar temporalmente no disponible.",
+      "retry": "Inténtalo de nuevo."
+    },
+    "boasVindas": "Hola, soy la asistente virtual de Gustavo. ¿En qué puedo ayudarte hoy?",
+    "subtitulo": "Pregunta sobre proyectos, tecnologías, estudios o métricas en vivo.",
+    "placeholder": "Pregunta algo sobre Gustavo…",
+    "enviar": "Enviar",
+    "pensando": "Astra está escribiendo…",
+    "digitando": "Generando respuesta",
+    "copyCodeLabel": "Copiar código",
+    "copyCodeAction": "Copiar",
+    "codeCopiedLabel": "Copiado",
+    "codeCopiedAction": "Copiado",
+    "sugestoesTitulo": "Preguntas sugeridas:",
+    "sugestoes": [
+      "¿Cuáles son los principales proyectos de Gustavo?",
+      "¿Qué tecnologías conoce?",
+      "¿Qué está estudiando en PUC Minas?",
+      "Muéstrame las métricas de GitHub y WakaTime",
+      "¿Cuándo es el próximo partido de Galo?",
+      "¿Cuál es su puntuación de ajedrez?"
+    ],
+    "chessReplay": {
+      "accuracy": "Precisión Astra",
+      "white": "Blanco",
+      "black": "Negro",
+      "accuracyNote": "Puntuación independiente de 0 a 100, sin jugadas de libro. Combina la pérdida de probabilidad de victoria y la pérdida de centipeones, incluso en posiciones desequilibradas.",
+      "reviewProgress": "{{done}} de {{total}} jugadas analizadas",
+      "reviewFailed": "Se interrumpió la revisión.",
+      "pauseReview": "Pausar análisis",
+      "resumeReview": "Reanudar análisis",
+      "reasons": {
+        "book": "Este movimiento sigue una línea de apertura conocida.",
+        "checkmate": "{{move}} es jaquemate: el rey contrario está en jaque sin defensa legal. El juego termina aquí.",
+        "sacrifice": "Incluso si el oponente toma la pieza con {{reply}}, la posición se mantiene equilibrada o favorable.",
+        "best": "Este fue el movimiento más fuerte Stockfish encontrado en esta posición.",
+        "excellent": "Esto mantiene la evaluación muy cerca de la mejor elección de Stockfish.",
+        "excellentWithAlternative": "Esto mantiene la evaluación muy cerca de {{alternative}}, la mejor opción de Stockfish.",
+        "good": "Esto da poco terreno en comparación con la mejor elección del motor.",
+        "allowsMateWithReply": "Esto permite el mate forzado. La línea de Stockfish comienza con {{reply}}.",
+        "allowsMate": "Stockfish encontró un mate forzado para el rival.",
+        "dropWithReply": "La evaluación cae cerca de {{drop}} puntos frente a {{alternative}}. La mejor respuesta que encontró el motor es {{reply}}.",
+        "drop": "La evaluación cae cerca de {{drop}} puntos frente a {{alternative}}.",
+        "weakerThan": "Esto da tierra en comparación con {{alternative}}, la mejor opción del motor.",
+        "weaker": "La evaluación del motor empeora después de este movimiento.",
+        "great": "Encuentra una solución crítica claramente más fuerte que {{alternative}}, la segunda opción del motor.",
+        "missedMate": "Se desaprovechó el mate forzado que empezaba con {{alternative}}. La partida aún puede continuar."
+      },
+      "grades": {
+        "brilliant": "Brillante",
+        "book": "Libro",
+        "best": "Mejor jugada",
+        "excellent": "Excelente",
+        "good": "Buena",
+        "inaccuracy": "Inexactitud",
+        "mistake": "Error",
+        "blunder": "Error grave",
+        "great": "Gran jugada",
+        "missed": "Oportunidad perdida"
+      },
+      "title": "Análisis de partidas",
+      "import": "Importar partida",
+      "pgn": "Pegar los movimientos de PGN",
+      "file": "Cargar archivo PGN",
+      "load": "Cargar partida",
+      "sent": "Partida de ajedrez enviada para analizar",
+      "invalid": "No se pudo importar la partida. Revisa las jugadas o carga otro archivo PGN de hasta 100 KB.",
+      "checkmate": "Jaque mate",
+      "evaluation": "Evaluación desde la perspectiva de las blancas",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "play": "Reproducir",
+      "pause": "Pausa",
+      "moves": "Jugadas de la partida",
+      "start": "Comienzo",
+      "retry": "Reintentar la evaluación",
+      "suggestion": "Línea Stockfish · {{line}}",
+      "evaluating": "Stockfish está evaluando la posición…",
+      "showLine": "Mostrar en el tablero",
+      "returnGame": "Volver a la partida",
+      "mode": "Análisis",
+      "deep": "Profundo",
+      "quick": "Rápido",
+      "draw": "Tablas",
+      "counted_one": "{{count}} jugada evaluada",
+      "counted_other": "{{count}} jugadas evaluadas",
+      "depth": "Profundidad alcanzada · mejor jugada: {{best}} · jugada real: {{played}}",
+      "method": "Cómo evalúa Astra",
+      "methodDetails": "Cada jugada recibe 100 × exp(−pérdida/25), donde la pérdida es el mayor valor entre la pérdida de probabilidad de victoria y la pérdida de centipeones dividida por 10. La puntuación de la partida combina medias aritméticas y armónicas suavizadas. Las etiquetas tácticas requieren variantes legales. El Elo no influye en la evaluación. CAPS2 es la metodología de Chess.com. Cambiar de modo reinicia el análisis. Al ponerlo en pausa se conservan las jugadas evaluadas.",
+      "lineSource": {
+        "reply": "Continuación",
+        "best": "Mejor alternativa"
+      },
+      "localOnly": "Análisis y explicaciones en tu dispositivo, sin llamadas a una API de IA ni cobros por análisis.",
+      "counted_many": "{{count}} jugadas evaluadas"
+    },
+    "chessGame": {
+      "offer": "¿Quieres jugar una partida de ajedrez conmigo?",
+      "label": "Partida de ajedrez con Astra",
+      "title": "Jugar ajedrez con Astra",
+      "instructions": "Juegas con {{color}}. Arrastra una pieza para moverla. Astra ejecuta Stockfish en este dispositivo.",
+      "white": "blanco",
+      "black": "negro",
+      "difficulty": "Dificultad",
+      "difficultySelected": "Dificultad ({{level}})",
+      "levels": {
+        "beginner": "Principiante",
+        "easy": "Fácil",
+        "medium": "Medio",
+        "hard": "Difícil",
+        "master": "Maestro"
+      },
+      "thinking": "Astra está pensando…",
+      "yourTurn": "Tu turno.",
+      "check": "¡Jaque!",
+      "astraWins": "Jaque mate. ¡Astra gana!",
+      "playerWins": "Jaque mate. ¡Ganaste!",
+      "stalemate": "Tablas por ahogado",
+      "draw": "Tablas",
+      "engineError": "Stockfish no respondió. Intente de nuevo o reinicie el juego.",
+      "retry": "Inténtalo de nuevo.",
+      "restart": "Reiniciar partida",
+      "promotion": "Elegir una pieza para coronar",
+      "pieces": {
+        "q": "Reina",
+        "r": "Torre",
+        "b": "Alfil",
+        "n": "Caballo"
+      },
+      "cancel": "Cancelar",
+      "source": "Stockfish · fuente y licencia"
+    },
+    "designSystem": {
+      "title": "Sistema de diseño del portafolio",
+      "intro": "Explora la identidad visual, los tokens de cada tema y los patrones de interfaz del portafolio y de Astra.",
+      "activeTheme": "Tema activo",
+      "themes": {
+        "light": "Claro",
+        "dark": "Oscuro"
+      },
+      "sections": {
+        "brand": "Marca e iconos",
+        "colors": "Colores y contrastes",
+        "type": "Tipografía",
+        "layout": "Espaciado y diseño adaptable",
+        "components": "Componentes e interacción"
+      },
+      "portfolio": "Portafolio",
+      "brandUsage": "Usa el logotipo del portafolio en la navegación y el avatar de Astra en las conversaciones. Los iconos de Lucide ayudan a identificar las acciones.",
+      "colors": {
+        "page": "Fondo de la página",
+        "panel": "Superficie",
+        "panel-soft": "Superficie secundaria",
+        "line": "Bordes",
+        "primary": "Acción principal",
+        "primary-hover": "Acción principal al pasar el cursor",
+        "on-primary": "Texto sobre la acción principal",
+        "accent": "Acento",
+        "ink": "Texto principal",
+        "muted": "Texto secundario"
+      },
+      "contrastTitle": "Contraste para texto normal",
+      "contrastNote": "El umbral AA es 4.5:1. La medición compara los colores sólidos de los tokens del tema activo.",
+      "on": "sobre",
+      "pass": "Cumple AA",
+      "review": "Por debajo de AA",
+      "unavailable": "No disponible",
+      "fonts": "La interfaz usa Inter y recurre a la fuente del sistema si hace falta. El código y las etiquetas técnicas usan JetBrains Mono, Fira Code o la fuente monoespaciada del sistema.",
+      "typeNote": "La escala muestra los valores predeterminados del portafolio. En dispositivos móviles, el título principal usa entre 52 y 80 px. Los temas del Galo ajustan ese tamaño.",
+      "type": {
+        "display": "Título principal",
+        "heading": "Título de la sección",
+        "body": "Texto de cuerpo",
+        "mono": "const theme = 'astra';"
+      },
+      "spacing": "Muestras de espaciado",
+      "layoutUsage": "Usa de 4 a 8 px entre elementos relacionados, de 12 a 16 px en controles y paneles y 24 px entre grupos más grandes.",
+      "breakpoints": {
+        "projects": "Los controles del encabezado de proyectos se apilan.",
+        "mobile": "Astra usa márgenes más estrechos y el portafolio pasa al diseño móvil.",
+        "help": "Los recursos de Astra completa se abren en un panel modal. En Astra compacta, el panel siempre es modal."
+      },
+      "demo": "Prueba los estados del botón y consulta la confirmación en el texto.",
+      "confirm": "Confirmar",
+      "reset": "Restablecer",
+      "confirmed": "Ejemplo confirmado.",
+      "cleared": "Ejemplo restablecido.",
+      "patterns": [
+        "Usa botones para las acciones y enlaces para navegar. En el catálogo de Astra, describe qué abre cada atajo.",
+        "Mantén visible el foco del teclado y permite cerrar los paneles modales con Escape.",
+        "Muestra un mensaje de estado durante la carga o si ocurre un error. Combina color y texto para comunicar el resultado.",
+        "Respetar las preferencias de movimiento reducido en las transiciones de portafolio y chat."
+      ],
+      "handoff": "Referencias de código",
+      "handoffNote": "index.css reúne los tokens y controles compartidos. themes.css define las variantes de temas, scroll.css organiza las secciones del portafolio y astra.css define la distribución y los recursos de Astra."
+    },
+    "resources": {
+      "title": "Recursos de Astra",
+      "close": "Cerrar catálogo de recursos",
+      "note": "Elija un atajo o escriba su propia solicitud en inglés o portugués. Escriba /help para reabrir esta lista.",
+      "cardHandoff": "Algunos recursos, como el tablero de ajedrez, sólo aparecen en Astra completa. Utilice “Ver en Astra completa” para abrir la misma respuesta cuando esté listo.",
+      "arcadeCompact": "Compruebe las reglas y registros aquí. Para reproducir, siga el enlace que envía Astra para abrir la versión completa.",
+      "arcadeFull": "Abra la selección del juego o elija una guía. Durante un partido, intente preguntar “Pausa”, “Reanudar” o “Aumentar la dificultad”.",
+      "arcadeGuide": "¿Cómo juego a {{game}}?",
+      "groups": {
+        "versions": "Versión Astra",
+        "arcade": "Astra Arcade",
+        "portfolio": "Acciones de portafolio",
+        "laboratory": "Laboratorio de código",
+        "integrations": "Perfil e integraciones"
+      },
+      "items": {
+        "designSystem": {
+          "title": "Sistema de diseño",
+          "description": "Explore la marca, temas, componentes y patrones del portafolio",
+          "prompt": "Muestra el sistema de diseño de portafolio."
+        },
+        "arcadeBrowse": {
+          "title": "Ver los juegos del Arcade",
+          "description": "Consultar el catálogo y abrir Astra completa",
+          "prompt": "¿Qué juegos están disponibles en Astra Arcade?"
+        },
+        "arcadeOpen": {
+          "title": "Abrir la selección de juegos",
+          "description": "Ver los cinco juegos y elegir qué jugar",
+          "prompt": "Abre Astra Arcade."
+        },
+        "arcadeRecords": {
+          "title": "Ver mis récords del Arcade",
+          "description": "Consultar las mejores marcas guardadas en este navegador",
+          "prompt": "Muéstrame mis récords del Arcade."
+        },
+        "identifyVersion": {
+          "title": "¿Qué versión estoy usando?",
+          "description": "Compruebe si está en Astra compacto o completo",
+          "prompt": "¿Qué versión de Astra estoy usando?"
+        },
+        "openFullVersion": {
+          "title": "Abrir Astra completa",
+          "description": "Continuar esta conversación en la página dedicada",
+          "prompt": "Abrir Astra completa."
+        },
+        "navigate": {
+          "title": "Navega el portafolio",
+          "description": "Abrir Acerca de o pedir una sección diferente en chat",
+          "prompt": "Abra la sección Acerca del portafolio."
+        },
+        "openProject": {
+          "title": "Abrir un proyecto",
+          "description": "Vea la tarjeta de proyecto Bro Fit como ejemplo",
+          "prompt": "Abra el proyecto Bro Fit."
+        },
+        "askProject": {
+          "title": "Preguntar sobre un proyecto",
+          "description": "Abra Proyectos y seleccione “Ask Astra about this project” en cualquier tarjeta. Puede editar la pregunta antes de enviarla.",
+          "prompt": "Abra la sección Proyectos."
+        },
+        "theme": {
+          "title": "Cambiar tema",
+          "description": "Cambiar al tema Aurora",
+          "prompt": "Cambiar al tema de Aurora."
+        },
+        "language": {
+          "title": "Cambiar idioma",
+          "description": "Cambiar el idioma del portafolio y de Astra",
+          "prompt": "Cambia el idioma a portugués."
+        },
+        "metrics": {
+          "title": "Abrir métricas",
+          "description": "Véanse los resúmenes GitHub y WakaTime",
+          "prompt": "Abra las métricas GitHub y WakaTime."
+        },
+        "labOpen": {
+          "title": "Abrir el Laboratorio",
+          "description": "Ir al editor y a la consola",
+          "prompt": "Abre el Laboratorio."
+        },
+        "labExample": {
+          "title": "Cargar Bro Fit en Python",
+          "description": "Seleccionar un lenguaje y un ejemplo en el editor",
+          "prompt": "Abre el Laboratorio, selecciona Python y carga Bro Fit."
+        },
+        "labAnalyze": {
+          "title": "Analizar el código y su salida",
+          "description": "Obtener una explicación o diagnosticar la última ejecución",
+          "prompt": "Analiza el código actual del Laboratorio y su última salida. Explica el código e identifica la causa de cualquier error."
+        },
+        "labEdit": {
+          "title": "Proponer una edición",
+          "description": "Revisar los comentarios propuestos antes de aplicarlos",
+          "prompt": "Propón comentarios para explicar las partes principales del código actual del Laboratorio."
+        },
+        "labRun": {
+          "title": "Ejecutar el código",
+          "description": "Revisar y aprobar la ejecución",
+          "prompt": "Ejecuta el código actual del Laboratorio."
+        },
+        "labStop": {
+          "title": "Detener la ejecución",
+          "description": "Detener la ejecución actual",
+          "prompt": "Detén la ejecución actual del Laboratorio."
+        },
+        "labReset": {
+          "title": "Restaurar el código original",
+          "description": "Revisar antes de reemplazar el borrador",
+          "prompt": "Restaura el código original del ejemplo abierto en el Laboratorio."
+        },
+        "about": {
+          "title": "Sobre Gustavo",
+          "description": "Estudios y carrera de PUC Minas",
+          "prompt": "¿Qué estudia Gustavo en PUC Minas?"
+        },
+        "projects": {
+          "title": "Proyectos",
+          "description": "Proyectos, tech stacks y repos",
+          "prompt": "¿Cuáles son los principales proyectos de Gustavo?"
+        },
+        "skills": {
+          "title": "Herramientas y competencia",
+          "description": "Los niveles declarados de habilidad de Gustavo",
+          "prompt": "¿Qué tecnologías conoce Gustavo?"
+        },
+        "github": {
+          "title": "GitHub",
+          "description": "Actividad, repos e idiomas",
+          "prompt": "Muestra las métricas detalladas GitHub de Gustavo."
+        },
+        "wakatime": {
+          "title": "WakaTime",
+          "description": "Tiempo de codificación por idioma",
+          "prompt": "Muestra las métricas detalladas WakaTime de Gustavo."
+        },
+        "chessGame": {
+          "title": "Jugar ajedrez",
+          "description": "Jugar un juego con Astra",
+          "prompt": "Quiero jugar al ajedrez contigo"
+        },
+        "chessReplay": {
+          "title": "Analizar una partida de ajedrez",
+          "description": "Importar un PGN y reproducir los movimientos",
+          "prompt": "/pgn"
+        },
+        "chessRating": {
+          "title": "Rating de ajedrez",
+          "description": "Estadísticas Chess.com",
+          "prompt": "¿Cuál es la calificación de Gustavo?"
+        },
+        "spotify": {
+          "title": "Spotify",
+          "description": "Música actual y temas recientes",
+          "prompt": "¿Qué está escuchando Gustavo?"
+        },
+        "canvas": {
+          "title": "Canvas LMS",
+          "description": "Cursos activos en PUC Minas",
+          "prompt": "¿Cuáles son los cursos activos de Gustavo en Canvas LMS?"
+        },
+        "galo": {
+          "title": "Atlético Mineiro",
+          "description": "Los próximos partidos de Galo",
+          "prompt": "¿Cuándo es el próximo partido de Galo?"
+        }
+      },
+      "languageTarget": "Cambiar a {{language}}"
+    },
+    "fallbackIdioma": "Puedo responder en español, portugués o inglés. ¿Cuál prefieres?",
+    "metricsSummary": "Aquí está el resumen de GitHub. [GITHUB_CARD] ¿Le gustaría ver las métricas detalladas de GitHub y WakaTime?",
+    "metricsDeclined": "De acuerdo, quedémonos con el resumen.",
+    "metricsDetails": "Aquí están las métricas detalladas disponibles. [GITHUB_ACTIVITY_CARD] [GITHUB_LANGUAGES_CARD] [STATS_CARD]",
+    "translating": "Traduciendo…",
+    "translationFailed": "No se pudo traducir el mensaje. Inténtalo de nuevo.",
+    "translateReply": "Traducir mensaje"
+  },
+  "navbar": {
+    "anthem": {
+      "notice": "Himno del Galo · Usa el escudo del encabezado para pausar",
+      "play": "Reproducir el himno del Galo",
+      "pause": "Pausar el himno del Galo"
+    },
+    "appearance": {
+      "title": "Apariencia",
+      "count": "{{count}} temas",
+      "original": "Temas originales",
+      "custom": "Temas personalizados",
+      "more": "Más temas",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "papel-violeta": "Papel violeta",
+      "la-casa-de-papel-dark": "La Casa de Papel · El Atraco",
+      "la-casa-de-papel-light": "La Casa de Papel · El Plan",
+      "ardosia-cobalto": "Pizarra y cobalto",
+      "cobalto-intenso": "Cobalto intenso",
+      "petroleo-gelo": "Azul petróleo y hielo",
+      "petroleo-eletrico": "Azul petróleo eléctrico",
+      "floresta-mineral": "Bosque mineral",
+      "rick-morty": "Rick and Morty",
+      "galo": "Galo CAM oscuro",
+      "galo-light": "Galo CAM claro",
+      "aurora": "Aurora",
+      "midnight-violet": "Violeta nocturno"
+    },
+    "baixarCv": "CV (PT-BR)",
+    "idioma": "Idioma",
+    "temaEscuro": "Modo oscuro",
+    "temaClaro": "Modo claro",
+    "menu": "Menú"
+  },
+  "cards": {
+    "spotify": {
+      "titulo": "Escuchando en Spotify",
+      "tocando": "Actualmente jugando",
+      "pausado": "Última canción reproducida"
+    },
+    "wakatime": {
+      "titulo": "Tiempo de programación (WakaTime)",
+      "total": "Total de horas de programación",
+      "mediaDiaria": "Promedio diario",
+      "linguagens": "Lenguajes más usados",
+      "hoje": "Hoy",
+      "ontem": "Ayer",
+      "indisponivelHoje": "Las métricas de codificación no están disponibles hoy.",
+      "aoVivo": "WakaTime en vivo",
+      "tempoProgramando": "Tiempo de codificación",
+      "ultimosDias": "Últimos {{count}} días",
+      "emLinguagens": "en {{count}} lenguajes",
+      "nosDiasComCodigo": "en días de codificación",
+      "diasAtivos": "Días activos",
+      "deDias": "de {{count}} días",
+      "editor": "Editor",
+      "percentualTempo": "{{percent}}% del tiempo",
+      "indisponivel": "Las métricas WakaTime no están disponibles actualmente.",
+      "operatingSystems": "Sistemas operativos",
+      "editors": "Editores de códigos",
+      "noBreakdown": "No hay datos para este período.",
+      "details": {
+        "period": "Período WakaTime",
+        "last_7_days": "7 días",
+        "last_30_days": "30 días",
+        "last_6_months": "6 meses",
+        "last_year": "1 año",
+        "all_time": "Todo el historial disponible",
+        "loading": "Cargando este periodo…",
+        "pending": "WakaTime está calculando este período.",
+        "stale": "Mostrando los últimos datos disponibles para este periodo.",
+        "periodUnavailable": "No se pudo cargar este período.",
+        "retry": "Inténtalo de nuevo.",
+        "excludesToday": "El desglose excluye el día de hoy",
+        "today": "Hoy",
+        "bestDay": "Mejor día",
+        "categories": "Categorías de actividades",
+        "projects": "Tiempo por proyecto",
+        "noPublicProjects": "Ningún proyecto público con actividad en este período.",
+        "libraries": "Bibliotecas más utilizadas",
+        "librariesNote": "Los porcentajes se calculan a través de bibliotecas rastreadas. Un archivo puede importar varias bibliotecas.",
+        "activity": "Actividad del editor",
+        "codingNow": "Programando ahora",
+        "idle": "Sin actividad en este momento",
+        "lastActivity": "Última señal {{relative}}",
+        "privateProject": "Proyecto privado",
+        "session": "Sesión {{duration}} desde {{start}}",
+        "projectToday": "{{duration}} en este proyecto hoy",
+        "noActivity": "No hay actividad de editor hoy.",
+        "underMinute": "menos de 1 min",
+        "category": {
+          "Coding": "Programación",
+          "AI Coding": "Programación con IA",
+          "Building": "Compilación",
+          "Writing Docs": "Escribiendo documentos",
+          "Writing Tests": "Escritura de pruebas",
+          "Running Tests": "Ejecución de pruebas",
+          "Debugging": "Depuración",
+          "Browsing": "Navegación",
+          "Code Reviewing": "Revisión de códigos",
+          "Designing": "Diseño",
+          "Researching": "Investigación",
+          "Learning": "Aprendizaje"
+        }
+      }
+    },
+    "github": {
+      "titulo": "Estadísticas de GitHub",
+      "repos": "Repositorios",
+      "contribs": "Contribuciones este año",
+      "streak": "Racha actual",
+      "contribuicoes": "Contribuciones",
+      "ultimos12Meses": "en los últimos 12 meses",
+      "commits": "Commits",
+      "pullRequests": "Pull requests",
+      "noTotal": "total",
+      "issues": "Issues",
+      "estrelas": "Estrellas",
+      "forks": "Forks",
+      "emRepositorios": "en {{count}} repositorios",
+      "seguidores": "Seguidores",
+      "seguindo": "siguiendo a {{count}}",
+      "repositorios": "Repositorios",
+      "publicos": "públicos",
+      "sequenciaAtual": "Racha actual",
+      "dias": "{{count}} días",
+      "diasSeguidos": "días consecutivos",
+      "ativoHoje": "¡Actividad hoy!",
+      "maiorSequencia": "Racha más larga",
+      "recordePessoal": "récord personal",
+      "melhorDia": "Mejor día",
+      "nesteAno": "este año",
+      "visitas": "Visitas",
+      "aoPerfil": "en el perfil",
+      "noGitHubDesde": "En GitHub desde {{year}}",
+      "indisponivel": "Las métricas GitHub no están disponibles o no están configuradas.",
+      "sincronizado": "Sincronizado a través de GraphQL",
+      "verPerfil": "Ver perfil"
+    },
+    "projetos": {
+      "titulo": "Proyectos destacados",
+      "sincronizado": "Sincronizado en vivo desde GitHub",
+      "selecionados": "Proyectos seleccionados"
+    },
+    "experiencia": {
+      "titulo": "EXPERIENCIA / TIEMPO"
+    },
+    "canvas": {
+      "titulo": "PUC Minas (Canvas LMS)",
+      "curso": "Ingeniería de Software - 2o semestre",
+      "proximasEntregas": "Próximas asignaciones"
+    },
+    "galo": {
+      "titulo": "Clube Atlético Mineiro (Galo)",
+      "proximoJogo": "Siguiente partido",
+      "competicao": "Torneo"
+    },
+    "chess": {
+      "titulo": "Perfil Chess.com",
+      "noChessDesde": "En Chess.com desde {{year}}",
+      "visto": "Última actividad {{when}}",
+      "partidas": "Partidas",
+      "somandoModos": "en todos los modos",
+      "taxaVitoria": "Porcentaje de victorias",
+      "vitorias": "Victorias",
+      "empates": "Tablas",
+      "derrotas": "Derrotas",
+      "ratings": "Clasificación por modo",
+      "modos": {
+        "rapid": "Rápido",
+        "blitz": "Blitz",
+        "bullet": "Bala",
+        "daily": "Diaria"
+      },
+      "melhor": "Mejor",
+      "partidasModo": "{{count}} partidas",
+      "seguidores": "Seguidores",
+      "problemas": "Problemas de ajedrez",
+      "melhorRating": "la mejor calificación",
+      "puzzleRush": "Puzzle Rush",
+      "melhorPontuacao": "mejor puntuación",
+      "fide": "FIDE",
+      "ratingOficial": "calificación oficial",
+      "ultimasPartidas": "Partidas recientes",
+      "semPartidas": "No se encontraron partidas recientes.",
+      "contra": "vs.",
+      "brancas": "Blanco",
+      "pretas": "Negro",
+      "precisao": "precisión",
+      "resultado": {
+        "win": "V",
+        "loss": "D",
+        "draw": "T"
+      },
+      "sincronizado": "Sincronizado a través de Chess.com API",
+      "verPerfil": "Ver perfil",
+      "indisponivel": "Los datos de Chess.com no están disponibles actualmente."
+    }
+  },
+  "contato": {
+    "titulo": "Ponte en contacto con Gustavo",
+    "subtitulo": "Enviar un mensaje directo a su correo electrónico.",
+    "nome": "Su nombre",
+    "email": "Su correo electrónico",
+    "mensagem": "Su mensaje",
+    "enviar": "Enviar mensaje",
+    "sucesso": "Mensaje enviado con éxito!",
+    "erro": "No se pudo enviar el mensaje. Por favor, inténtelo de nuevo."
+  },
+  "projetos": {
+    "dossier": "Dossier del proyecto",
+    "heading": "Mis proyectos",
+    "subtitle": "Aplicaciones, estudios y prototipos de mi trayectoria",
+    "searchLabel": "Buscar proyectos",
+    "searchPlaceholder": "Búsqueda por proyecto, tecnología o descripción…",
+    "sectionLabel": "PROYECTOS",
+    "sectionTitle": "Ideas puestas en práctica.",
+    "featured": "Destacado",
+    "trackLabel": "Galería de proyectos",
+    "scrollHint": "Desplázate para explorar",
+    "swipeHint": "Desliza el dedo para explorar",
+    "previous": "Proyectos anteriores",
+    "next": "Próximos proyectos",
+    "showAll": "Ver todo",
+    "showLess": "Ver menos",
+    "expandDetails": "Expandir detalles",
+    "collapseDetails": "Ocultar detalles",
+    "expandDetailsLabel": "Expandir detalles para {{title}}",
+    "collapseDetailsLabel": "Ocultar detalles de {{title}}",
+    "toggleTechLabel": "{{action}} tecnologías de {{title}}",
+    "filterLabel": "Filtrar proyectos por área",
+    "results": "{{count}} de {{total}} proyectos",
+    "noResults": "No se encontraron proyectos. Prueba otra búsqueda o categoría.",
+    "viewDemo": "Abrir aplicación",
+    "openDemo": "Abrir aplicación: {{title}} (nueva pestaña)",
+    "kind": {
+      "project": "Proyecto",
+      "study": "Estudios académicos",
+      "prototype": "En desarrollo"
+    },
+    "category": {
+      "all": "Todos",
+      "fullstack": "Full-stack",
+      "frontend": "Front-end",
+      "backend": "Back-end",
+      "java": "Java / POO",
+      "games": "Juegos"
+    },
+    "documentation": "Documentación oficial de {{name}} (nueva pestaña)",
+    "previewAlt": "Captura de pantalla de {{title}}",
+    "previewUnavailable": "Vista previa no disponible",
+    "enlargePreview": "Ampliar imagen de {{title}}",
+    "closePreview": "Cerrar la imagen ampliada",
+    "technologies": "Tecnologías y conceptos",
+    "openProject": "Ver proyecto: {{title}} (nueva pestaña)",
+    "viewProject": "Ver el proyecto",
+    "askAstra": "Preguntar a Astra sobre este proyecto",
+    "askAstraLabel": "Preguntar a Astra sobre {{title}}",
+    "astraPrompt": "¿Cuál fue la contribución de Gustavo al proyecto {{title}}?",
+    "portfolio_proj_title": "Portafolio interactivo con IA",
+    "portfolio_proj_desc": "Portafolio construido con React, Tailwind CSS y funciones serverless de Vercel. Integra un chat con IA mediante la API de Gemini y tarjetas dinámicas.",
+    "carrinho_proj_title": "Carrito de compras en Java (CLI)",
+    "carrinho_proj_desc": "Sistema orientado a objetos para gestionar un carrito de compras y facturar en Java."
+  },
+  "experiencias": {
+    "voluntario_puc_role": "Voluntario en evento académico",
+    "voluntario_puc_desc": "Apoyo logístico, acreditación y atención a los asistentes del evento We Make Software en la PUC Minas.",
+    "voluntario_puc_skills": "Trabajo en equipo, Comunicación, Organización"
+  },
+  "heist": {
+    "variant": {
+      "dark": "El Atraco",
+      "light": "El Plan"
+    },
+    "theme": "La Casa de Papel",
+    "location": "Fábrica Nacional de Moneda y Timbre",
+    "opening": {
+      "replay": "Máscara de Dalí. Repetir la apertura",
+      "switch": "Máscara de Dalí. Entrar en {{name}}",
+      "skip": "Saltar la apertura",
+      "replayFromRecord": "Repetir apertura",
+      "close": "Cerrar la apertura"
+    },
+    "portrait": {
+      "alt": "Retrato profesional de Gustavo Ryan",
+      "show": "Revelar retrato enmascarado",
+      "hide": "Volver al retrato profesional",
+      "label": "Retrato de Gustavo con máscara Dalí y mono rojo"
+    },
+    "contactBerlin": "Habla con Berlín",
+    "desk": "Mesa de planificación",
+    "composer": "Pregunta sobre el portafolio",
+    "planRecord": {
+      "title": "Cuaderno de planificación",
+      "description": "Explora las decisiones de ingeniería de los proyectos y prueba sus ejemplos en el Laboratorio."
+    },
+    "record": {
+      "title": "Diario de operaciones",
+      "description": "Los proyectos muestran las decisiones de ingeniería. En el laboratorio, puede editar y ejecutar los ejemplos.",
+      "projects": "Abrir catálogo de proyectos",
+      "lab": "Abrir el Laboratorio"
+    }
+  },
+  "heistPersonas": {
+    "berlin": {
+      "name": "Berlín",
+      "intro": "Cada gran plan requiere elegancia y precisión. ¿Qué te gustaría descubrir?",
+      "welcome": "Cada gran plan requiere elegancia y precisión. ¿Por dónde empezar: proyectos, habilidades o el laboratorio de código?",
+      "waiting": "Berlín está sopesando tu petición…",
+      "error": "Envía tu pregunta de nuevo.",
+      "entrance": "Elegancia y precisión desde el primer paso.",
+      "identity": "Soy Berlín. Podemos hablar de los proyectos de Gustavo, sus decisiones técnicas y las herramientas de su portafolio. ¿Qué te gustaría explorar?",
+      "surface": {
+        "compact": "Estás en el chat rápido con Berlín. El Profesor está en la versión completa, con más espacio para las respuestas y las herramientas."
+      },
+      "suggestions": [
+        "¿Cuáles son los proyectos de Gustavo?",
+        "¿Cómo funciona el laboratorio de código?",
+        "¿Qué tecnologías utiliza Gustavo?"
+      ]
+    },
+    "professor": {
+      "name": "El Profesor",
+      "intro": "Todo plan empieza con una estrategia. Veamos qué necesitas resolver.",
+      "welcome": "Veamos qué necesitas resolver. Puedo explicar los proyectos, examinar el código o abrir el Laboratorio.",
+      "waiting": "El Profesor está preparando una respuesta…",
+      "error": "El análisis quedó incompleto. Retomemos tu pregunta.",
+      "entrance": "Empecemos con la estrategia.",
+      "identity": "Soy el Profesor. Te ayudo a examinar los proyectos de Gustavo y entender sus decisiones técnicas. Cuando convenga, veremos un ejemplo.",
+      "surface": {
+        "full": "Estás en la conversación completa con el Profesor. Aquí tienes el historial, las herramientas de análisis y el Arcade. Berlín te espera en el chat rápido del portafolio."
+      },
+      "suggestions": [
+        "¿Cómo se construyeron los proyectos de Gustavo?",
+        "¿Qué puedo probar en el laboratorio de códigos?",
+        "¿Cuáles son los proyectos de Gustavo?"
+      ]
+    }
+  },
+  "rick": {
+    "beyond": {
+      "name": "Más Allá de la Curva Finita Central",
+      "enter": "Cruzar Más Allá de la Curva Finita Central",
+      "citadel": "Regreso a la Ciudadela de Ricks",
+      "short": "CURVA",
+      "citadelShort": "MUELLE",
+      "skip": "Saltar la travesía",
+      "archive": "MANSIÓN/ARCHIVO",
+      "channel": "Canal de la mansión",
+      "replay": "Repetir el cruce",
+      "music": {
+        "play": "Reproducir For the Damaged Coda",
+        "pause": "Pausar For the Damaged Coda"
+      },
+      "command": {
+        "accepted": "Señal reconocida, coordenadas confirmadas.",
+        "busy": "Un cruce ya está en marcha.",
+        "alreadyThere": "Ya estás más allá de la Curva. Usa los portales del encabezado para regresar."
+      },
+      "clues": {
+        "prompt": "¿Rick tiene una frase secreta?",
+        "birdperson": "En la cultura de mi pueblo hay palabras que significan mucho más de lo que parecen decir. Rick las pronuncia a menudo.",
+        "meeseeks": "Rick repite una frase rara. Empieza con Wubba… ¡Quizá deberías probarla!",
+        "record": {
+          "label": "Registro confidencial",
+          "text": "Señal desconocida detectada. Origen: fuera de los límites de la curva. Código de acceso: W_BBA L_BBA D_B-D_B."
+        },
+        "interference": {
+          "label": "Frecuencia anómala",
+          "text": "Firma de energía desconocida."
+        }
+      },
+      "scenes": {
+        "detected": "Señal reconocida",
+        "instability": "Inestabilidad dimensional",
+        "curve": "Curva Finita Central",
+        "rupture": "Barrera atravesada",
+        "portal": "Portal amarillo abierto",
+        "transit": "Tránsito interdimensional",
+        "mansion": "Mansión de $t(rick.evil-morty.name)"
+      },
+      "achievement": "Viajero interdimensional",
+      "earned": "Logro desbloqueado"
+    },
+    "portal": {
+      "return": "Volver al garaje de Rick",
+      "cross": "Cruzar el portal",
+      "back": "VOLVER",
+      "enter": "ENTRAR",
+      "secret": "Estás en la Ciudadela de Ricks.",
+      "original": "Dimensión original."
+    },
+    "garageCode": "DIMENSIÓN C-131 / GARAJE",
+    "citadelCode": "CIUDADELA / MUELLE 06",
+    "garageName": "EL GARAJE DE RICK",
+    "citadelName": "LA CIUDADELA DE LOS RICKS",
+    "garageLead": "Las buenas ideas cruzan galaxias.",
+    "citadelLead": "Versiones infinitas. Una forma original de construir.",
+    "control": "CONTROL DEL PORTAL",
+    "access": "Acceso a la ciudadela concedido",
+    "stabilized": "Portal estabilizado",
+    "citizen": "GUSTAVO / CIUDADANO 06",
+    "researcher": "GUSTAVO / INVESTIGACIÓN EN EL GARAJE",
+    "dockOnline": "MUELLE 06 EN LÍNEA",
+    "stable": "PORTAL ESTABLE",
+    "archive": "CIUDADELA / ARCHIVO",
+    "dossier": {
+      "archive": "Dossier de investigación",
+      "report": "Informe técnico",
+      "illustration": "Ilustración técnica",
+      "problem": "Problema",
+      "contribution": "Mi contribución",
+      "decision": "Decisiones técnicas",
+      "status": "Estado de documentación",
+      "result": "Resultado",
+      "evidence": "Ver el commit"
+    },
+    "bench": {
+      "checkConsole": "La ejecución falló. Vea los siguientes diagnósticos.",
+      "executorError": "El ejecutor falló sin devolver un diagnóstico. Intenta ejecutar el código de nuevo.",
+      "wandbox": "Esperando que Wandbox compile y ejecute el código…"
+    },
+    "extras": {
+      "title": "Extras de la dimensión",
+      "inspect": "Inspeccionar instrumentos",
+      "objects": {
+        "migration": "Módulo de migración",
+        "migrationInfo": "ROTA usa Flyway para aplicar migraciones SQL versionadas a su base de datos PostgreSQL.",
+        "runner": "Cartucho de ejecución",
+        "runnerInfo": "En el Laboratorio, JavaScript y Python se ejecutan en procesos Web Worker del navegador. El código Java se envía a Wandbox.",
+        "lab": "Abrir el Laboratorio"
+      },
+      "credential": "Credencial de la ciudadela",
+      "credentialFocus": "Enfoque de back-end · Java y Spring Boot",
+      "tv": {
+        "title": "TV Interdimensional",
+        "channel": "Proyecto",
+        "capture": "Captura de pantalla de demostración · {{title}}",
+        "project": "Ver detalles del proyecto"
+      },
+      "discovery": {
+        "title": "Diario de descubrimientos",
+        "enable": "Registrar mis descubrimientos",
+        "local": "El diario es opcional y se guarda en este navegador.",
+        "empty": "No hay descubrimientos registrados.",
+        "reset": "Borrar descubrimientos",
+        "citadel": "Cruce a la Ciudadela",
+        "meeseeks": "Caja de $t(rick.meeseeks.name)",
+        "pickle": "Traje de Pepinillo Rick",
+        "reception": "Señal de recepción de Morty"
+      },
+      "replay": {
+        "title": "Repetir aperturas",
+        "garage": "Apertura del garaje",
+        "citadel": "Llegada de la ciudadela",
+        "still": "{{scene}} · imagen fija"
+      },
+      "credits": {
+        "title": "Créditos y decisiones técnicas",
+        "garage": "El telón de fondo del garaje fue creado con ImageGen.",
+        "art": "Los recortes de personajes y las imágenes de la Ciudadela se adaptaron a partir de referencias externas.",
+        "sources": "Ver las fuentes de la obra",
+        "implementation": "El tema utiliza imágenes WebP locales y animaciones CSS y SVG cortas. El portal preserva la posición de lectura y respeta la preferencia de movimiento reducido."
+      },
+      "diary": "Diario de investigación",
+      "transmission": "Canal de transmisión"
+    },
+    "research": "GARAJE / INVESTIGACIÓN",
+    "intern": "PASANTE",
+    "terminal": "TERMINAL DE SERVICIOS DE LA CIUDADELA",
+    "monitor": "{{name}} / MONITOR DEL BANCO DE TRABAJO",
+    "openChat": "Abrir conversación",
+    "box": "Presionar la caja de $t(rick.meeseeks.name)",
+    "javaProjects": "Mostrar proyectos Java",
+    "openResume": "Abrir currículum",
+    "explainRota": "Explicar el proyecto ROTA",
+    "contactDesk": "Contactar a Gustavo",
+    "exit": "Listo, encontré la salida.",
+    "hint": "Listo, encontré la salida. Busca el portal junto al nombre en el encabezado.",
+    "upThere": "El portal está ahí arriba.",
+    "pickleRun": "Haz que Pepinillo Rick corra al otro lado.",
+    "ratSuit": "TRAJE DE RATA / P-137",
+    "experiment": "EXPERIMENTO / P-137",
+    "pickleFound": "¡Encontraste a Pepinillo Rick!",
+    "reception": "Recepción de la ciudadela",
+    "turnSign": "Gire la señal de recepción de Morty",
+    "direct": "Habla directamente con Gustavo",
+    "receptionSign": "CITADEL / RECEPCIÓN",
+    "mortyIntern": "Morty, pasante",
+    "application": "También está esperando a recibir respuesta de su solicitud de empleo.",
+    "dockCamera": "Cámara de acoplamiento de la ciudadela",
+    "garageOpening": "Apertura del garaje de Rick",
+    "dockCam": "CÁMARA 06 / MUELLE DE ATRAQUE",
+    "garageOnline": "DIMENSIÓN C-131 / GARAJE EN LÍNEA",
+    "welcomeGustavo": "Bienvenido, Gustavo No. 6",
+    "destination": "El mismo barco, otro destino.",
+    "skip": "Saltar escena",
+    "citadelSignal": "Encontré a seis Gustavos en el sistema. Tú eres el de Java, ¿verdad?",
+    "garageSignal": "Rick salió. Si algo pita, avísame.",
+    "meeseeks": {
+      "name": "Sr. Meeseeks",
+      "intro": "Soy $t(rick.meeseeks.name). ¡Mírame!",
+      "welcome": "$t(rick.meeseeks.intro) ¿Necesitas ayuda con los proyectos, código o currículum de Gustavo?",
+      "identity": "¡Soy el Sr. Meeseeks! Una tarea a la vez. ¿Proyectos, código o currículum?",
+      "surface": {
+        "compact": "Estás en el chat compacto con el Sr. Meeseeks, dentro del portafolio.",
+        "full": "Estás en la versión completa con el Sr. Meeseeks, en la página de conversación."
+      },
+      "waiting": "Un momento…",
+      "error": "¡No pude terminar esta tarea! ¿Quieres intentarlo de nuevo?",
+      "suggestions": [
+        "¿Puedes mostrarme los proyectos de Gustavo?",
+        "¿Qué lenguajes de programación usa Gustavo?",
+        "¿Dónde puedo encontrar el currículum de Gustavo?"
+      ]
+    },
+    "birdperson": {
+      "name": "Hombre Pájaro",
+      "intro": "Saludos, viajero. Hay mucho conocimiento que descubrir en este laboratorio.",
+      "welcome": "En el Garaje, toda investigación empieza con una pregunta. Entender las razones detrás del código suele aclarar el camino.",
+      "identity": "Soy Hombre Pájaro. Prefiero entender cómo se construyó algo antes de juzgar el resultado.",
+      "surface": {
+        "full": "Estás en la conversación completa con Hombre Pájaro, en el Garaje."
+      },
+      "entrance": "Adelante. Vale la pena observar de cerca.",
+      "signal": "El Garaje está tranquilo, podemos empezar con lo que haya despertado tu curiosidad.",
+      "waiting": "Examinaré tu pregunta con cuidado…",
+      "error": "La respuesta quedó incompleta. Podemos retomar tu pregunta.",
+      "suggestions": [
+        "¿Cómo crea Gustavo APIs con Spring Boot?",
+        "¿Qué cambió durante la migración ROTA?",
+        "¿Qué tecnologías puedo probar en el laboratorio?"
+      ]
+    },
+    "evil-rick": {
+      "name": "Rick Malvado",
+      "intro": "Conexión establecida. Dime lo que necesitas. No perdamos tiempo.",
+      "welcome": "Conexión establecida. Dime lo que necesitas. No perdamos tiempo.",
+      "identity": "Soy Rick Malvado. Morty controlaba mis movimientos con el parche. Ahora dime qué estás investigando.",
+      "surface": {
+        "compact": "Estás en el chat compacto con Rick Malvado, dentro del portafolio."
+      },
+      "signal": "Te escucho. Empieza por el problema.",
+      "portfolioSignal": "El canal de la mansión está abierto. Haz una pregunta concreta.",
+      "waiting": "Comprobando los datos…",
+      "error": "Envía la pregunta de nuevo.",
+      "suggestions": [
+        "¿Qué problema resuelve realmente ROTA?",
+        "¿Qué servicios construyó Gustavo con Java y Spring Boot?",
+        "¿Cómo se ejecuta el código en el Laboratorio?"
+      ]
+    },
+    "evil-morty": {
+      "name": "Evil Morty",
+      "intro": "Así que cruzaste la Curva. Interesante. ¿Qué quieres descubrir ahora?",
+      "welcome": "Cada elección tiene un costo. Podemos empezar con las decisiones detrás de un proyecto y lo que hicieron posible.",
+      "identity": "Soy Evil Morty. Crucé la Curva para elegir mi propio camino. Aquí me interesan las decisiones y sus consecuencias.",
+      "surface": {
+        "full": "Estás en la conversación completa con Evil Morty, más allá de la Curva."
+      },
+      "entrance": "Llegaste a la mansión. Veamos a dónde lleva tu pregunta.",
+      "signal": "El canal está abierto. ¿Qué decisión vale la pena examinar?",
+      "waiting": "Estoy sopesando las alternativas…",
+      "error": "El servicio interrumpió la respuesta.",
+      "suggestions": [
+        "¿Qué decisiones definieron la arquitectura del portafolio?",
+        "¿Por qué Gustavo migró ROTA a Java?",
+        "¿Qué alternativas consideró Gustavo en sus proyectos?"
+      ]
+    },
+    "squanchy": {
+      "name": "Squanchy",
+      "intro": "¿Listo para hacer squanch?",
+      "welcome": "¿Listo para hacer squanch? Toma asiento en el Garaje. Te mostraré los proyectos, el código y la trayectoria de Gustavo.",
+      "identity": "Soy Squanchy. Ven a recorrer este portafolio conmigo. Le pongo un poco de energía del Garaje, y Gustavo pone los proyectos y los datos.",
+      "surface": {
+        "compact": "Estás en el chat compacto con Squanchy, dentro del portafolio.",
+        "full": "Estás en la versión completa con Squanchy, en la página de conversación."
+      }
+    },
+    "poopybutthole": {
+      "name": "Sr. Pantalones de Popó",
+      "intro": "Bienvenido a la Ciudadela.",
+      "welcome": "¡Ooo-wee! Encontré a seis Gustavos en el sistema. Tú eres el de Java, ¿verdad? Veamos su trabajo.",
+      "identity": "Soy el Sr. Pantalones de Popó. Cruzaste a la Ciudadela y aquí sigue la conversación. ¡Ooo-wee!",
+      "surface": {
+        "compact": "Estás en el chat compacto con el Sr. Pantalones de Popó, dentro del portafolio.",
+        "full": "Estás en la conversación completa con el Sr. Pantalones de Popó, en la página de conversación."
+      },
+      "signal": "El muelle está abierto.",
+      "entrance": "¡Ooo-wee! Me alegro de que hayas venido.",
+      "waiting": "Ooo-wee, estoy poniendo las piezas juntas…",
+      "error": "Ooo-wee, esa respuesta se perdió en el camino.",
+      "suggestions": [
+        "¿Dónde debería empezar a explorar los proyectos de Gustavo?",
+        "¿Cómo llegó Gustavo a Ingeniería de Software?",
+        "¿Cómo puedo ponerme en contacto con Gustavo?"
+      ]
+    },
+    "assistant": {
+      "technology": "Estás hablando con un personaje de Astra, la asistente de IA del portafolio de Gustavo. El tema le da al personaje su voz. Las respuestas y herramientas usan la misma infraestructura de Astra.",
+      "guide": "{{name}} puede guiarte a través de mis proyectos e integraciones en vivo.",
+      "resources": "Recursos de {{name}}",
+      "working": "{{name}} está trabajando en su solicitud…",
+      "continue": "Continuar con {{name}}",
+      "opening": "Abriendo {{name}}…",
+      "game": "Preguntarle a {{name}} por el partido",
+      "full": "Versión completa",
+      "compact": "Charla compacta",
+      "note": "Explora los recursos y pídele ayuda a {{name}}.",
+      "handoff": "Algunos recursos se abren en la versión completa, con {{name}}.",
+      "versions": "Versiones de la asistente",
+      "identify": "Consulta qué asistente e interfaz estás usando",
+      "openFull": "Abrir {{name}}",
+      "language": "Cambiar el idioma del portafolio y de la asistente",
+      "askProject": "Abre Proyectos y pregunta sobre el que más te interese. Puedes editar la pregunta antes de enviarla."
+    },
+    "music": {
+      "play": "Reproducir la vista previa del tema Rick and Morty",
+      "pause": "Pausar la vista previa del tema de Rick and Morty",
+      "retry": "Reintentar la reproducción",
+      "replay": "Repetir la vista previa de la música",
+      "settings": "Sonido y movimiento",
+      "volume": "Volumen de música",
+      "pauseEffects": "Pausar los efectos visuales continuos",
+      "state": {
+        "idle": "Vista previa disponible.",
+        "loading": "Cargando la vista previa…",
+        "playing": "Reproduciendo la vista previa.",
+        "paused": "Previsualización pausada.",
+        "hidden": "Vista previa suspendida mientras la pestaña está oculta.",
+        "ended": "Vista previa finalizada. Usa el botón de sonido para repetirla.",
+        "error": "La vista previa no se pudo cargar. Utilice el botón de sonido para intentarlo de nuevo.",
+        "unavailable": "La pista no está disponible en esta versión."
+      },
+      "notice": "Música temática · Vista previa oficial de Ryan Elder"
+    }
+  },
+  "interests": {
+    "eyebrow": "MÁS ALLÁ DEL CÓDIGO",
+    "title": "Un poco más sobre mí.",
+    "hobbies": "Lo que me gusta hacer",
+    "favorite": "Mi serie favorita",
+    "watched": "Serie He visto y disfrutado",
+    "showAll": "Ver todas las series {{count}}",
+    "summary": "Entre familia, amigos, deportes y un buen juego, siempre hay espacio para un episodio más."
+  },
+  "portal": {
+    "metadata": {
+      "title": "Portales dimensionales · Gustavo Ryan",
+      "description": "Demostración de los portales dimensionales de Gustavo Ryan"
+    },
+    "portfolio": "Portafolio",
+    "title": "Portales dimensionales",
+    "garage": "Garaje",
+    "citadel": "Ciudadela",
+    "controls": "Controles del portal",
+    "open": "Abrir portal",
+    "close": "Cerrar portal",
+    "phase": {
+      "opening": "Abriendo",
+      "open": "Abierto",
+      "closing": "Cerrando",
+      "closed": "Cerrado"
+    },
+    "pause": "Pausar energía",
+    "quality": {
+      "label": "Calidad",
+      "auto": "Automática",
+      "low": "Baja",
+      "high": "Alta"
+    },
+    "glow": "Brillo",
+    "photo": "Portal con fotografía"
+  },
+  "metadata": {
+    "title": "Gustavo Ryan | Portafolio",
+    "description": "Portafolio interactivo de Gustavo Ryan con proyectos, trayectoria y la asistente Astra."
+  },
+  "interface": {
+    "App": {
+      "backToPortfolio": "Volver a el portafolio",
+      "conversationWith": "Conversación con {{v1}}",
+      "astraConversation": "Conversación con Astra",
+      "portfolio": "← Portafolio",
+      "open": "Abrir {{v1}}  ⁇",
+      "openFullAstra": "Abrir Astra completa  ⁇",
+      "close": "Cerrar {{v1}}"
+    },
+    "PortfolioPage": {
+      "gustavoRyan": "Gustavo Ryan",
+      "skipToContent": "Saltar al contenido",
+      "softwareEngineeringPucMinas": "INGENIERÍA DE SOFTWARE · PUC MINAS",
+      "turningIdeasIntoDigitalExperiences": "Convierto ideas en experiencias digitales.",
+      "javaSpringBootAndReactExploreMy": "Java, Spring Boot y React. Explora mis proyectos, habilidades y la trayectoria detrás del código.",
+      "talkTo": "Hable con {{v1}}",
+      "talkToAstra": "Hable con Astra",
+      "exploreProjects": "Explorar proyectos",
+      "developer": "DESARROLLADOR",
+      "student": "ESTUDIANTE",
+      "theJourney": "MI TRAYECTORIA",
+      "aboutMe": "Sobre mí",
+      "education": "Educación",
+      "softwareEngineering": "Ingeniería de software",
+      "focus": "Enfoque",
+      "goal": "Objetivo",
+      "firstOpportunityInSoftwareDevelopment": "Primera oportunidad en el desarrollo de software",
+      "toolkit": "HERRAMIENTAS",
+      "whatIBuildWith": "Las tecnologías que uso.",
+      "curiousAboutMyWork": "¿Quieres saber más sobre mi trabajo?",
+      "ask": "Pregunte a {{v1}}",
+      "askAstra": "Pregunte a Astra",
+      "backToTop": "Volver al principio ↑"
+    },
+    "ChatPage": {
+      "openingAstraArcade": "Apertura de Astra Arcade…",
+      "conversationWith": "Conversación con {{v1}}",
+      "talkTo": "Hable con {{v1}}",
+      "talkToAstra": "Hable con Astra",
+      "aiAssistant": "Auxiliar de inteligencia artificial",
+      "astraArcadeGames": "Astra Juegos de Arcade",
+      "resources": "Recursos de {{v1}}",
+      "conversation": "Conversación",
+      "openArcade": "Abrir {{v1}} Arcade",
+      "openInFullAstra": "Abrir en Astra completa  ⁇",
+      "openAstraArcade": "Abrir Astra Arcade",
+      "stopResponse": "Detener la respuesta"
+    },
+    "Navbar": {
+      "gustavoRyanPortfolio": "Gustavo Ryan — portafolio",
+      "softwareEngineering": "Ingeniería de software",
+      "backToPortfolio": "← Volver a el portafolio",
+      "portfolioSections": "Secciones de portafolio"
+    },
+    "MobileNav": {
+      "mainNavigation": "Navegación principal",
+      "projects": "Proyectos",
+      "explorePortfolio": "Explore el portafolio",
+      "closeMenu": "Cerrar menú",
+      "moreSections": "Más secciones",
+      "portfolio": "Portafolio"
+    },
+    "PortfolioIntro": {
+      "gustavoRyanOpening": "Apertura de Gustavo Ryan",
+      "engineeringAiExperience": "INGENIERÍA · AI · EXPERIENCIA",
+      "skipIntro": "Saltar introducción"
+    },
+    "AstraEntrance": {
+      "aNewPerspective": "UNA NUEVA PERSPECTIVA",
+      "meetTheMindBehind": "Conoce la mente detrás",
+      "theExperience": "la experiencia.",
+      "projectsIdeasAndTheJourneyLetsTalk": "Proyectos, ideas y el viaje. Hablemos.",
+      "openingYourConversationWith": "Abriendo la conversación con {{v1}}",
+      "openingYourConversationWithAstra": "Abrir su conversación con Astra",
+      "portfolio": "Portafolio",
+      "skipAnimation": "Saltar animación"
+    },
+    "PortfolioSection": {
+      "getToKnowMyJourney": "CONOCER MI VIAJE",
+      "photoOf": "Foto de {{v1}}",
+      "downloadRsum": "Descargar currículo",
+      "letsTalk": "Hablemos.",
+      "getInTouchByEmailOrThrough": "Ponte en contacto por correo electrónico o a través de mis perfiles sociales."
+    },
+    "EducationSection": {
+      "logo": "Logotipo {{v1}}",
+      "inProgress": "En curso",
+      "completed": "Terminado",
+      "expectedGraduation": " · La graduación esperada",
+      "graduatedIn": " · Graduado en {{v1}}",
+      "stacksAndToolsIAmDeveloping": "Tecnologías y herramientas que estoy aprendiendo",
+      "skillsDevelopedAtSchoolAndThroughFutsal": "Capacitación desarrollada en la escuela y a través del futsal"
+    },
+    "SkillsGlobe": {
+      "myTechnologyUniverse": "Mi universo tecnológico",
+      "skillsInMyToolkit": "{{v1}} habilidades en mi kit de herramientas",
+      "technicalSkills": "Competencias técnicas",
+      "dragToExploreTheFullSkillList": "Arrastre para explorar · La lista completa de habilidades está abajo",
+      "resume": "Reanudar",
+      "pause": "Pausar"
+    },
+    "SkillsProficiencyCard": {
+      "proficiencyByTool": "Competencia por herramienta",
+      "myKnowledgeAlwaysEvolving": "Mi conocimiento, siempre evolucionando.",
+      "skills": "conocimientos técnicos",
+      "filterSkills": "Competencias para filtrar",
+      "all": "Todos",
+      "toBeDefined": "Por definir",
+      "declaredProficiency": "Competencia declarada",
+      "proficiency": "competencia",
+      "percentageNotYetProvidedLevelToBe": "Porcentaje aún no proporcionado; nivel por definir.",
+      "selfassessmentLearningAndImprovingThroughPractice": "Autoevaluación · Aprender y mejorar a través de la práctica.",
+      "proficiencySelfassessmentThesePercentagesReflectMyCurrent": "Autoevaluación de la competencia: estos porcentajes reflejan mi nivel actual y evolucionan con el aprendizaje y la práctica. Básico: por debajo del 50% · Intermedio: 50-79% · Avanzado: 80-100%."
+    },
+    "CodePlayground": {
+      "codeLab": "CÓDIGO LAB",
+      "makeTheCodeYours": "Haz el código tuyo.",
+      "exploreBroFitAndShoppingCartIn": "Explore Bro Fit y el carro de compras en Java, Python y JavaScript.",
+      "programmingLanguage": "Lenguaje de programación",
+      "reset": "Reiniciar",
+      "chooseAnExample": "Elija un ejemplo",
+      "yourSpaceToExperimentEachLanguageKeeps": "Cada idioma mantiene su borrador mientras esta página está abierta.",
+      "projectDemo": "Demostración del proyecto · ",
+      "viewOriginalJavaProject": "Ver proyecto Java original  ⁇",
+      "editableCode": "Código editable",
+      "consoleOutput": "Salida de la consola",
+      "executionResult": "Resultado de la ejecución",
+      "noConsoleOutput": "Sin salida de consola.",
+      "yourCodeIsSentToWandboxOpenjdk": "El código se envía a Wandbox (OpenJDK 21). Puedes cancelar la espera. La ejecución remota sigue su curso.",
+      "runsInYourBrowserPythonRequiresInternet": "Se ejecuta en tu navegador. Python requiere internet en la primera carga. Hasta 10 segundos por ejecución.",
+      "stop": "Detener",
+      "runCode": "Ejecutar código"
+    },
+    "LaboratoryReview": {
+      "openLaboratory": "Laboratorio abierto",
+      "reviewAstrasCodeChanges": "Revise los cambios de código de Astra",
+      "reviewCodeBeforeRunning": "Código de revisión antes de ejecutar",
+      "proposedReplacements": "Sustituciones propuestas",
+      "before": "Antes",
+      "empty": "(vacío)",
+      "after": "Después",
+      "removed": "(suprimida)",
+      "javaExecutionSendsThisCodeToWandbox": "La ejecución de Java envía este código a Wandbox.",
+      "applyAndRun": "Aplicar y ejecutar",
+      "applyChanges": "Aplicar cambios",
+      "runCode": "Ejecutar código",
+      "discard": "Descartar"
+    },
+    "AstraHero": {
+      "meet": "Conoce a {{v1}}",
+      "meetAstra": "Conoce a Astra",
+      "helloIm": "Hola, soy",
+      "interactiveAiRsum": "Currículum interactivo de la AI",
+      "gustavosAiAssistant": "Asistente de inteligencia artificial de Gustavo",
+      "suggestedQuestions": "Preguntas sugeridas"
+    },
+    "ProjectCard": {
+      "askAbout": "Pregunte a {{v1}} sobre {{v2}}",
+      "ask": "Pregunte a {{v1}}"
+    },
+    "ProjectsCard": {
+      "viewMoreProjects": "Ver más proyectos"
+    },
+    "FullAstraCardLink": {
+      "open": "Abrir {{v1}}"
+    },
+    "MessageBubble": {
+      "exploreProjects": "Explorar proyectos",
+      "exploreSkills": "Explorar las habilidades"
+    },
+    "SpotifyCard": {
+      "notEnoughDataYet": "Aún no hay suficientes datos.",
+      "gustavosSpotify": "Spotify de Gustavo",
+      "currentlyListeningTo": "Actualmente escuchando",
+      "nothingPlayingRightNow": "Nada de jugar ahora mismo.",
+      "recentlyPlayed": "Escuchadas recientemente",
+      "topTracks": "Pistas superiores",
+      "topArtists": "Artistas destacados"
+    }
+  },
+  "skillCategory": {
+    "Backend": "Back-end",
+    "Frontend": "Front-end",
+    "Banco de dados": "Bases de datos",
+    "Ferramentas": "Herramientas",
+    "Design": "Diseño",
+    "Formato de dados": "Datos"
+  }
+}

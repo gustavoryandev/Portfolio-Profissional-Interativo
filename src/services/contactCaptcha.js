@@ -11,7 +11,7 @@ function loadCaptcha(siteKey, language) {
       settled = true; clearTimeout(timer);
       if (error) { script.remove(); reject(error); } else resolve(window.grecaptcha);
     }
-    script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(siteKey) + '&hl=' + (language === 'en' ? 'en' : 'pt-BR');
+    script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(siteKey) + '&hl=' + ({ en: 'en', es: 'es-419', pt: 'pt-BR' }[language] ?? 'pt-BR');
     script.async = true;
     script.onload = () => finish();
     script.onerror = () => finish(new Error('CAPTCHA unavailable'));

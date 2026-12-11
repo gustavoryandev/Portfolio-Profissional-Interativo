@@ -1,13 +1,11 @@
 import { freeCode } from '../data/playgroundFreeCode.js';
 import { languages, variants } from '../data/playgroundLanguages.js';
 import { LAB_CODE_LIMIT, LAB_MODES, LAB_OUTPUT_LIMIT } from './portfolioActions.js';
+import { spanishExample } from '../data/playgroundSpanish.js';
 
 const keyOf = ({ language, example }) => `${example}:${language}`;
-const original = ({ example, language }) => example === 'free' ? freeCode[language]
-  : language === 'python' ? LAB_MODES.find(item => item.id === example).code : variants[example][language];
-
 // One in-memory session per app. Neither editor drafts nor console output go into browser storage.
-export function createLaboratory({ makeWorker = language => new Worker(`/${language}-playground.worker.js`) } = {}) {
+export function createLaboratory({ makeWorker = language => new Worker(`/${language}-playground.worker.js`), uiLanguage = () => 'pt' } = {}) {
   let selection = { example: LAB_MODES[0].id, language: 'python' };
   const entries = new Map();
   const listeners = new Set();
@@ -17,7 +15,16 @@ export function createLaboratory({ makeWorker = language => new Worker(`/${langu
   let reviewResults = {};
   let reviewId = 0;
   let executionId = 0;
-  const entry = target => entries.get(keyOf(target)) ?? { code: original(target), output: '', status: 'idle', revision: 0 };
+  function original({ example, language }) {
+    const code = example === 'free' ? freeCode[language]
+      : language === 'python' ? LAB_MODES.find(item => item.id === example).code : variants[example][language];
+    return uiLanguage() === 'es' ? spanishExample(example, code) : code;
+  }
+  function entry(target) {
+    const key = keyOf(target);
+    if (!entries.has(key)) entries.set(key, { code: original(target), output: '', status: 'idle', revision: 0 });
+    return entries.get(key);
+  }
   const publish = () => {
     snapshot = { ...selection, ...entry(selection), busy: Boolean(active), executionId, review, latestReviewId: reviewId, reviewResults };
     for (const listener of listeners) listener();

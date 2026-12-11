@@ -94,18 +94,19 @@
 .site-header .scroll-nav a { padding: 10px; }
 .mobile-current-section { display: none; }
 @media (min-width: 1280px) {
-  /* Equal side tracks keep navigation centered independently of label widths. */
+  /* Keep the navigation centered when possible and reserve room for each set of controls. */
   .scroll-portfolio .site-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
     gap: 24px;
   }
   .scroll-portfolio .site-header .scroll-nav {
     width: auto;
     order: initial;
     margin: 0;
-    overflow: visible;
+    overflow-x: auto;
   }
+  .scroll-portfolio .site-header .scroll-nav a:focus-visible { outline-offset: -2px; }
   .scroll-portfolio .site-header .header-brand { justify-self: start; }
   .scroll-portfolio .site-header .header-actions { justify-self: end; margin: 0; }
 }

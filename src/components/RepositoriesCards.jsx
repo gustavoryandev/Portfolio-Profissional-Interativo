@@ -1,3 +1,4 @@
+import { localeFor } from '../i18n/languages.js';
 import { useId } from 'react';
 import { ExternalLink, GitFork, Star, FolderGit2, Clock3 } from 'lucide-react';
 import { CardShell, CardHeader } from './ui/CardShell';
@@ -22,6 +23,13 @@ const copy = {
     stars: 'stars', forks: 'forks', archived: 'Archived', pushed: 'Last push',
     noDescription: 'No description on GitHub.', count: (shown, total) => `${shown} of ${total} repositories`,
   },
+  es: {
+    title: "Repositorios recientes", subtitle: "Últimas actualizaciones en proyectos públicos",
+    empty: "No hay repositorios listados en este momento.", unavailable: "Los repositorios no están disponibles en este momento.",
+    all: "Ver todos en GitHub", openRepo: name => `Abrir ${name} en GitHub (pestaña nueva)`,
+    stars: "estrellas", forks: "forks", archived: "Archivado", pushed: "Último push",
+    noDescription: "Sin descripción en GitHub.", count: (shown, total) => `${shown} de ${total} repositorios`,
+  },
 };
 
 export default function RepositoriesCard({ context, lang = 'pt' }) {
@@ -33,7 +41,7 @@ export default function RepositoriesCard({ context, lang = 'pt' }) {
   const repositories = Array.isArray(github?.repositories) ? github.repositories.filter(repo => repo?.name) : [];
   // The server orders public repositories by their latest push.
   const repos = repositories.slice(0, MAX_VISIBLE);
-  const dateFormat = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'pt-BR', {
+  const dateFormat = new Intl.DateTimeFormat(localeFor(lang), {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo',
   });
 

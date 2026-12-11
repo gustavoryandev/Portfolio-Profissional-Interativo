@@ -151,7 +151,7 @@ export default function createBlocks(difficulty, random = Math.random) {
       if (valid(down(state.active))) grounded = 0;
       else if ((grounded += dt) >= 0.44) lock();
     },
-    render(ctx, en, palette) {
+    render(ctx, language, palette) {
       rect(ctx, palette?.background ?? '#141a2b', 0, 0, width, height);
       state.board.forEach((row, y) => row.forEach((type, x) => tile(ctx, colors[type] ?? palette?.surface ?? '#1d263a', x, y, unit)));
       if (!state.result) {
@@ -160,8 +160,8 @@ export default function createBlocks(difficulty, random = Math.random) {
       }
       ctx.font = '700 11px system-ui';
       ctx.fillStyle = palette?.ink ?? '#d2d9ee';
-      ctx.fillText(en ? 'NEXT' : 'PRÓXIMA', 174, 23);
-      ctx.fillText(en ? 'HOLD' : 'RESERVA', 174, 124);
+      ctx.fillText({ en: 'NEXT', es: 'SIGUIENTE' }[language] ?? 'PRÓXIMA', 174, 23);
+      ctx.fillText(language === 'en' ? 'HOLD' : 'RESERVA', 174, 124);
       preview(ctx, state.next, 31, palette);
       preview(ctx, state.held, 132, palette);
     },

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import LanguageIcon from './LanguageIcon';
@@ -20,7 +21,8 @@ export default function SkillsGlobe(props) {
   return mobile ? null : <InteractiveSkillsGlobe {...props} />;
 }
 
-function InteractiveSkillsGlobe({ skills, en = false }) {
+function InteractiveSkillsGlobe({ skills }) {
+  const { t } = useTranslation();
   const stage = useRef(null);
   const items = useRef([]);
   const angles = useRef({ x: -0.15, y: 0 });
@@ -156,9 +158,9 @@ function InteractiveSkillsGlobe({ skills, en = false }) {
     drag.current = null;
   };
   return <div className="mb-5 overflow-hidden rounded-xl border border-[var(--line)] [background:radial-gradient(ellipse_at_50%_52%,color-mix(in_srgb,var(--accent)_12%,transparent),transparent_65%),var(--panel)]">
-    <div className="flex items-center justify-between gap-3 px-[18px] pt-[18px] max-[400px]:px-3 max-[400px]:pt-3"><p className="m-0 text-[14px] font-semibold text-[var(--ink)] max-[400px]:text-xs">{en ? 'My technology universe' : 'Meu universo de tecnologias'}<span className="mt-1 block text-xs font-normal text-[var(--muted)]">{en ? `${skills.length} skills in my toolkit` : `${skills.length} habilidades na minha bagagem`}</span></p>
+    <div className="flex items-center justify-between gap-3 px-[18px] pt-[18px] max-[400px]:px-3 max-[400px]:pt-3"><p className="m-0 text-[14px] font-semibold text-[var(--ink)] max-[400px]:text-xs">{t("interface.SkillsGlobe.myTechnologyUniverse")}<span className="mt-1 block text-xs font-normal text-[var(--muted)]">{t("interface.SkillsGlobe.skillsInMyToolkit", { v1: skills.length })}</span></p>
       <button type="button" className="flex items-center gap-[5px] rounded-[7px] border border-[var(--line)] px-[9px] py-[7px] text-xs text-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--accent)] disabled:cursor-default disabled:opacity-50" aria-pressed={still} disabled={reduced || themePaused} onClick={() => setPaused(value => !value)}>
-        {still ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}{en ? (still ? 'Resume' : 'Pause') : (still ? 'Retomar' : 'Pausar')}
+        {still ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}{t(still ? 'interface.SkillsGlobe.resume' : 'interface.SkillsGlobe.pause')}
       </button>
     </div>
     <div ref={stage} className="relative mx-auto aspect-[6/5] w-full max-w-[520px] cursor-grab touch-pan-y select-none active:cursor-grabbing" onPointerDown={event => {
@@ -168,10 +170,10 @@ function InteractiveSkillsGlobe({ skills, en = false }) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }} onPointerMove={move} onPointerUp={release} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}>
       <svg className="pointer-events-none absolute inset-0 h-full w-full fill-none stroke-[var(--accent)] stroke-[0.7] opacity-[0.22]" viewBox="0 0 600 500" aria-hidden="true"><circle className="fill-[var(--panel-soft)] fill-opacity-50 stroke-opacity-40" cx="300" cy="250" r="163" />{globeGrid}</svg>
-      <ul className="m-0 list-none p-0" aria-label={en ? 'Technical skills' : 'Habilidades técnicas'}>
+      <ul className="m-0 list-none p-0" aria-label={t("interface.SkillsGlobe.technicalSkills")}>
         {skills.map((skill, index) => <li ref={element => { items.current[index] = element; }} key={skill.nome} className="absolute left-1/2 top-1/2 flex flex-col items-center gap-[5px] whitespace-nowrap"><LanguageIcon name={skill.nome} size={32} className="pointer-events-none drop-shadow-[0_2px_5px_rgb(0_0_0_/_0.15)] max-[400px]:!h-[25px] max-[400px]:!w-[25px]" /><span className="rounded bg-[var(--panel)] px-[5px] py-0.5 text-[clamp(8px,1vw,11px)] font-semibold leading-[1.3] text-[var(--ink)]">{skill.nome}</span></li>)}
       </ul>
     </div>
-    <p className="m-0 px-3 pb-[18px] text-center text-xs text-[var(--muted)]">{en ? 'Drag to explore · The full skill list is below' : 'Arraste para explorar · Lista completa de habilidades abaixo'}</p>
+    <p className="m-0 px-3 pb-[18px] text-center text-xs text-[var(--muted)]">{t("interface.SkillsGlobe.dragToExploreTheFullSkillList")}</p>
   </div>;
 }

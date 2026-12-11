@@ -2,6 +2,7 @@
 import { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Sparkles, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { languages, supportedLanguage } from '../i18n/languages.js';
 import AstraAvatar from './AstraAvatar';
 import { useAssistantPersona } from '../context/AssistantAppearanceContext';
 import { ASTRA_PERSONA_ID } from '../data/assistantPersonas';
@@ -227,29 +228,32 @@ const legacyAuthor = { personaId: ASTRA_PERSONA_ID };
 function MessageBubble({ message, liveContext = {}, refreshing = [], onRefresh, onSelectSection, onViewFull, compact = false, active = true, children }) {
   const author = message.id === 'welcome' ? undefined : message.author ?? legacyAuthor;
   const persona = useAssistantPersona(undefined, author);
-  const { i18n } = useTranslation();
-  const uiLanguage = i18n.language.startsWith('en') ? 'en' : 'pt';
+  const { t, i18n } = useTranslation();
+  const uiLanguage = supportedLanguage(i18n.language) ?? 'pt';
   const ui = UI;
   const isUser = message?.sender === 'user';
   const isError = message?.tone === 'error';
   const original = message?.text || '';
-  const sourceLanguage = message?.lang?.startsWith('en') ? 'en' : 'pt';
-  const needsTranslation = !isUser && !message.degraded && !message.translationKey && !message.chessReplay && original !== DESIGN_SYSTEM_CARD && sourceLanguage !== uiLanguage;
+  const sourceLanguage = supportedLanguage(message?.lang) ?? 'pt';
+  const canTranslate = !isUser && message.id !== 'welcome' && !message.degraded && !message.chessReplay
+    && original !== DESIGN_SYSTEM_CARD && sourceLanguage !== uiLanguage;
   const [translations, setTranslations] = useState({});
-  const [translationFailed, setTranslationFailed] = useState(false);
+  const [requestedLanguage, setRequestedLanguage] = useState(null);
+  const [failedLanguage, setFailedLanguage] = useState(null);
+  const translating = canTranslate && requestedLanguage === uiLanguage && !translations[uiLanguage];
   useEffect(() => {
-    if (!needsTranslation || translations[uiLanguage]) return;
+    if (!translating) return;
     let active = true;
-    setTranslationFailed(false);
     translateMessage(original, uiLanguage).then(text => {
       if (active) setTranslations(previous => ({ ...previous, [uiLanguage]: text }));
-    }).catch(() => { if (active) setTranslationFailed(true); });
+    }).catch(() => {
+      if (active) { setFailedLanguage(uiLanguage); setRequestedLanguage(null); }
+    });
     return () => { active = false; };
-  }, [original, uiLanguage, needsTranslation, translations]);
-  const text = message.translationKey ? [message.partialText, i18n.t(message.translationKey, { defaultValue: original })].filter(Boolean).join('\n\n')
-    : message.degraded && message.localizedText?.[uiLanguage] ? message.localizedText[uiLanguage]
-    : isUser || sourceLanguage === uiLanguage ? original : translations[uiLanguage] || original;
-  const translating = needsTranslation && !translations[uiLanguage];
+  }, [original, uiLanguage, translating]);
+  const translation = canTranslate ? translations[uiLanguage] : null;
+  const text = translation || original;
+  const textLang = languages[translation ? uiLanguage : sourceLanguage].tag;
 
   const segments = useMemo(() => (isUser ? [] : message.degraded ? [{ type: 'text', value: text }] : splitMessage(text)), [isUser, message.degraded, text]);
   const context = useMemo(() => mergeLiveContext(message?.context, liveContext), [message?.context, liveContext]);
@@ -262,7 +266,7 @@ function MessageBubble({ message, liveContext = {}, refreshing = [], onRefresh, 
       <div className="my-2 flex w-full justify-end gap-3">
         <div className="ml-auto min-w-0 max-w-[calc(100%-3.25rem)]">
           <div className="chat-bubble chat-bubble--user">
-            <p className="whitespace-pre-wrap break-words text-[15px] font-medium leading-relaxed">{renderInline(text, 'font-bold')}</p>
+            <p lang={textLang} className="whitespace-pre-wrap break-words text-[15px] font-medium leading-relaxed">{renderInline(text, 'font-bold')}</p>
           </div>
         </div>
         <Avatar isUser>
@@ -283,13 +287,15 @@ function MessageBubble({ message, liveContext = {}, refreshing = [], onRefresh, 
       <div className={hasCards ? 'message-content message-with-cards' : 'message-content'}>
         {(!isError || message.author) && (
           <div className="astra-label">
-            <span>{persona?.name ?? 'Astra'}</span>
+            <span lang={languages[supportedLanguage(author?.language) ?? sourceLanguage].tag}>{persona?.name ?? 'Astra'}</span>
             {message.model && <span className="dim-tag">{message.model}</span>}
           </div>
         )}
-        {translating && (
-          <p role="status" className="text-xs text-muted">{i18n.t(translationFailed ? 'chat.translationFailed' : 'chat.translating')}</p>
-        )}
+        {(translating || failedLanguage === uiLanguage) && <p role="status" className="text-xs text-muted">
+          {i18n.t(translating ? 'chat.translating' : 'chat.translationFailed')}
+        </p>}
+        {canTranslate && !translation && <button type="button" className="text-link text-xs" disabled={translating}
+          onClick={() => { setFailedLanguage(null); setRequestedLanguage(uiLanguage); }}>{i18n.t('chat.translateReply')}</button>}
         {hasFullOnlyCard && <p className="text-sm text-muted">{i18n.t('chat.surface.fullOnlyCard')}</p>}
         {compact && hasShareableCards && <FullAstraCardLink onOpen={onViewFull ? () => onViewFull(message.id) : undefined} />}
         {message.chessReplay?.invalid && <p role="alert" className="text-sm text-ink">{i18n.t('chat.chessReplay.invalid')}</p>}
@@ -297,7 +303,7 @@ function MessageBubble({ message, liveContext = {}, refreshing = [], onRefresh, 
         {segments.map((segment, index) => {
           if (segment.type === 'text') {
             return (
-              <div key={index} role={isError ? 'alert' : undefined}
+              <div key={index} lang={textLang} role={isError ? 'alert' : undefined}
                 className={`chat-bubble ${isError ? 'chat-bubble--error' : 'chat-bubble--astra'}`}>
                 {parseBlocks(segment.value).map((block, bi) =>
                   block.type === 'code'
@@ -317,7 +323,7 @@ function MessageBubble({ message, liveContext = {}, refreshing = [], onRefresh, 
           const target = compact ? compactCardMode(segment.tag) : 'inline';
           if (target !== 'inline') {
             if (target === 'full') return null;
-            return <button key={index} className="chip chip--accent" onClick={() => onSelectSection?.(target)}>{target === 'projects' ? (uiLanguage === 'en' ? 'Explore projects' : 'Explorar projetos') : (uiLanguage === 'en' ? 'Explore skills' : 'Explorar habilidades')}</button>;
+            return <button key={index} className="chip chip--accent" onClick={() => onSelectSection?.(target)}>{target === 'projects' ? (t("interface.MessageBubble.exploreProjects")) : (t("interface.MessageBubble.exploreSkills"))}</button>;
           }
           const data = context[source];
           return (

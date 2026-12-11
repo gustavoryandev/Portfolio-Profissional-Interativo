@@ -161,7 +161,7 @@ export function createArcadeSession({ isFull, load = game => loaders[game](), sa
     },
     resetInput,
     point(x, y) { if (isFull() && status === 'running') engine.point?.(x, y); },
-    render(ctx, en, palette) { if (isFull()) engine?.render(ctx, en, palette); },
+    render(ctx, language, palette) { if (isFull()) engine?.render(ctx, language, palette); },
     toggleSound() {
       if (!isFull()) return;
       audio.set(!audio.enabled);

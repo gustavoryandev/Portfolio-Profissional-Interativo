@@ -1,4 +1,6 @@
 
+import { supportedLanguage } from '../i18n/languages.js';
+
 const config = { captchaSiteKey: import.meta.env.VITE_RECAPTCHA_SITE_KEY?.trim() };
 const pending = new Map();
 const receipts = new Map();
@@ -28,7 +30,7 @@ function normalize(payload) {
   }
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email)) return null;
   data.email = data.email.toLowerCase();
-  data.lang = payload.lang === 'en' ? 'en' : 'pt';
+  data.lang = supportedLanguage(payload.lang) ?? 'pt';
   return data;
 }
 
@@ -65,7 +67,8 @@ async function deliver(data, key, submissionId, getCaptchaToken) {
   write(rateKey, [...recent, Date.now()]);
   const common = {
     name: data.name, email: data.email, subject: data.subject,
-    message: (data.lang === 'en' ? 'Subject: ' : 'Assunto: ') + data.subject + '\n\n' + data.message,
+    message: { en: 'Subject: ', pt: 'Assunto: ', es: 'Asunto: ' }[data.lang] + data.subject + '\n\n' + data.message,
+    lang: data.lang,
     reference: receipt.id,
   };
   for (const kind of ['notification', 'confirmation']) {

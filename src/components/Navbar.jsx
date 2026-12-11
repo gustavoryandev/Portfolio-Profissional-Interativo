@@ -1,4 +1,5 @@
-import { resumeUrl } from '../data/resume';
+import { resumeLanguage, resumeUrl } from '../data/resume';
+import { languageIds, languageIndex, languages } from '../i18n/languages.js';
 import { RickThemeControls } from './RickThemeMusic';
 import { useContext } from 'react';
 import { useAstra } from '../context/AstraContext';
@@ -21,14 +22,14 @@ export default function Navbar({ ref, portfolio = false, activeSection, onSectio
   const fullPersona = useAssistantPersona('full');
   const galo = isGaloTheme(theme);
   const { i18n, t } = useTranslation();
-  const en = i18n.language.startsWith('en');
+  const index = languageIndex(i18n.language);
   const anthemLabel = t(anthemPlaying ? 'navbar.anthem.pause' : 'navbar.anthem.play');
-  const sectionLabel = portfolioLinks.find(([id]) => id === activeSection)?.[en ? 2 : 1];
+  const sectionLabel = portfolioLinks.find(([id]) => id === activeSection)?.[index + 1];
   return <header ref={ref} className="site-header sticky top-0 z-40 bg-white bg-opacity-70 backdrop-blur-lg dark:bg-zinc-950 dark:bg-opacity-70">
     <div className="header-brand">
-      <a href={portfolio ? '#inicio' : '/'} onClick={portfolio ? onSectionLink : returnPortfolio} className="brand-lockup" aria-label={en ? 'Gustavo Ryan — portfolio' : 'Gustavo Ryan — portfólio'}>
+      <a href={portfolio ? '#inicio' : '/'} onClick={portfolio ? onSectionLink : returnPortfolio} className="brand-lockup" aria-label={t("interface.Navbar.gustavoRyanPortfolio")}>
         <PortfolioLogo />
-        <div><p className="brand-title">Gustavo Ryan</p><p>{portfolio ? (en ? 'Software Engineering' : 'Engenharia de Software') : (en ? '← Back to portfolio' : '← Voltar ao portfólio')}</p></div>
+        <div><p className="brand-title">Gustavo Ryan</p><p>{portfolio ? (t("interface.Navbar.softwareEngineering")) : (t("interface.Navbar.backToPortfolio"))}</p></div>
       </a>
       {portfolio && galo && <button type="button" className="galo-brand-badge" onClick={toggleAnthem} aria-label={anthemLabel} title={anthemLabel}>
         <GaloCrest />
@@ -36,10 +37,10 @@ export default function Navbar({ ref, portfolio = false, activeSection, onSectio
       {isDimensionalTheme(theme) && <DimensionPortal />}
       <HeistHeaderBadge />
     </div>
-    {portfolio && <nav className="scroll-nav" aria-label={en ? 'Portfolio sections' : 'Seções do portfólio'}>
-      {portfolioLinks.map(([id, pt, english]) => (
+    {portfolio && <nav className="scroll-nav" aria-label={t("interface.Navbar.portfolioSections")}>
+      {portfolioLinks.map(([id, ...labels]) => (
         <a key={id} href={`#${id}`} onClick={onSectionLink} aria-current={activeSection === id ? 'location' : undefined}>
-          {en ? english : pt}
+          {labels[index]}
         </a>
       ))}
       <a href="/chat" onClick={openFull} className="nav-astra">{fullPersona?.name ?? 'Astra'} <Sparkles size={14} aria-hidden="true" /></a>
@@ -55,10 +56,13 @@ export function HeaderActions() {
   const cv = resumeUrl(i18n.language);
   return (
     <div className="header-actions">
-      <div className="language-switch" role="group" aria-label={t('navbar.idioma')}>{['pt', 'en'].map(lang => <button key={lang} aria-pressed={i18n.language.startsWith(lang)} onClick={() => i18n.changeLanguage(lang)}>{lang.toUpperCase()}</button>)}</div>
+      <div className="language-switch" role="group" aria-label={t('navbar.idioma')}>
+        {languageIds.map(lang => <button key={lang} type="button" lang={languages[lang].tag} aria-label={languages[lang].name} title={languages[lang].name}
+          aria-pressed={i18n.resolvedLanguage === lang} onClick={() => i18n.changeLanguage(lang)}>{lang.toUpperCase()}</button>)}
+      </div>
       <RickThemeControls />
       <ThemeSelector />
-      <a className="cv-link" href={cv} download aria-label={t('navbar.baixarCv')}><Download size={16} /><span>{t('navbar.baixarCv')}</span></a>
+      <a className="cv-link" href={cv} hrefLang={resumeLanguage(i18n.language)} download aria-label={t('navbar.baixarCv')}><Download size={16} /><span>{t('navbar.baixarCv')}</span></a>
     </div>
   );
 }

@@ -16,23 +16,23 @@ const editTool = {
   parameters: object({ edits: array(object({ find: string, replace: string }, ['find', 'replace'])), runAfter: { type: 'BOOLEAN' } }, ['edits']),
 };
 const runTool = { name: 'propose_lab_run', description: 'Ask the user to review and run the current code.' };
-const laboratoryProjects = playgroundExamples.map(({ id, pt, en }, index) => `${index + 1}. ${id}: ${pt} / ${en}`).join('\n');
 
 const FULL_ASTRA = '(?:astra completa|versao completa(?: da astra)?|modo completo(?: da astra)?|full astra|astra full|full (?:version|mode)(?: of astra)?)';
 const OPEN_FULL = new RegExp('^(?:(?:por favor|please)[, ]+)?(?:(?:voce pode|pode|poderia|can you|could you|quero|i want to) )?'
   + '(?:abra|abre|abrir|acesse|open|launch|(?:me leve|me leva|va|vai|ir|mude|troque) (?:para|pra)|(?:go|switch|take me) to) '
-  + '(?:(?:a|o|the) )?' + FULL_ASTRA + '(?=[\\s,.!?]|$)');
+  + '(?:(?:a|o|the|la|el) )?' + FULL_ASTRA + '(?=[\\s,.!?]|$)');
 const CURRENT_SURFACE = /^(?:(?:em )?qual (?:e )?(?:a )?versao (?:da astra )?(?:eu )?estou|(?:estou|to) na (?:astra|versao) (?:compacta ou completa|completa ou compacta)|(?:what|which) (?:version|mode)(?: of astra)? am i (?:using|in)|am i (?:using|in) (?:compact or full astra|full or compact astra))[?.!]*$/;
 
 export function astraSurfaceIntent(query) {
   const command = query.match(OPEN_FULL)?.[0];
   if (command) return /^(?:[,.!? ]|por favor|please)*$/.test(query.slice(command.length)) ? 'open' : 'compound';
-  return CURRENT_SURFACE.test(query) ? 'identify' : null;
+  return CURRENT_SURFACE.test(query) || /^(?:que version de astra (?:estoy usando|uso)|en que version(?: de astra)? estoy)[?.!]*$/.test(query) ? 'identify' : null;
 }
 
-export function portfolioTools(projects, snapshot) {
+export function portfolioTools(projects, snapshot, language = 'pt') {
   const declarations = snapshot ? (snapshot.code === undefined ? [runTool] : [editTool, runTool]) : [planTool];
   const projectIds = new Set(projects.map(project => project.id));
+  const laboratoryProjects = playgroundExamples.map((project, index) => `${index + 1}. ${project.id}: ${project[language]}`).join('\n');
   return {
     tools: [{ functionDeclarations: declarations }],
     parse(parts) {
@@ -54,7 +54,7 @@ If required details are missing (e.g. the new name), ask for them; do not guess.
 For explicit commands to operate the portfolio, call portfolio_actions once, in requested order. Otherwise answer normally. Do not use it for examples, hypotheticals, negated commands or questions about how to do something. Use the history to resolve follow-ups, but never repeat an old command without a current request.
 Allowed type and target pairs: ${JSON.stringify(Object.fromEntries(Object.entries(ACTION_TARGETS).filter(([, targets]) => targets?.[0])))}
 For theme.set, La Casa de Papel — O Assalto (Money Heist — The Heist) uses the ID la-casa-de-papel-dark and La Casa de Papel — O Plano (Money Heist — The Plan) uses la-casa-de-papel-light.
-project.open takes one project ID from this catalog: ${JSON.stringify(projects.map(({ id, titulo }) => ({ id, title: titulo })))}
+project.open takes one project ID from this catalog: ${JSON.stringify(projects.map(({ id, titulo }) => ({ id, title: titulo[language] })))}
 Open the actual portfolio sections using navigate. To show the Laboratory, use navigate with laboratorio; lab.language and lab.example select the editor's language and example without resetting drafts.
 The Laboratory shows these project demos in order:
 ${laboratoryProjects}

@@ -2,26 +2,27 @@ import { playgroundExamples } from '../data/playgroundExamples.js';
 import { languages } from '../data/playgroundLanguages.js';
 import { themes, legacyThemeIds } from '../data/themes.js';
 import { DESIGN_SYSTEM_ACTION } from '../data/designSystem.js';
+import { languageIds } from '../i18n/languages.js';
 
 export const LAB_CODE_LIMIT = 20000;
 export const LAB_OUTPUT_LIMIT = 16000;
-export const LAB_MODES = [...playgroundExamples, { id: 'free', pt: 'Código livre', en: 'Free coding' }];
+export const LAB_MODES = [...playgroundExamples, { id: 'free', pt: 'Código livre', en: 'Free coding', es: 'Código libre' }];
 export const PORTFOLIO_SECTIONS = [
-  ['inicio', 'Início', 'Home'],
-  ['sobre', 'Sobre', 'About'],
-  ['projetos', 'Projetos', 'Projects'],
-  ['laboratorio', 'Laboratório', 'Code Lab'],
-  ['habilidades', 'Habilidades', 'Skills'],
-  ['experience', 'Experiência', 'Experience'],
-  ['education', 'Formação', 'Education'],
-  ['contato', 'Contato', 'Contact'],
+  ['inicio', 'Início', 'Home', "Inicio"],
+  ['sobre', 'Sobre', 'About', "Acerca de"],
+  ['projetos', 'Projetos', 'Projects', "Proyectos"],
+  ['laboratorio', 'Laboratório', 'Code Lab', "Laboratorio de código"],
+  ['habilidades', 'Habilidades', 'Skills', "Competencias"],
+  ['experience', 'Experiência', 'Experience', "Experiencia"],
+  ['education', 'Formação', 'Education', "Educación"],
+  ['contato', 'Contato', 'Contact', "Contacto"],
 ];
 export const ACTION_TARGETS = {
   'astra.openFull': [undefined],
   [DESIGN_SYSTEM_ACTION.type]: [undefined],
   'navigate': PORTFOLIO_SECTIONS.map(([id]) => id),
   'theme.set': themes.map(({ id }) => id),
-  'language.set': ['pt', 'en'],
+  'language.set': languageIds,
   'project.open': null, // Validated against the portfolio catalog.
   'metrics.open': ['github', 'wakatime', 'all', 'github-detail', 'wakatime-detail', 'all-detail'],
   'lab.language': Object.keys(languages),

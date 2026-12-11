@@ -25,6 +25,7 @@ import { sourcesForText } from '../services/liveContext';
 import { useAstra } from '../context/AstraContext';
 import LaboratoryReview from '../components/LaboratoryReview';
 import { actionReply } from '../services/astraActionReply';
+import { questionWithoutLanguageRequest, replyLanguageFor, supportedLanguage } from '../i18n/languages.js';
 import { arcadeIntent } from '../arcade/commands';
 import { answerArcade } from '../arcade/replies';
 import { isGame } from '../arcade/catalog';
@@ -91,7 +92,7 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
   const [messages, setMessages] = useState(() => [{ id: 'welcome', sender: 'ai', text: t('chat.boasVindas'), translationKey: 'chat.boasVindas' }]);
   const [input, setInput] = useState('');
   const [composerFocused, setComposerFocused] = useState(false);
-  const en = i18n.language.startsWith('en');
+  const language = i18n.resolvedLanguage;
   const [loading, setLoading] = useState(false);
   const [streaming, setStreaming] = useState(null);
   const [resourcesOpen, setResourcesOpen] = useState(false);
@@ -197,7 +198,8 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
     const userId = nextId();
     const id = nextId();
     const turn = idCounter.current;
-    const requestLanguage = i18n.language;
+    const uiLanguage = supportedLanguage(i18n.language) ?? 'pt';
+    const requestLanguage = replyLanguageFor(query, uiLanguage);
     const author = Object.freeze({
       turnId: turn, attemptId: 1, personaId: persona?.id ?? ASTRA_PERSONA_ID,
       theme, dimension, surface, language: requestLanguage,
@@ -208,8 +210,8 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
       const translationKey = discovery ? `rick.beyond.command.${discovery}` : `rick.beyond.clues.${hintPersona}`;
       followOutput.current = true;
       setInput('');
-      appendMessage({ id: userId, sender: 'user', text: query, lang: requestLanguage });
-      appendMessage({ id, sender: 'ai', text: t(translationKey), translationKey, lang: requestLanguage, author });
+      appendMessage({ id: userId, sender: 'user', text: query, lang: uiLanguage });
+      appendMessage({ id, sender: 'ai', text: t(translationKey, { lng: requestLanguage }), translationKey, lang: requestLanguage, author });
       return;
     }
     if (isChessReplayRequest(query)) {
@@ -235,10 +237,10 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
     const selectedActions = resourceActions ?? (isDesignSystemRequest(query) ? [DESIGN_SYSTEM_ACTION] : undefined);
     followOutput.current = true;
 
-    appendMessage({ id: userId, sender: 'user', text: query, lang: requestLanguage });
+    appendMessage({ id: userId, sender: 'user', text: query, lang: uiLanguage });
     setInput('');
     const session = showArcade ? arcadeSession.current : null;
-    const intent = arcadeShortcut ?? (!selectedActions && !predefinedSuggestion && arcadeIntent(query, session?.getState().game, showArcade));
+    const intent = arcadeShortcut ?? (!selectedActions && !predefinedSuggestion && arcadeIntent(questionWithoutLanguageRequest(query), session?.getState().game, showArcade));
     const labAtSend = lab?.getSnapshot();
     const controller = new AbortController();
     const buffer = intent ? null : createStreamBuffer();
@@ -301,7 +303,7 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
 
     try {
       if (intent) {
-        const response = await answerArcade(intent, { en, compact: modal || !visible, session, openArcade: onOpenArcade });
+        const response = await answerArcade(intent, { language: requestLanguage, compact: modal || !visible, session, openArcade: onOpenArcade });
         if (isCurrent()) appendMessage({ id, sender: 'ai', lang: requestLanguage, ...response, author });
         return;
       }
@@ -337,8 +339,9 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
       }
       if (!isCurrent()) return;
       if (data.degraded) setInput(current => current || query);
-      const replyLanguage = data.response || data.error ? requestLanguage : i18n.language;
-      const reply = [data.response || data.error, actionReply(notices, replyLanguage.startsWith('en'))].filter(Boolean).join('\n\n');
+      const replyLanguage = requestLanguage;
+      const body = data.response || data.error || (data.translationKey && t(data.translationKey, { lng: replyLanguage }));
+      const reply = [body, actionReply(notices, replyLanguage)].filter(Boolean).join('\n\n');
       const response = [reply, ...cards].filter(Boolean).join('\n');
       updateHandoff(reply);
       conversationRef.current = {
@@ -407,28 +410,28 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
       }}>
         {!modal && <Navbar />}
         <div className={showArcade ? 'astra-workspace astra-workspace-arcade' : 'astra-workspace'}>
-          {showArcade && <Suspense fallback={<p role="status">{en ? 'Opening Astra Arcade…' : 'Abrindo Astra Arcade…'}</p>}>
-            <FullArcade ref={arcadeSession} en={en} initialGame={isGame(arcade) ? arcade : null}
+          {showArcade && <Suspense fallback={<p role="status">{t("interface.ChatPage.openingAstraArcade")}</p>}>
+            <FullArcade ref={arcadeSession} language={language} initialGame={isGame(arcade) ? arcade : null}
               challenge={arcadeChallenge} onClose={onCloseArcade} />
           </Suspense>}
-          <section className="center-panel glass-panel" aria-label={en ? `Conversation with ${assistantName}` : `Conversa com ${assistantName}`}>
+          <section className="center-panel glass-panel" aria-label={t("interface.ChatPage.conversationWith", { v1: assistantName })}>
             <div className="chat-view">
               <div className="chat-heading">
                 <div>
                   <span className="astra-mini" aria-hidden="true"><AstraAvatar /></span>
-                  <h2 key={presentation.token} data-wordmark-replay={(compact && presentationActive) || undefined}>{persona ? (en ? `Talk to ${assistantName}` : `Converse com ${assistantName}`) : (en ? 'Talk to Astra' : 'Converse com a Astra')}</h2>
+                  <h2 key={presentation.token} data-wordmark-replay={(compact && presentationActive) || undefined}>{persona ? (t("interface.ChatPage.talkTo", { v1: assistantName })) : (t("interface.ChatPage.talkToAstra"))}</h2>
                 </div>
                 <span className="astra-heading-actions">
-                  <span className="astra-heading-description">{heist && !modal ? t('heist.desk') : en ? 'AI assistant' : 'Assistente de IA'}</span>
+                  <span className="astra-heading-description">{heist && !modal ? t('heist.desk') : t("interface.ChatPage.aiAssistant")}</span>
                   <button type="button" className="icon-button astra-arcade-trigger" aria-label={persona ? `${assistantName} Arcade` : 'Astra Arcade'} title={persona ? `${assistantName} Arcade` : 'Astra Arcade'}
                     aria-expanded={modal ? undefined : showArcade} onClick={() => {
                       setResourcesOpen(false);
-                      if (modal) void handleSend(en ? 'Astra Arcade games' : 'Jogos do Astra Arcade');
+                      if (modal) void handleSend(t("interface.ChatPage.astraArcadeGames"));
                       else if (showArcade) onCloseArcade();
                       else onOpenArcade();
                     }}><Gamepad2 size={18} aria-hidden="true" /></button>
                   <button ref={resourcesTrigger} type="button" className="icon-button astra-resources-trigger"
-                      aria-label={persona ? (en ? `${assistantName} resources` : `Recursos de ${assistantName}`) : t('chat.resources.title')} title={persona ? (en ? `${assistantName} resources` : `Recursos de ${assistantName}`) : t('chat.resources.title')}
+                      aria-label={persona ? (t("interface.ChatPage.resources", { v1: assistantName })) : t('chat.resources.title')} title={persona ? (t("interface.ChatPage.resources", { v1: assistantName })) : t('chat.resources.title')}
                       aria-controls={ASTRA_RESOURCES_ID} aria-expanded={resourcesOpen}
                       onClick={() => setResourcesOpen(open => !open)}>
                       <CircleHelp size={17} aria-hidden="true" />
@@ -446,11 +449,11 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
                 role="log"
                 aria-live="polite"
                 aria-relevant="additions"
-                aria-label={en ? 'Conversation' : 'Conversa'}
+                aria-label={t("interface.ChatPage.conversation")}
                 className="chat-messages custom-scrollbar flex min-h-0 w-full flex-1 flex-col gap-6 overflow-y-auto p-4 sm:p-6"
               >
                 <div className="space-y-6">
-                  {!modal && !showArcade && <AstraHero en={en} compact={compact} prompts={prompts} disabled={loading}
+                  {!modal && !showArcade && <AstraHero compact={compact} prompts={prompts} disabled={loading}
                     onPick={prompt => handleSend(prompt, true)} greeting={showGaloHero ? t(welcomeKey) : undefined}
                     shortcuts={showGaloHero ? galoShortcuts : undefined} presentationToken={presentation.token} />}
 
@@ -470,7 +473,7 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
                           if (showArcade && arcadeSession.current) {
                             void arcadeSession.current.dispatch(isGame(game) ? { type: 'game.start', game, challenge } : { type: 'arcade.open' });
                           } else onOpenArcade(game, challenge);
-                        }}>{persona ? (en ? `Open ${assistantName} Arcade` : `Abrir Arcade de ${assistantName}`) : modal ? (en ? 'Open in Full Astra ↗' : 'Abrir na Astra Completa ↗') : (en ? 'Open Astra Arcade' : 'Abrir Astra Arcade')}</a>}
+                        }}>{persona ? (t("interface.ChatPage.openArcade", { v1: assistantName })) : modal ? (t("interface.ChatPage.openInFullAstra")) : (t("interface.ChatPage.openAstraArcade"))}</a>}
                       </MessageBubble>
                     </div>
                   ))}
@@ -532,7 +535,7 @@ export default function ChatPage({ modal = false, visible = true, onReady, onSel
                     className="min-h-12 min-w-0 flex-1 resize-none bg-transparent py-3 pl-4 pr-2 text-[15px] font-medium text-ink outline-none placeholder:text-muted disabled:opacity-60 sm:pl-2"
                   />
                   {loading && <button type="button" onClick={() => activeRequest.current?.stop()}
-                    className="icon-button shrink-0" aria-label={en ? 'Stop response' : 'Parar resposta'}><Square size={16} aria-hidden="true" /></button>}
+                    className="icon-button shrink-0" aria-label={t("interface.ChatPage.stopResponse")}><Square size={16} aria-hidden="true" /></button>}
                   <button
                     type="submit"
                     disabled={loading || !input.trim()}

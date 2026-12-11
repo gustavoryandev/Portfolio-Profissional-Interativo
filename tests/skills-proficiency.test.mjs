@@ -16,9 +16,12 @@ test('proficiency cards preserve the declared values, levels and accessible bars
     await build({ entryPoints: ['src/components/SkillsProficiencyCard.jsx'], outfile: fileURLToPath(output), bundle: true, platform: 'node', format: 'esm', packages: 'external', jsx: 'automatic', logLevel: 'silent' });
     const { default: Card } = await import(output.href);
     const i18n = createInstance();
-    await i18n.init({ lng: 'pt', resources: { pt: { translation: {} }, en: { translation: {} } }, initImmediate: false });
+    const resources = Object.fromEntries(await Promise.all(['pt', 'en', 'es'].map(async lang => [lang, {
+      translation: JSON.parse(await readFile(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8')),
+    }])));
+    await i18n.init({ lng: 'pt', resources, initImmediate: false });
     const profile = JSON.parse(await readFile(new URL('../src/data/perfil.json', import.meta.url), 'utf8'));
-    for (const lang of ['pt', 'en']) {
+    for (const lang of ['pt', 'en', 'es']) {
       const html = renderToStaticMarkup(React.createElement(I18nextProvider, { i18n }, React.createElement(Card, { lang })));
       const doc = new JSDOM(html).window.document;
       assert.equal(doc.querySelectorAll('article').length, 20);
@@ -30,14 +33,15 @@ test('proficiency cards preserve the declared values, levels and accessible bars
         assert.equal(bar.firstElementChild.style.width, `${skill.proficienciaPercentual}%`);
         assert.equal(bar.getAttribute('aria-valuetext'), `${skill.proficienciaPercentual}% · ${proficiencyLevel(skill.proficienciaPercentual, lang)}`);
       }
-      assert.match(doc.body.textContent, lang === 'pt' ? /Autoavaliação de proficiência/ : /Proficiency self-assessment/);
+      assert.match(doc.body.textContent, { pt: /Autoavaliação de proficiência/, en: /Proficiency self-assessment/, es: /Autoevaluación/ }[lang]);
       // Changing only the percentage must update both the badge and accessible label,
       // even if old data still carries a conflicting, manually assigned level.
-      for (const [percent, pt, en] of [[30, 'Básico', 'Basic'], [60, 'Intermediário', 'Intermediate'], [80, 'Avançado', 'Advanced']]) {
+      for (const [percent, pt, en, es] of [[30, 'Básico', 'Basic', 'Básico'], [60, 'Intermediário', 'Intermediate', 'Intermedio'], [80, 'Avançado', 'Advanced', 'Avanzado']]) {
         const changed = { nome: 'React', categoria: 'Frontend', nivel: 'Nível antigo', proficienciaPercentual: percent };
         const updated = new JSDOM(renderToStaticMarkup(React.createElement(I18nextProvider, { i18n }, React.createElement(Card, { lang, skills: [changed] })))).window.document;
-        assert.match(updated.querySelector('article').textContent, new RegExp(lang === 'pt' ? pt : en));
-        assert.equal(updated.querySelector('[role="progressbar"]').getAttribute('aria-valuetext'), `${percent}% · ${lang === 'pt' ? pt : en}`);
+        const level = { pt, en, es }[lang];
+        assert.match(updated.querySelector('article').textContent, new RegExp(level));
+        assert.equal(updated.querySelector('[role="progressbar"]').getAttribute('aria-valuetext'), `${percent}% · ${level}`);
         assert.doesNotMatch(updated.body.textContent, /Nível antigo/);
       }
     }

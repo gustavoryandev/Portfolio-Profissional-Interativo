@@ -30,11 +30,10 @@ const readRoute = () => {
 
 export default function App() {
   const { t, i18n } = useTranslation();
-  const en = i18n.language.startsWith('en');
   const [route, setRoute] = useState(readRoute);
   const { path } = route;
   const { theme, setTheme, introScene } = useContext(ThemeContext) ?? {};
-  const [lab] = useState(createLaboratory);
+  const [lab] = useState(() => createLaboratory({ uiLanguage: () => i18n.resolvedLanguage }));
   const [actions] = useState(() => createAstraActionEngine({ lab, projectIds }));
   const [labHandoff, setLabHandoff] = useState(null);
   const [introSeen, setIntroSeen] = useState(false);
@@ -153,22 +152,22 @@ export default function App() {
     setStarted(true);
     navigate(arcadeHref(game, challenge));
   };
-  if (!['/', '/chat'].includes(path)) return <main className="route-loading"><h1>404</h1><a href="/">{en ? 'Back to portfolio' : 'Voltar ao portfólio'}</a></main>;
+  if (!['/', '/chat'].includes(path)) return <main className="route-loading"><h1>404</h1><a href="/">{t("interface.App.backToPortfolio")}</a></main>;
   return <AstraContext.Provider value={{ lab, actions, labHandoff, setLabHandoff, actionUi,
     openAstra, openFull, returnPortfolio: event => { event.preventDefault(); close(); navigate('/'); } }}>
-    <div hidden={full} inert={Boolean(introScene)}>{portfolioVisited.current && <PortfolioIntro en={en}><PortfolioPage visible={!full} activeSection={route.section || 'inicio'} projectFocus={route.project || route.technology ? route : null} onSectionLink={followSectionLink} /></PortfolioIntro>}
+    <div hidden={full} inert={Boolean(introScene)}>{portfolioVisited.current && <PortfolioIntro><PortfolioPage visible={!full} activeSection={route.section || 'inicio'} projectFocus={route.project || route.technology ? route : null} onSectionLink={followSectionLink} /></PortfolioIntro>}
       {!full && !opened && <BeyondAchievement />}
     </div>
-    <dialog inert={showIntro || Boolean(introScene)} style={showIntro ? { visibility: 'hidden' } : undefined} ref={dialog} role={full ? 'main' : undefined} className={`astra-shell ${full ? 'astra-shell-full' : 'astra-shell-modal'}`} aria-label={persona ? (en ? `Conversation with ${assistantName}` : `Conversa com ${assistantName}`) : (en ? 'Astra conversation' : 'Conversa com a Astra')} onCancel={() => setOpened(false)} onKeyDown={trapFocus}
+    <dialog inert={showIntro || Boolean(introScene)} style={showIntro ? { visibility: 'hidden' } : undefined} ref={dialog} role={full ? 'main' : undefined} className={`astra-shell ${full ? 'astra-shell-full' : 'astra-shell-modal'}`} aria-label={persona ? (t("interface.App.conversationWith", { v1: assistantName })) : (t("interface.App.astraConversation"))} onCancel={() => setOpened(false)} onKeyDown={trapFocus}
       onClick={event => { if (!full && opened && clickedDialogBackdrop(event)) close(); }}>
       <div className="astra-toolbar" hidden={full}>
-        {full ? <a href="/" onClick={event => { event.preventDefault(); close(); navigate('/'); }}>{en ? '← Portfolio' : '← Portfólio'}</a> : <a href="/chat" onClick={openFull}>{fullPersona ? (en ? `Open ${fullPersona.name} ↗` : `Abrir ${fullPersona.name} ↗`) : (en ? 'Open full Astra ↗' : 'Abrir Astra completa ↗')}</a>}
-        {!full && <button autoFocus onClick={close} aria-label={en ? `Close ${assistantName}` : `Fechar ${assistantName}`}>✕</button>}
+        {full ? <a href="/" onClick={event => { event.preventDefault(); close(); navigate('/'); }}>{t("interface.App.portfolio")}</a> : <a href="/chat" onClick={openFull}>{fullPersona ? (t("interface.App.open", { v1: fullPersona.name })) : (t("interface.App.openFullAstra"))}</a>}
+        {!full && <button autoFocus onClick={close} aria-label={t("interface.App.close", { v1: assistantName })}>✕</button>}
       </div>
       {started && <Suspense fallback={<p className="astra-loading" role="status">{t('rick.assistant.opening', { name: assistantName })}</p>}><ChatPage onReady={setChatReady} modal={!full} visible={full ? !showIntro : opened} onSelectSection={selectSection} draft={chatDraft}
         arcade={full ? route.arcade : null} arcadeChallenge={route.challenge} onOpenArcade={openArcade} onCloseArcade={() => navigate('/chat')} /></Suspense>}
       {(full || opened) && <BeyondAchievement />}
     </dialog>
-    {showIntro && <AstraEntrance duration={theme === 'rick-morty' ? 2800 : 1600} en={en} onFinish={finishIntro} />}
+    {showIntro && <AstraEntrance duration={theme === 'rick-morty' ? 2800 : 1600} onFinish={finishIntro} />}
   </AstraContext.Provider>;
 }

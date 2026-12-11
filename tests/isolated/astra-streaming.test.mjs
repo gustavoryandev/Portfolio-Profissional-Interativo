@@ -242,8 +242,8 @@ test('the Garage full chat gives a localized Birdperson clue and preserves its h
   await submit('Você conhece algum mistério por aqui?');
   assert.match(completedReply('Na cultura do meu povo').textContent, /Pessoa-Pássaro/);
   await act(async () => i18n.changeLanguage('en'));
-  const reply = completedReply("In my people's culture");
-  assert.match(reply.textContent, /Birdperson/);
+  const reply = completedReply('Na cultura do meu povo');
+  assert.match(reply.textContent, /Pessoa-Pássaro/);
   assert.equal(reply.querySelector('img').dataset.astraCharacter, 'birdperson');
   assert.equal(requests.length, 0);
   assert.equal(window.localStorage.getItem('rick-morty-beyond-unlocked'), null);
@@ -291,15 +291,16 @@ test('full discovery from the Citadel preserves authors as the journey and langu
   assert.match($('[data-streaming-reply] .astra-label').textContent, /Evil Morty/);
   await act(async () => i18n.changeLanguage('pt'));
   stream.finish('CURVE_FINAL');
-  await until(() => completedReply('Resposta traduzida.'));
-  const reply = completedReply('Resposta traduzida.');
-  assert.equal(reply.querySelector('.astra-label span').textContent, 'Morty Maligno');
+  await until(() => completedReply('CURVE_FINAL'));
+  const reply = completedReply('CURVE_FINAL');
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Evil Morty');
   assert.equal(reply.querySelector('img').dataset.astraCharacter, 'evil-morty');
   await act(async () => i18n.changeLanguage('en'));
   assert.equal(reply.querySelector('.astra-label span').textContent, 'Evil Morty');
   assert.equal(reply.querySelector('img').dataset.astraCharacter, 'evil-morty');
   await act(async () => i18n.changeLanguage('pt'));
-  assert.match(completedReply('Sinal reconhecido').textContent, /Sr\. Bunda Cagada/);
+  assert.match(completedReply('Signal recognized').textContent, /Mr\. Poopybutthole/);
+  assert.equal(translationRequests.length, 0);
 });
 
 test('the phrase remains an ordinary Astra request outside Rick and Morty', async () => {
@@ -451,17 +452,21 @@ test('the Dalí mask switches Heist variants without changing the Professor or d
   assert.equal(window.location.pathname, '/chat');
 });
 
-test('a language change during streaming keeps the request language and translates the completed reply', async () => {
-  await mount('en');
-  const stream = await send('Tell me one sentence.');
+test('changing through three languages during streaming leaves the Spanish turn intact until explicitly translated', async () => {
+  await mount('es');
+  const stream = await send('Responde con una frase.');
+  await act(async () => i18n.changeLanguage('en'));
   await act(async () => i18n.changeLanguage('pt'));
   stream.finish('LANGUAGE_FINAL');
+  await until(() => completedReply('LANGUAGE_FINAL'));
+  assert.equal(translationRequests.length, 0);
+  await click([...completedReply('LANGUAGE_FINAL').querySelectorAll('button')].find(button => button.textContent === 'Traduzir mensagem'));
   await until(() => completedReply('Resposta traduzida.'));
 
   const reply = completedReply('Resposta traduzida.');
-  assert.equal(reply.querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Hombre Pájaro');
   assert.equal(reply.querySelector('img').dataset.astraCharacter, 'birdperson');
-  assert.equal(requests[0].lang, 'en');
+  assert.equal(requests[0].lang, 'es');
   assert.deepEqual(translationRequests.at(-1), {
     action: 'translate',
     text: 'STREAM_START LANGUAGE_FINAL',
@@ -469,7 +474,7 @@ test('a language change during streaming keeps the request language and translat
   });
   await act(async () => i18n.changeLanguage('en'));
   const original = completedReply('LANGUAGE_FINAL');
-  assert.equal(original.querySelector('.astra-label span').textContent, 'Birdperson');
+  assert.equal(original.querySelector('.astra-label span').textContent, 'Hombre Pájaro');
   assert.equal(original.querySelector('img').dataset.astraCharacter, 'birdperson');
 });
 
@@ -568,32 +573,32 @@ test('a late open-full action preserves the Arcade already opened in full Astra'
   assert.equal(completedReply('You’re already in Full Astra.').querySelector('.astra-label span').textContent, 'Mr. Meeseeks');
 });
 
-test('an error is displayed in the current locale without changing the request or author', async () => {
+test('a transport error keeps the locale of the request and its author', async () => {
   await mount('en');
   let fail;
   nextResponses.push(() => new Promise(resolve => { fail = resolve; }));
   await send('Explain what happened.', { preview: false });
   await act(async () => i18n.changeLanguage('pt'));
   await act(async () => fail(Response.json({ error: 'Temporarily unavailable' }, { status: 503 })));
-  await until(() => completedReply('A resposta ficou incompleta.'));
+  await until(() => completedReply('The answer is incomplete.'));
   assert.equal(requests[0].lang, 'en');
-  assert.equal(completedReply('A resposta ficou incompleta.').querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
+  assert.equal(completedReply('The answer is incomplete.').querySelector('.astra-label span').textContent, 'Birdperson');
   assert.equal(translationRequests.length, 0);
 });
 
-test('stopping keeps received text and its author while the status follows the UI language', async () => {
+test('stopping keeps the fragment, author and stop notice in the language of the turn', async () => {
   await mount('pt');
   await send('Explique um conceito.');
   await click($('.chat-form [aria-label="Parar resposta"]'));
   await until(() => completedReply('Resposta interrompida.'));
   await act(async () => i18n.changeLanguage('en'));
-  const reply = completedReply('Response stopped.');
+  const reply = completedReply('Resposta interrompida.');
   assert.ok(reply.textContent.includes('STREAM_START'));
-  assert.equal(reply.querySelector('.astra-label span').textContent, 'Birdperson');
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
   assert.equal(translationRequests.length, 0);
 });
 
-test('a degraded NDJSON recovery replaces the preview and localizes without another model call', async () => {
+test('a degraded NDJSON recovery replaces the preview and retains the turn language', async () => {
   await mount('en');
   const stream = await send('Explain a project.');
   const localizedText = { pt: 'A resposta ficou incompleta.', en: 'The answer is incomplete.' };
@@ -604,8 +609,8 @@ test('a degraded NDJSON recovery replaces the preview and localizes without anot
   });
   await until(() => completedReply(localizedText.en));
   await act(async () => i18n.changeLanguage('pt'));
-  const reply = completedReply(localizedText.pt);
-  assert.equal(reply.querySelector('.astra-label span').textContent, 'Pessoa-Pássaro');
+  const reply = completedReply(localizedText.en);
+  assert.equal(reply.querySelector('.astra-label span').textContent, 'Birdperson');
   assert.ok(!reply.textContent.includes('STREAM_START'));
   assert.equal(translationRequests.length, 0);
 });

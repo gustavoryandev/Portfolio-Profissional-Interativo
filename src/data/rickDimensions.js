@@ -22,8 +22,8 @@ export function beyondHintPersona(theme, dimension, surface, personaId) {
 
 export function isBeyondHintQuestion(text) {
   const words = text.normalize('NFD').toLowerCase().replace(/\p{M}/gu, '');
-  if (/\b(?:projetos?|projects?|codigo|code|api|apis|github|seguranca|security|gustavo)\b/.test(words)) return false;
-  const mystery = /\b(?:segredos?|misterios?|secrets?|myster(?:y|ies))\b/.test(words);
-  const expression = /\b(?:frases?|express(?:ao|oes)|bord(?:ao|oes)|fala|diz|repete|phrases?|expressions?|catchphrases?|say|says|repeat|repeats)\b/.test(words);
+  if (/\b(?:projetos?|proyectos?|projects?|codigo|code|api|apis|github|seguranca|security|gustavo)\b/.test(words)) return false;
+  const mystery = /\b(?:segredos?|secretos?|misterios?|secrets?|myster(?:y|ies))\b/.test(words);
+  const expression = /\b(?:frases?|express(?:ao|oes)|bord(?:ao|oes)|fala|diz|dice|repete|repite|phrases?|expressions?|catchphrases?|say|says|repeat|repeats)\b/.test(words);
   return mystery || (expression && /\brick\b/.test(words));
 }

@@ -16,13 +16,13 @@ const SPARKS = [
   { x: '30%', y: '64%', dx: '40px',  dy: '-50px', d: '.18s' },
 ];
 
-export default function AstraHero({ en, compact, prompts, onPick, disabled, greeting, shortcuts, presentationToken }) {
+export default function AstraHero({ compact, prompts, onPick, disabled, greeting, shortcuts, presentationToken }) {
   const { t } = useTranslation();
   const persona = useAssistantPersona('full');
   return (
     <div className="astra-hero-wrap" data-compact={compact} aria-hidden={compact || undefined} inert={compact}>
       <div className="astra-hero-clip">
-        <section className="astra-hero" aria-label={persona ? (en ? `Meet ${persona.name}` : `Conheça ${persona.name}`) : (en ? 'Meet Astra' : 'Conheça a Astra')}>
+        <section className="astra-hero" aria-label={persona ? (t("interface.AstraHero.meet", { v1: persona.name })) : (t("interface.AstraHero.meetAstra"))}>
           {SPARKS.map((spark, i) => (
             <span key={i} className="astra-spark" aria-hidden="true"
               style={{ '--x': spark.x, '--y': spark.y, '--dx': spark.dx, '--dy': spark.dy, '--d': spark.d }} />
@@ -32,23 +32,23 @@ export default function AstraHero({ en, compact, prompts, onPick, disabled, gree
             <span className="astra-avatar" aria-hidden="true">
               <AstraAvatar width="56" height="56" />
             </span>
-            {!persona && <p className="astra-greet">{en ? 'Hello, I’m' : 'Olá, eu sou'}</p>}
+            {!persona && <p className="astra-greet">{t("interface.AstraHero.helloIm")}</p>}
           </div>
 
           <p key={presentationToken} className="astra-wordmark" data-persona={persona?.id} data-presentation-replay={presentationToken > 0 || undefined} aria-hidden="true">{persona?.name ?? 'Astra'}</p>
           <div className="dim-line">
-            <span className="dim-tag">{en ? 'Interactive AI résumé' : 'Currículo IA interativo'}</span>
+            <span className="dim-tag">{t("interface.AstraHero.interactiveAiRsum")}</span>
           </div>
 
           {!persona && <span className="astra-chip">
-            {en ? 'Gustavo’s AI assistant' : 'Assistente IA do Gustavo'}
+            {t("interface.AstraHero.gustavosAiAssistant")}
             <span className="bp-handles" aria-hidden="true"><i /><i /><i /><i /></span>
           </span>}
           <p className="hud astra-sub">{persona?.intro ?? greeting ?? `// ${t('chat.subtitulo')}`}</p>
           {shortcuts}
 
           {prompts.length > 0 && (
-            <ul className="astra-starters" aria-label={en ? 'Suggested questions' : 'Sugestões de perguntas'}>
+            <ul className="astra-starters" aria-label={t("interface.AstraHero.suggestedQuestions")}>
               {prompts.map((prompt, index) => (
                 <li key={prompt}>
                   <button type="button" className="astra-starter" disabled={disabled} onClick={() => onPick(prompt)}>

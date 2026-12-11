@@ -10,7 +10,7 @@ const base = process.argv[2] ?? 'http://127.0.0.1:5173';
 const browser = await chromium.launch(process.env.CHROMIUM_PATH
   ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' });
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', locale: 'pt-BR' });
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -38,7 +38,7 @@ try {
   }
   console.log('15 palettes and 3 Rick destinations: titles, channels, screenshots and focus.');
 
-  await page.locator('.language-switch').getByRole('button', { name: 'EN' }).first().click();
+  await page.locator('.language-switch').getByRole('button', { name: 'English' }).first().click();
   await summary.getByText(en.demos.titles.beyond).waitFor();
   await summary.press('Enter');
   await center.getByRole('button', { name: /02.*GEOSOLAR/ }).press('ArrowDown');
