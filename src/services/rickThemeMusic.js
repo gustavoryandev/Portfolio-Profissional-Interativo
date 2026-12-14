@@ -12,6 +12,47 @@ export const BEYOND_CURVE_TRACK = {
 };
 
 export const RICK_MUSIC_VOLUME = 22;
+
+// Follow decoded media time during the full flight. If buffering, pausing or a
+// late start would stall the scene, finish from the last frame on a local clock.
+export function createFlightClock(start, getMusicTime) {
+  let previous = start;
+  let elapsed = 0;
+  let lastMedia;
+  let lastAdvance = start;
+  let detached = false;
+  return now => {
+    const next = elapsed + Math.max(0, now - previous);
+    previous = now;
+    if (!detached) {
+      const media = getMusicTime?.();
+      const age = now - start;
+      if (Number.isFinite(media) && media >= 0 && media <= age + 450) {
+        // A cold audio device can take longer to wake than the renderer.
+        // Keep the camera moving inside the first 200 ms of anticipation.
+        if (lastMedia === undefined && media === 0) {
+          if (age < 2200) {
+            elapsed = Math.max(elapsed, 180 * (1 - Math.exp(-age / 650)));
+            return elapsed;
+          }
+        } else {
+          if (lastMedia === undefined || media > lastMedia) {
+            lastAdvance = now;
+            lastMedia = media;
+          }
+          if (now - lastAdvance < 450) {
+            elapsed = Math.max(elapsed, media);
+            return elapsed;
+          }
+        }
+        detached = true;
+      } else if (lastMedia !== undefined || age > 450) detached = true;
+    }
+    elapsed = next;
+    return elapsed;
+  };
+}
+
 export function readRickMusicVolume(storage) {
   try {
     const value = storage.getItem('rick-morty-volume');
@@ -65,10 +106,10 @@ export function createRickThemeMusic(Audio, onStatus, {
     else audio.volume = value;
   };
   setLevel(target);
-  const update = next => {
+  const update = (next, blocked = false) => {
     if (disposed || next === status) return;
     status = next;
-    onStatus(next);
+    onStatus(next, blocked);
   };
   const cancelRamp = () => {
     if (frame !== undefined) clock.cancelAnimationFrame?.(frame);
@@ -103,7 +144,7 @@ export function createRickThemeMusic(Audio, onStatus, {
     clearDeadline();
     cancelRamp();
     audio.pause();
-    update(next);
+    update(next, next === 'paused');
   }
   function watchLoading() {
     clearDeadline();
@@ -139,15 +180,20 @@ export function createRickThemeMusic(Audio, onStatus, {
   };
   audio.onerror = () => { if (wanted) fail(); };
 
-  async function play() {
-    if (disposed || wanted || hidden) return;
+  async function play({ restart = false } = {}) {
+    if (disposed || hidden) return;
+    if (wanted) {
+      // Only an explicit replay of the film rewinds a running track.
+      if (restart && hasPlayed) audio.currentTime = 0;
+      return;
+    }
     const previous = status;
     const request = ++revision;
     wanted = true;
     resumeOnShow = false;
     cancelRamp();
     rewind();
-    if (previous === 'ended') audio.currentTime = 0;
+    if (previous === 'ended' || (restart && previous === 'paused')) audio.currentTime = 0;
     if (previous === 'error') audio.load?.();
     if (audio.paused !== false) setLevel(0);
     update('loading');
@@ -177,8 +223,24 @@ export function createRickThemeMusic(Audio, onStatus, {
     }
   }
 
+  let released = false;
+  function release() {
+    if (released) return;
+    released = true;
+    cancelRamp();
+    clearDeadline();
+    audio.pause();
+    if (audio.removeAttribute) {
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    void context?.close().catch(() => {});
+  }
+
   return {
+    source,
     isActive: () => wanted,
+    timeMs: () => wanted && target > 0 && !hidden ? audio.currentTime * 1000 : null,
     play,
     pause: () => pausePlayback(false),
     stop: () => pausePlayback(true),
@@ -201,15 +263,19 @@ export function createRickThemeMusic(Audio, onStatus, {
         if (resume) update('hidden');
       } else if (resumeOnShow) void play();
     },
-    dispose() {
+    dispose(fade = false) {
+      const audible = !disposed && !hidden && level > 0 && audio.paused === false;
       disposed = true;
       wanted = resumeOnShow = false;
       revision++;
       clearDeadline();
       cancelRamp();
       audio.onplaying = audio.onwaiting = audio.ontimeupdate = audio.onended = audio.onerror = null;
-      audio.pause();
-      void context?.close().catch(() => {});
+      if (fade && audible) {
+        // A tab can become hidden during a crossfade and suspend rAF.
+        timeout = clock.setTimeout(release, 250);
+        ramp(0, 180, release);
+      } else release();
     },
   };
 }

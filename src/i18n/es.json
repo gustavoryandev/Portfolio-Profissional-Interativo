@@ -825,6 +825,7 @@
         "instability": "Inestabilidad dimensional",
         "curve": "Curva Finita Central",
         "rupture": "Barrera atravesada",
+        "beyond": "Espacio más allá de la Curva",
         "portal": "Portal amarillo abierto",
         "transit": "Tránsito interdimensional",
         "mansion": "Mansión de $t(rick.evil-morty.name)"
@@ -1071,10 +1072,13 @@
       "retry": "Reintentar la reproducción",
       "replay": "Repetir la vista previa de la música",
       "settings": "Sonido y movimiento",
-      "volume": "Volumen de música",
+      "volume": "Volumen del audio",
+      "mute": "Silenciar música y efectos de sonido",
+      "unmute": "Activar música y efectos de sonido",
       "pauseEffects": "Pausar los efectos visuales continuos",
       "state": {
         "idle": "Vista previa disponible.",
+        "blocked": "El navegador bloqueó el audio. Usa el botón de sonido para reproducir la vista previa.",
         "loading": "Cargando la vista previa…",
         "playing": "Reproduciendo la vista previa.",
         "paused": "Previsualización pausada.",

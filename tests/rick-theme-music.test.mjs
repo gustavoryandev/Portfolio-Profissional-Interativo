@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BEYOND_CURVE_TRACK, createRickThemeMusic, readRickMusicVolume, RICK_THEME_TRACK } from '../src/services/rickThemeMusic.js';
+import { BEYOND_CURVE_TRACK, createFlightClock, createRickThemeMusic, readRickMusicVolume, RICK_THEME_TRACK } from '../src/services/rickThemeMusic.js';
+import { createFlightSound } from '../src/services/rickFlightSound.js';
 
 function makeClock() {
   let now = 0;
@@ -222,4 +223,88 @@ test('uses the audio graph when the media element ignores volume writes', async 
   clock.advance(90);
   assert.equal(gain.gain.value, 0);
   player.dispose();
+});
+
+test('only a deliberate replay rewinds Beyond and a muted or paused player yields the clock', async () => {
+  const clock = makeClock();
+  const { player, audio } = fixture(null, { clock, source: BEYOND_CURVE_TRACK.preview });
+  assert.equal(player.timeMs(), null);
+  await player.play();
+  audio.currentTime = 7.43;
+  await player.play();
+  assert.equal(player.timeMs(), 7430);
+  assert.equal(audio.plays, 1);
+  await player.play({ restart: true });
+  assert.equal(player.timeMs(), 0);
+  assert.equal(audio.plays, 1);
+  player.setVolume(0);
+  assert.equal(player.timeMs(), null);
+  player.setVolume(40);
+  audio.currentTime = 2;
+  player.pause();
+  assert.equal(player.timeMs(), null);
+  await player.play();
+  assert.equal(player.timeMs(), 2000);
+  player.setVisibility(true);
+  assert.equal(player.timeMs(), null);
+  player.dispose();
+});
+
+test('the film follows media through a slow frame, never rewinds, and detaches on a stall', () => {
+  let media = null;
+  const elapsed = createFlightClock(1000, () => media);
+  assert.equal(elapsed(1030), 30);
+  media = 20;
+  assert.equal(elapsed(1130), 30);
+  media = 7430;
+  assert.equal(elapsed(8560), 7430);
+  assert.equal(elapsed(8650), 7430);
+  const fallback = elapsed(9050);
+  assert.ok(fallback > 7430);
+  media = 8200;
+  assert.equal(elapsed(9350), fallback + 300);
+  assert.equal(createFlightClock(50)(1050), 1000);
+  const late = createFlightClock(0, () => media);
+  media = null;
+  assert.equal(late(600), 600);
+  media = 350;
+  assert.equal(late(720), 720);
+});
+
+test('cold start stays before ignition until the media advances, with a bounded fallback', () => {
+  let media = 0;
+  const elapsed = createFlightClock(0, () => media);
+  assert.ok(elapsed(1800) < 200);
+  media = 1010;
+  assert.equal(elapsed(2810), 1010);
+  media = 7430;
+  assert.equal(elapsed(9230), 7430);
+  const offline = createFlightClock(0, () => 0);
+  assert.ok(offline(2100) < 200);
+  assert.ok(offline(2300) > 200);
+  assert.ok(offline(13000) > 10600);
+});
+
+test('crossfades revoke callbacks immediately and release media even without further animation frames', async () => {
+  const clock = makeClock();
+  const { player, statuses, audio } = fixture(null, { clock });
+  audio.removeAttribute = name => { if (name === 'src') audio.src = ''; };
+  await player.play();
+  clock.advance(260);
+  player.dispose(true);
+  assert.equal(player.timeMs(), null);
+  assert.equal(audio.onplaying, null);
+  clock.advance(90);
+  assert.equal(audio.volume, .11);
+  assert.equal(audio.paused, false);
+  clock.advance(500);
+  assert.equal(audio.paused, true);
+  assert.equal(audio.src, '');
+  assert.deepEqual(statuses, ['loading', 'playing']);
+  player.dispose();
+  assert.equal(audio.pauses, 1);
+});
+
+test('flight sounds gracefully opt out without Web Audio', () => {
+  assert.equal(createFlightSound({}, 20), null);
 });

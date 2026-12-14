@@ -1,0 +1,91 @@
+.rick-now-playing, .rick-volume-controls, .rick-transit-music {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rick-now-playing {
+  padding-block-end: 10px;
+  margin-block-end: 10px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.35;
+}
+.rick-now-playing strong { display: block; color: var(--primary); }
+.rick-now-playing div > span { font-size: 12px; color: var(--muted); }
+.rick-wave-meter { display: flex; gap: 3px; align-items: center; height: 28px; }
+.rick-wave-meter i {
+  display: block;
+  width: 3px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--primary);
+  transform: scaleY(.16);
+}
+.rick-wave-meter i:nth-child(2) { height: 26px; --beat: 770ms; }
+.rick-wave-meter i:nth-child(3) { height: 19px; --beat: 560ms; }
+.rick-wave-meter i:nth-child(4) { height: 25px; --beat: 900ms; }
+.rick-wave-meter i:nth-child(5) { height: 15px; --beat: 650ms; }
+.rick-now-playing[data-playing="true"] i { transform: scaleY(.75); }
+.rick-volume-controls .rick-music-volume,
+.rick-transit-music .rick-music-volume {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+.rick-transit-music {
+  width: 148px;
+  gap: 2px;
+  padding-right: 12px;
+  color: var(--ink);
+  border-radius: 24px;
+  background: var(--rick-console);
+  box-shadow: inset 0 0 0 1px var(--rick-frame);
+}
+.rick-settings-popover .rick-mute, .rick-transit-music .rick-theme-music {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--primary);
+  cursor: pointer;
+}
+.rick-mute:focus-visible, .rick-transit-music :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.rick-mute:active, .rick-transit-music .rick-theme-music:active { background: var(--page); }
+.rick-theme-music[data-playback="blocked"] svg { color: var(--primary); }
+@media (width < 768px) {
+  /* Full Astra already exposes the sound controls alongside the languages. */
+  .astra-full .site-header .rick-media-controls.rick-mobile-media { display: none; }
+  .rick-settings-popover .rick-effects-option { min-height: 48px; }
+  .rick-settings-popover .rick-effects-option input[type="checkbox"] {
+    min-width: 22px;
+    min-height: 22px;
+  }
+}
+@media (width < 440px) {
+  :root[data-theme="rick-morty"] .astra-full .site-header { padding-inline: clamp(6px, 50vw - 154px, 16px); }
+  :root[data-theme="rick-morty"] .astra-full .site-header .header-actions { gap: 4px; max-width: 100%; }
+  :root[data-theme="rick-morty"] .astra-full .site-header .cv-link span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) .rick-settings-popover:popover-open .rick-now-playing[data-playing="true"] i {
+    animation: rick-meter var(--beat, 820ms) ease-in-out infinite alternate;
+  }
+  :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) .rick-theme-music[data-playback="loading"] svg {
+    animation: rick-buffering 1.2s linear infinite;
+  }
+}
+@keyframes rick-meter {
+  from { transform: scaleY(.25); }
+  35% { transform: scaleY(.85); }
+  65% { transform: scaleY(.38); }
+  to { transform: scaleY(1); }
+}
+@keyframes rick-buffering { to { transform: rotate(1turn); } }

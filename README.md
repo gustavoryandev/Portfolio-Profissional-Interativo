@@ -49,7 +49,7 @@ O seletor reúne temas claros, escuros e paletas do Galo, além das experiência
 - **La Casa de Papel:** tema escuro **O Assalto** e claro **O Plano**, com Berlim na Astra compacta, Professor na completa e o efeito interativo de máscara no retrato.
 - A Astra compacta e a completa compartilham contexto e ações, mantendo a persona correspondente ao tema e à dimensão.
 
-O preview de áudio de Beyond usa evil-morty-30s.mp3 somente em desenvolvimento; o código o desabilita em builds de produção enquanto a distribuição não estiver confirmada.
+A travessia de Beyond usa o trecho de 30 segundos de *For the Damaged Coda*, de Blonde Redhead, em desenvolvimento e produção, com distribuição no portfólio autorizada pelo proprietário. A faixa começa a partir da interação do visitante e respeita as preferências de áudio.
 
 ### Laboratório, jogos e xadrez
 

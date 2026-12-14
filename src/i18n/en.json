@@ -824,6 +824,7 @@
         "instability": "Dimensional instability",
         "curve": "Central Finite Curve",
         "rupture": "Barrier breached",
+        "beyond": "Space beyond the Curve",
         "portal": "Yellow portal opened",
         "transit": "Interdimensional transit",
         "mansion": "$t(rick.evil-morty.name)’s mansion"
@@ -1070,10 +1071,13 @@
       "retry": "Try playing the music again",
       "replay": "Replay the music preview",
       "settings": "Sound and motion",
-      "volume": "Music volume",
+      "volume": "Audio volume",
+      "mute": "Mute music and sound effects",
+      "unmute": "Unmute music and sound effects",
       "pauseEffects": "Pause continuous visual effects",
       "state": {
         "idle": "Preview available.",
+        "blocked": "Your browser blocked audio. Use the sound button to play the preview.",
         "loading": "Loading the preview…",
         "playing": "Preview playing.",
         "paused": "Preview paused.",
