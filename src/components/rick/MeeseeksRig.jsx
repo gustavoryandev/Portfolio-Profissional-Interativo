@@ -9,6 +9,7 @@ const poses = {
   entrance:  { spine: 8, head: 10, left: -22, right: 26, gaze: -1, lid: 2, brow: 2, mouth: 'small' },
   attention: { spine: 3, head: -13, left: -7, right: -32, gaze: 2, lid: -1, brow: -2, mouth: 'round' },
   reaction:  { spine: -5, head: -5, left: 33, right: -89, gaze: 1.5, lid: 0, brow: -1, mouth: 'grin' },
+  wave:      { spine: 3, head: -9, left: 21, right: -124, gaze: 2, lid: 2, brow: -2, mouth: 'smile' },
   idle:      { spine: 0, head: 3, left: -8, right: -14, gaze: 0, lid: 1, brow: 0, mouth: 'smile' },
   exit:      { spine: 10, head: 16, left: -28, right: 34, gaze: -2, lid: 4, brow: 3, mouth: 'small' },
 };
@@ -44,8 +45,10 @@ function Face({ pose }) {
       <g clipPath={`url(#${eyesClip})`}>
         <rect x="-11" y="-25" width="21" height="13" fill={ink} />
         <path fill="#fff" d="M -7.8 -21 h1.8 v2 h-1.8z M 3 -21 h1.8 v2 H3z" />
-        <motion.path data-joint="eyelids" fill={skin} stroke={ink} strokeWidth=".8"
-          d="M -11 -33 H 10 V -24 Q 4 -21 0 -24 Q -6 -21 -11 -24 Z" animate={{ y: pose.lid }} />
+        <g className="meeseeks-lids">
+          <motion.path data-joint="eyelids" fill={skin} stroke={ink} strokeWidth=".8"
+            d="M -11 -35 H 10 V -24 Q 4 -21 0 -24 Q -6 -21 -11 -24 Z" animate={{ y: pose.lid }} />
+        </g>
       </g>
     </motion.g>
     <motion.path data-joint="mouth" d={mouth.d} animate={mouth} fill="#50233b" strokeWidth="1.5" />

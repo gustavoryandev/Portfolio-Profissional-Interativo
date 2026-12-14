@@ -1,11 +1,18 @@
 import { useLayoutEffect, useRef } from 'react';
 import { shipArt, useSceneAssets } from './sceneAssets';
+import './ship-flight.css';
 
-export function DimensionShip({ className, docked, shipRef }) {
-  return <span ref={shipRef} className={`dimension-ship ${className}`} data-rick-motion data-docked={docked} aria-hidden="true">
+export function DimensionShip({ className, docked, shipRef, visible = true }) {
+  return <span ref={shipRef} className={`dimension-ship ${className}`} data-rick-motion data-docked={docked} data-active={visible} aria-hidden="true">
     <span className="ship-hull">
-      {!docked && <i className="ship-exhaust" />}
+      {!docked && <>
+        <i className="ship-exhaust"><b /></i>
+        <i className="ship-brake" />
+        <i className="ship-brake ship-brake-near" />
+      </>}
       <img src={shipArt} alt="" draggable="false" width="846" height="569" />
+      <i className="ship-glass" />
+      <i className="ship-lamp" />
       {!docked && <i className="ship-headlight" />}
     </span>
     {!docked && <i className="ship-smoke" />}
@@ -25,5 +32,5 @@ export function PortfolioShip({ docked, onDepart, visible }) {
     else finish();
     return () => { current = false; };
   }, [docked, onDepart, status, visible]);
-  return status === 'ready' ? <DimensionShip className="rick-ship" docked={docked} shipRef={ship} /> : null;
+  return status === 'ready' ? <DimensionShip className="rick-ship" docked={docked} shipRef={ship} visible={visible} /> : null;
 }

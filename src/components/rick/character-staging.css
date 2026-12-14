@@ -1,0 +1,111 @@
+.morty-lids { transform: translateY(-112px); }
+.garage-workbench { container: workbench / inline-size; }
+.bench-instrument { display: none; pointer-events: none; }
+@container workbench (min-width: 275px) {
+  .garage-workbench .workbench-monitor { position: relative; padding-inline-end: 49px; }
+  .workbench-monitor .bench-instrument { display: block; position: absolute; inset: 0 6px 0 auto; width: 38px; margin-block: auto; opacity: .83; }
+}
+.lab-pickle-stage .lost-screw { margin-inline: auto; width: 22px; }
+.workbench-clue .clue-echo { float: right; width: min(26%,66px); margin: 0 0 4px 9px; color: var(--primary); }
+.workbench-clue[open] p { display: flow-root; }
+.clue-radar { transform-origin: center; }
+.meeseeks-rig { overflow: visible; }
+.citadel-window-scene .morty-drawing { transform-origin: center bottom; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) {
+    & .garage-workbench[data-active="true"] {
+      & .bench-reaction { animation: bench-effervesce 5.4s ease-out infinite; }
+      & .bench-flyover { animation: bench-flyover 8.4s linear infinite; }
+      & .bench-moon { animation: bench-moon 9s ease-in-out infinite; }
+    }
+    & .workbench-clue[open] .clue-wave { animation: clue-lock 1.85s ease-out; }
+    & .workbench-clue[open] .clue-radar { animation: clue-scan 2.3s ease-out; }
+    & .workbench-clue[open] .clue-target { animation: clue-found 2.3s ease-out; }
+    & .workbench-clue[open] p { animation: clue-readout .65s ease-out; }
+    & .meeseeks-visitor[data-pose="idle"] .meeseeks-lids { animation: meeseeks-blink 9.8s linear infinite; }
+    & .meeseeks-presentation[data-presented="true"] { animation: clue-readout .4s var(--rick-motion-ease); }
+    & .meeseeks-visitor:is(:hover, :focus-within)[data-pose="idle"] .meeseeks-rig { transform-origin: center bottom; animation: meeseeks-offer .95s var(--rick-motion-ease) both; }
+    & :is(.project-morty-stage,.citadel-reception,.citadel-windows)[data-active="true"] .morty-lids { animation: morty-blink 12.8s linear infinite; }
+    & [data-project-slide]:nth-child(3n) .morty-lids { animation-delay: -2s; }
+    & [data-project-slide]:nth-child(3n+1) .morty-lids { animation-delay: -5s; }
+    & .project-tile:is(:hover, :focus-within) .project-morty[data-expanded="false"] .morty-gaze { transform: translate(-19px, 3px); }
+    & .project-tile:is(:hover, :focus-within) .project-morty[data-expanded="false"] .series-character { transform: translateY(57%) rotate(-12deg); }
+    & .reception-morty[aria-pressed="false"]:is(:focus-visible,:hover) .morty-gaze { transform: translate(9px,-7px); }
+    & .citadel-reception[data-active="true"] [aria-pressed="true"] .morty-badge { transform-origin: 50% 0; animation: morty-badge 1.16s ease-in-out; }
+    & .citadel-windows[data-active="true"] {
+      & .scene-cargo .morty-drawing { animation: cargo-haul 18s ease-in-out infinite; }
+      & .scene-cargo .cargo-box { animation: cargo-slide 18s ease-in-out infinite; }
+      & .scene-debate .series-character:first-child img { animation: rick-argue 21s ease-in-out infinite; }
+      & .scene-debate .series-character:last-child img { animation: rick-rebut 21s ease-in-out infinite; }
+      & .scene-dock > img { animation: dock-repair 24s ease-in-out infinite; }
+    }
+    & .beyond-achievement { animation: beyond-unlock .44s var(--rick-motion-ease); }
+    & .beyond-achievement svg { animation: beyond-needle 1.17s var(--rick-motion-ease); }
+    & .rick-fold[open] .rick-discoveries li { animation: clue-readout .28s ease-out both; }
+    & .rick-fold[open] .rick-discoveries li:nth-child(2) { animation-delay: .06s; }
+    & .rick-fold[open] .rick-discoveries li:nth-child(n+3) { animation-delay: .12s; }
+  }
+}
+@keyframes bench-effervesce {
+  0%, 87%, 100% { opacity: 0; }
+  30%, 61% { opacity: 1; }
+  45% { transform: translate(1px,-4px); }
+  to { transform: translate(-2px,-12px); }
+}
+@keyframes bench-flyover {
+  0%, 77%, 100% { opacity: 0; }
+  20%, 62% { opacity: 1; }
+  78%, 100% { transform: translate(28px,-4px); }
+}
+@keyframes bench-moon {
+  0%, 100% { transform: none; }
+  24% { transform: translate(-19px, 8px); }
+  48% { transform: translate(-38px, 4px); }
+  60%, 90% { opacity: 1; }
+  75% { transform: translate(-19px, -2px); opacity: 0; }
+}
+@keyframes clue-readout { from { opacity: .25; transform: translateX(-5px); } }
+@keyframes clue-lock { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+@keyframes clue-scan { from { transform: rotate(-360deg); } }
+@keyframes clue-found { 0%, 28% { opacity: 0; } 65% { opacity: 1; } }
+@keyframes meeseeks-blink {
+  0%, 18%, 21%, 69%, 72%, 75%, 79%, 100% { transform: none; }
+  19.6%, 70.5%, 77% { transform: translateY(9px); }
+}
+@keyframes meeseeks-offer {
+  21% { transform: rotate(-6deg); }
+  56% { transform: rotate(8deg); }
+  to { transform: rotate(3deg); }
+}
+@keyframes morty-blink {
+  0%, 15%, 17%, 20%, 22%, 63%, 66%, 100% { transform: translateY(-112px); }
+  16%, 21%, 64%, 65% { transform: translateY(0); }
+}
+@keyframes morty-badge { 23% { transform: rotate(9deg); } 49% { transform: rotate(-6deg); } 74% { transform: rotate(3deg); } }
+@keyframes cargo-haul {
+  7%, 26% { transform: none; }
+  13% { transform: translateX(13%) rotate(9deg); }
+  18% { transform: translateX(-4%) rotate(-7deg); }
+  22% { transform: rotate(-2deg); }
+}
+@keyframes cargo-slide {
+  0%, 12%, 55%, 100% { transform: none; }
+  18% { transform: translate(-33%, -18%) rotate(-11deg); }
+  27%, 42% { transform: translate(-28%, 0); }
+}
+@keyframes rick-argue {
+  18%, 31%, 45%, 55% { transform: none; }
+  22%, 28% { transform: translateX(7%) rotate(14deg); }
+  24% { transform: rotate(5deg); }
+  49% { transform: translateX(-5%) rotate(-8deg); }
+}
+@keyframes rick-rebut {
+  20%, 32%, 39%, 54% { transform: none; }
+  23% { transform: translateX(-6%) rotate(-9deg); }
+  44%, 49% { transform: translateX(7%) rotate(12deg); }
+  46% { transform: rotate(4deg); }
+}
+@keyframes dock-repair { 74%, 92% { transform: none; } 79% { transform: translateY(-17%) rotate(-7deg); } 83% { transform: translateY(-8%) rotate(2deg); } }
+@keyframes beyond-unlock { from { opacity: 0; transform: translate(12px,-6px); } }
+@keyframes beyond-needle { from { transform: rotate(-146deg); } 61% { transform: rotate(24deg); } 83% { transform: rotate(-9deg); } }

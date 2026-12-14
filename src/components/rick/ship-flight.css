@@ -1,0 +1,87 @@
+.ship-exhaust b, .ship-brake, .ship-lamp, .ship-glass {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ship-exhaust b {
+  inset: -18% 9% -25% -137%;
+  background: linear-gradient(90deg, transparent, #78d3ea42 44%, #acf1da 81%, #fdfccf);
+  opacity: .88;
+  clip-path: polygon(0 33%, 75% 23%, 86% 40%, 100% 8%, 100% 85%, 85% 69%, 63% 92%);
+}
+.ship-glass {
+  left: 26%; top: 19%; width: 40%; height: 36%;
+  overflow: hidden; border-radius: 55% 67% 56% 36% / 95% 96% 25% 21%;
+  background: linear-gradient(114deg, transparent 25%, #bddbea8a 29% 33%, transparent 36% 38%, #c3e7e679 40% 41%, transparent 44%);
+  background-size: 300% 100%;
+  transform: rotate(-7deg);
+}
+.ship-lamp {
+  width: 12%; aspect-ratio: 1; left: 71.5%; top: 71%;
+  background: radial-gradient(closest-side, #fffdeb 22%, #ffe68ab3 44%, transparent);
+}
+.intro-dock .ship-brake {
+  top: 85%; left: 27%; width: 14%; height: 45%; transform-origin: 50% 15%;
+  background: radial-gradient(ellipse at top,#e0fdfd 20%,#71ecf58c 32%,transparent 70%);
+  animation: dock-brake var(--flight-time) ease-out both;
+}
+.intro-dock .ship-brake-near { left: 58%; }
+.dimension-ship:not([data-docked="true"]) .ship-glass { animation: hull-glint var(--flight-time) var(--flight-delay) ease-in-out both; }
+.dimension-ship:not([data-docked="true"]) .ship-lamp { animation: departure-light var(--flight-time) var(--flight-delay) ease-out both; }
+.dock-guidance {
+  position: absolute; bottom: 5%; right: 10%; width: min(62%, 376px, 48dvh); height: 13%;
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#29495c99, #132638cf);
+  border-block: 2px solid #748996;
+  animation: acquire-landing calc(var(--scene-duration) * .84) ease-out both;
+}
+.dock-guidance i {
+  position: absolute; inset: auto 0 10%; height: 9%;
+  background: repeating-linear-gradient(90deg, #98e5ee 0 4%, transparent 4% 10%);
+}
+.dock-guidance i:nth-child(2) { bottom: 50%; opacity: .58; }
+.dock-guidance i:nth-child(3) { bottom: 85%; opacity: .4; }
+.intro-dock .intro-reception .morty-gaze { animation: follow-landing var(--scene-duration) ease-in-out both; }
+.intro-dock .intro-reception .morty-drawing { transform-origin: 48% 90%; animation: dock-flinch var(--scene-duration) ease-in-out both; }
+.intro-garage .intro-pickle .series-character { transform-origin: center bottom; animation: pickle-flinch var(--scene-duration) ease-in-out both; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-rick-effects-paused],[data-rick-tab-hidden]) .rick-ship[data-active="true"][data-docked="true"] {
+    & .ship-lamp { animation: dock-light 8.9s ease-in-out infinite; }
+    & .ship-glass { animation: hull-glint 16s ease-in-out infinite; }
+  }
+}
+@keyframes hull-glint {
+  0%, 24% { background-position: right center; opacity: 0; }
+  44% { opacity: .8; }
+  67%, 100% { background-position: left center; opacity: 0; }
+}
+@keyframes dock-light { 0%,18%,35%,100% { opacity:.25; } 24% { opacity:.88; } }
+@keyframes dock-brake {
+  0%, 31%, 82%, 100% { transform: scaleY(.25); opacity: 0; }
+  48% { transform: scaleY(.88); opacity: .74; }
+  57% { transform: scaleY(.65); opacity: .67; }
+  67% { transform: scaleY(.25); opacity: .8; }
+}
+@keyframes acquire-landing {
+  from { transform: scaleX(.1); opacity: 0; }
+  26% { transform: scaleX(1.16); opacity: .64; }
+  65% { transform: scaleX(1); opacity: 1; }
+  to { transform: scaleX(1.04); opacity: .78; }
+}
+@keyframes follow-landing {
+  0%, 26% { transform: translate(-20px, -14px); }
+  66% { transform: translate(-4px, 14px); }
+}
+@keyframes dock-flinch {
+  0%, 51%, 83% { transform: none; }
+  56% { transform: translateY(5%) rotate(-8deg); }
+  64% { transform: translateY(-6%) rotate(8deg); }
+  74% { transform: rotate(-3deg); }
+}
+@keyframes pickle-flinch {
+  0%, 56%, 77% { transform: none; }
+  62% { transform: rotate(-16deg); }
+  67% { transform: rotate(4deg); }
+  86% { transform: rotate(-19deg); }
+  94% { transform: translateY(-15%) rotate(12deg); }
+}

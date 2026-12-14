@@ -8,7 +8,7 @@ import { useReducedSceneMotion, useSceneAssets } from './sceneAssets';
 
 function Experiment({ enabled, visible }) {
   const { t } = useTranslation();
-  const { recordDiscovery } = useContext(ThemeContext) ?? {};
+  const { recordDiscovery, effectsPaused } = useContext(ThemeContext) ?? {};
   const ref = useRef(null);
   const active = useCharacterActivity(ref, visible);
   const [found, setFound] = useState(false);
@@ -17,7 +17,10 @@ function Experiment({ enabled, visible }) {
   const [left, setLeft] = useState(false);
   const position = useMotionValue(1);
   const x = useTransform(position, value => `${value * 100}%`);
-  const reduced = useReducedSceneMotion();
+  const reduced = useReducedSceneMotion() || effectsPaused;
+  // The loose gear only moves while the runner's feet pass the centre mark.
+  const gearY = useTransform(position, [.25, .37, .48, .5, .52, .63, .75], [0, -6, -20, -21, -20, -6, 0]);
+  const gearAngle = useTransform(position, [.25, .75], [-180, 180]);
   const assets = useSceneAssets(visible ? 'experiment' : null, active || Boolean(take));
 
   useEffect(() => {
@@ -32,23 +35,30 @@ function Experiment({ enabled, visible }) {
     }
     if (reduced || !active) { settle(); return; }
     if (assets === 'loading') return;
-    const assemblyTime = take.assemble ? 420 : 0;
-    const runningTime = 840;
-    const anticipation = 190;
+    const assemblyTime = take.assemble ? 690 : 0;
+    const runningTime = 1320;
+    const anticipation = 310;
     const runStart = anticipation + assemblyTime;
     // One clock drives both foot contact and travel along the track.
-    const playback = animate(0, runStart + runningTime, {
-      duration: (runStart + runningTime) / 1000, ease: 'linear',
+    const stop = runStart + runningTime;
+    const brakingTime = 350;
+    const playback = animate(0, stop + brakingTime, {
+      duration: (stop + brakingTime) / 1000, ease: 'linear',
       onUpdate(time) {
         let action, progress;
         if (time < anticipation) { action = 'prepare'; progress = time / anticipation; }
         else if (time < runStart) { action = 'assemble'; progress = (time - anticipation) / assemblyTime; }
-        else {
+        else if (time < stop) {
           action = 'run';
-          progress = (time - runStart) / runningTime;
+          const t = (time - runStart) / runningTime;
+          progress = t * t * (3 - 2 * t);
           position.set(take.left ? 1 - progress : progress);
+        } else {
+          action = 'brake';
+          progress = (time - stop) / brakingTime;
+          position.set(target);
         }
-        const frame = Math.floor(progress * frameCounts[action] * (action === 'run' ? 2 : 1)) % frameCounts[action];
+        const frame = Math.floor(Math.min(.9999, progress) * frameCounts[action] * (action === 'run' ? 2 : 1)) % frameCounts[action];
         setDrawing(previous => previous.action === action && previous.frame === frame ? previous : { action, frame });
       },
       onComplete: settle,
@@ -58,7 +68,7 @@ function Experiment({ enabled, visible }) {
 
   if (!enabled) return null;
   return <div ref={ref} className="lab-pickle-stage" data-rick-motion data-spotted={active} data-found={found} hidden={!visible}>
-    <span className="lost-screw" aria-hidden="true">⚙</span>
+    <motion.span className="lost-screw" aria-hidden="true" style={{ y: gearY, rotate: gearAngle }}>⚙</motion.span>
     <motion.div className="pickle-runner" style={{ x }}>
       <button type="button" className="pickle-button" aria-label={t('rick.pickleRun')} aria-disabled={Boolean(take)} aria-pressed={found}
         onClick={() => {

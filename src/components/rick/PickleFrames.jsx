@@ -22,7 +22,12 @@ const stride = [
   { nearLeg: [60, 79, 78, 72], farLeg: [33, 83, 38, 99], nearArm: [38, 52, 31, 40], farArm: [51, 55, 58, 48], lift: 3 },
   { nearLeg: [29, 73, 45, 87], farLeg: [53, 86, 65, 101], nearArm: [63, 55, 71, 64], farArm: [28, 52, 21, 40], lift: -1 },
 ];
-export const frameCounts = { prepare: 3, assemble: assembly.length, run: stride.length };
+const brake = [
+  { ...standing, lean: 9, lift: 5, farLeg: [28, 80, 12, 97], nearLeg: [60, 84, 69, 97], nearArm: [73, 45, 82, 32] },
+  { ...standing, lean: -4, lift: -1, farLeg: [30, 83, 21, 103], nearArm: [72, 51, 83, 59] },
+  standing,
+];
+export const frameCounts = { prepare: 3, assemble: assembly.length, run: stride.length, brake: brake.length };
 
 function Limb({ root, points, foot, far }) {
   const [x, y] = root;
@@ -53,14 +58,14 @@ function Body({ useImage }) {
 
 export default function PickleFrames({ action, frame = 0, suited, useImage, facingLeft }) {
   const pose = action === 'run' ? { ...stride[frame], suit: 3 }
-    : action === 'assemble' ? assembly[frame] : suited ? standing : assembly[0];
+    : action === 'assemble' ? assembly[frame] : action === 'brake' ? brake[frame] : suited ? standing : assembly[0];
   const { lift, suit } = pose;
   return <svg viewBox="0 0 104 112" aria-hidden="true" data-action={action} data-frame={frame}>
     <g transform={facingLeft ? undefined : 'translate(104 0) scale(-1 1)'}>
       <g transform={`rotate(${action === 'prepare' ? [4, 12, 8][frame] : 0} 52 106) translate(0 ${lift})`} stroke="#302a27" strokeWidth="1.7">
         {suit >= 2 && <Limb root={[45, 65]} points={pose.farLeg} foot far />}
         {suit >= 2 && <Limb root={[56, 66]} points={pose.nearLeg} foot />}
-        <g transform={action === 'run' ? 'rotate(-13 50 66)' : undefined}>
+        <g transform={`rotate(${action === 'run' ? -13 : pose.lean ?? 0} 50 66)`}>
           {suit === 3 && <Limb root={[42, 38]} points={pose.farArm} far />}
           <Body useImage={useImage} />
           {action === 'prepare' && frame > 0 && <g fill="#9aded7" strokeWidth="1">

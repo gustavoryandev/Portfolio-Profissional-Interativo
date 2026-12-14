@@ -66,8 +66,8 @@ function DiscoveryJournal() {
 
 function ReplayIntroductions() {
   const { t } = useTranslation();
-  const { replayIntro, crossing, introScene } = useContext(ThemeContext) ?? {};
-  const reduced = useReducedSceneMotion();
+  const { replayIntro, crossing, introScene, effectsPaused } = useContext(ThemeContext) ?? {};
+  const reduced = useReducedSceneMotion() || effectsPaused;
   const [still, setStill] = useState(null);
   return <Fold icon={Clapperboard} label={t('rick.extras.replay.title')}>
     <div className="rick-extra-links">

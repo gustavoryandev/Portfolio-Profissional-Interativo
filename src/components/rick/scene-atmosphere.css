@@ -1,0 +1,180 @@
+.scene-atmosphere { position: absolute; inset: 0; overflow: clip; pointer-events: none; container-type: size; }
+.scene-atmosphere :is(svg, span, i, b) { position: absolute; display: block; }
+.scene-atmosphere svg { overflow: visible; }
+.scenery-artboard {
+  position: absolute;
+  width: max(100cqw, calc(100cqh * var(--art-ratio)));
+  aspect-ratio: var(--art-ratio);
+  left: var(--art-anchor);
+  top: 50%;
+  transform: translate(calc(-1 * var(--art-anchor)), -50%);
+}
+[data-scenery="garage"] { --art-anchor: 50%; --art-ratio: 1.5; }
+[data-scenery="plaza"] { --art-anchor: 56%; --art-ratio: calc(16 / 9); }
+[data-scenery="mansion"] { --art-anchor: 62%; --art-ratio: calc(1125 / 603); }
+@media (width < 768px) {
+  .dimensional-scene [data-scenery="garage"] { --art-anchor: 65%; }
+  [data-scenery="plaza"] { --art-anchor: 58%; }
+  [data-scenery="mansion"] { --art-anchor: 64%; }
+}
+
+.lab-scope { left: 10.42%; top: 69.34%; width: 7.16%; opacity: .52; }
+.scope-trace { stroke-dasharray: .34 .66; animation: oscilloscope 4s linear infinite; }
+@keyframes oscilloscope { to { stroke-dashoffset: -1; } }
+.lab-cell {
+  left: 54.5%; top: 30%; width: 5.7%; height: 10%;
+  background: radial-gradient(ellipse, #95ffff 0%, #71ffff42 32%, transparent 66%);
+  animation: lab-cell 11s ease-in-out infinite;
+}
+@keyframes lab-cell { 0%, 23%, 100% {opacity:.1} 17%, 37% {opacity:.5} 63% {opacity:.9} 74% {opacity:.34} }
+.lab-coil { left: 67.71%; top: 12.7%; width: 6.9%; opacity: 0; animation: lab-coil 12.7s -10s ease-out infinite; }
+@keyframes lab-coil {
+  0%, 83%, 92%, 100% { opacity: 0; }
+  84% { opacity: .8; transform: translateY(-1%); }
+  85% { opacity: .24; transform: translateY(1%); }
+  87% { opacity: .7; transform: none; }
+}
+.lab-vial { left: 91.4%; top: 72%; width: 4%; height: 7.5%; overflow: hidden; }
+.lab-vial i {
+  width: 11%; aspect-ratio: 1; border: 1px solid #eba4ff; border-radius: 50%;
+  left: 10%; bottom: -14%; animation: lab-bubble 5.1s linear infinite;
+}
+.lab-vial i:nth-child(2) { left: 61%; width: 7%; animation-delay: -2s; }
+.lab-vial i:last-child { left: 80%; width: 14%; animation-duration: 5s; }
+@keyframes lab-bubble {
+  0%, 95%, 100% { opacity: 0; }
+  20%, 75% { opacity: .48; }
+  40% { transform: translateX(78%); }
+  100% { bottom: 100%; transform: translateX(-48%); }
+}
+.lab-vapour {
+  left: 43%; top: 66.9%; width: 2.2%; height: 7%; border-radius: 50%;
+  background: radial-gradient(ellipse, #fff4e4aa, transparent 65%);
+  animation: cup-steam 5.4s ease-in-out infinite;
+}
+@keyframes cup-steam {
+  0%, 85%, 100% { transform: translateY(42%) scale(.25); opacity: 0; }
+  24% { opacity: .24; transform: translate(-14%,0) rotate(-18deg); }
+  83% { opacity: 0; transform: translate(18%,-100%) rotate(20deg); }
+}
+.lab-horizon {
+  top: 31%; left: 90%; width: 10%; height: 7%; overflow: clip;
+  background: radial-gradient(ellipse at center bottom, #8ee6f960, transparent 70%);
+  animation: lab-flyby 21s -16.5s ease-out infinite;
+}
+@keyframes lab-flyby {
+  0%, 80%, 95%, 100% { opacity: 0; }
+  84% { opacity: .7; transform: translate(12%, 3%); }
+  94% { transform: translate(-12%,-2%); }
+}
+.lab-surge {
+  left: 75%; top: 67%; width: 9%; height: 11%; opacity: 0;
+  background: radial-gradient(ellipse, #e4ffff70, #22dcff20 36%, transparent 70%);
+}
+.scroll-portfolio:has(.meeseeks-box[aria-pressed="true"]) .lab-surge { animation: box-surge 2.75s ease-out; }
+@keyframes box-surge {
+  from { transform: scale(.2); opacity: 0; }
+  18% { opacity: 1; transform: scaleX(1.2); }
+  to { opacity: 0; transform: translateY(-60%) scale(1.8); }
+}
+
+.plaza-fountain {
+  left: 73.65%; top: 53%; width: 3.8%; height: 26%;
+  color: #dafeff; opacity: .46;
+}
+.plaza-fountain-near { left: 86.75%; top: 39.4%; width: 5.9%; height: 43%; }
+.plaza-fountain i {
+  top: 0; width: 3px; height: 8%; border-radius: 60%;
+  background: linear-gradient(transparent, currentColor);
+  animation: fountain-drop 2.3s cubic-bezier(.42,0,.69,.38) infinite;
+}
+.plaza-fountain i:nth-child(2) { right: 10%; animation-delay: -1.6s; }
+.plaza-fountain b { width: 90%; height: 5%; bottom: 0; border-radius: 50%; border: 1px solid; animation: plaza-ripple 2.3s ease-out -1s infinite; }
+@keyframes fountain-drop {
+  0%, 61%, 100% { transform: translateY(0); opacity: 0; }
+  9%, 53% { opacity: .9; }
+  59% { transform: translateY(1120%); }
+}
+@keyframes plaza-ripple { from { transform: scale(.14); } to { transform: scale(1.3); opacity: 0; } }
+.plaza-lift {
+  top: 17%; left: 13.5%; width: 7%; height: 23%; border: 1px solid #b3f4ff36; border-radius: 50%;
+  background: repeating-linear-gradient(0deg, #b9eeff16 0 2px, transparent 2px 8px);
+  transform: rotate(25deg);
+  animation: plaza-signal 8s ease-in-out infinite;
+}
+@keyframes plaza-signal {
+  0%, 24%, 100% { opacity: 0; transform: translateY(20%) rotate(25deg); }
+  47% { opacity: .7; transform: translateY(-6%) rotate(29deg); }
+  82% { opacity: 0; transform: translateY(-12%) rotate(30deg); }
+}
+.citadel-shuttle {
+  width: clamp(54px, 6vw, 120px); top: 24%; left: -11vw;
+  animation: citadel-express 24s -6s linear infinite;
+}
+.lane-local { top: 44%; left: auto; right: -12vw; width: clamp(32px, 4vw, 84px); animation: citadel-local 33s -3s linear infinite; }
+.lane-escort { display: none !important; top: 33%; }
+.scroll-portfolio:has(.reception-morty[aria-pressed="true"]) .lane-escort {
+  display: block !important; animation: citadel-express 10.5s linear 1 both;
+}
+.shuttle-jet { transform-origin: 18px 21px; animation: shuttle-jet 2.1s ease-in-out infinite; }
+@keyframes shuttle-jet { 35% { transform: scaleX(.66); } 78% { transform: scaleX(1.1); } }
+@keyframes citadel-express {
+  0%, 58%, 100% { opacity: 0; }
+  0% { transform: rotate(10deg) scale(.4); }
+  10% { opacity: .48; transform: translate(16vw,4vh) rotate(7deg) scale(.57); }
+  27% { transform: translate(52vw,8vh) rotate(1deg) scale(.69); }
+  43% { opacity: .84; transform: translate(96vw,3vh) rotate(-8deg) scale(1); }
+  58%, 100% { transform: translate(134vw,-7vh) rotate(-12deg) scale(1.12); }
+}
+@keyframes citadel-local {
+  0%, 76%, 100% { opacity: 0; }
+  0% { transform: rotate(8deg) scaleX(-1); }
+  9% { opacity: .85; transform: translate(-18vw,-4vh) rotate(6deg) scaleX(-1); }
+  24% { transform: translate(-49vw,-7vh) scale(-.7,.7); }
+  44% { opacity: .5; transform: translate(-78vw,-5vh) rotate(-5deg) scale(-.6,.6); }
+  76%, 100% { transform: translate(-120vw,10vh) rotate(-9deg) scale(-.38,.38); }
+}
+.mansion-thruster {
+  left: 81.8%; top: 23%; width: 16%; height: 6%; transform-origin: left center;
+  background: radial-gradient(ellipse at left, #fffff7 10%, #87ebff9e 38%, transparent 68%);
+  animation: mansion-plume 3.5s ease-in-out infinite;
+}
+@keyframes mansion-plume {
+  0%, 100% { opacity: .42; transform: rotate(-14deg) scaleX(.7); }
+  36% { opacity: .82; transform: rotate(-14deg) scaleX(1.03); }
+  72% { opacity: .69; transform: rotate(-14deg) scaleX(.85); }
+}
+.mansion-falls {
+  left: 62.55%; top: 73%; width: 2.5%; height: 12%;
+  background: repeating-linear-gradient(92deg, transparent 0 20%, #9dfbff54 24%, transparent 31%);
+  animation: mansion-falls 3.2s ease-in -2s infinite;
+}
+@keyframes mansion-falls { 0% { opacity: 0; } 33% { opacity: .5; } to { transform: translateY(128%); opacity: 0; } }
+.beyond-orrery {
+  right: 0; top: 24%; width: clamp(96px, 9.5vw, 208px); aspect-ratio: 1.5;
+  background: radial-gradient(circle, #fcc25042 18%, transparent 56%);
+  color: #f6db93; opacity: .69;
+  animation: orrery-drift 18s ease-in-out alternate infinite;
+}
+.beyond-orrery svg { inset: 0; width: 100%; }
+.orrery-satellite {
+  offset-path: ellipse(87px 18px at 96px 64px);
+  animation: orrery-orbit 20s linear infinite;
+}
+@keyframes orrery-drift { to { transform: translate(-11%, -15%) rotate(8deg); } }
+@keyframes orrery-orbit { to { offset-distance: 100%; } }
+.beyond-comet {
+  opacity: 0; top: 15%; right: 2%; width: max(100px, 20vw); height: 3px;
+  background: linear-gradient(90deg,#fff7cc,#ffcb6070 24%,transparent);
+  border-radius: 50%; transform-origin: left center;
+}
+.scroll-portfolio:has(.rick-objects[open]) .beyond-comet { animation: mansion-comet 3.4s cubic-bezier(.26,.03,.75,.56) both; }
+@keyframes mansion-comet {
+  from { opacity: 0; transform: translate(20vw,0) rotate(-21deg) scaleX(.16); }
+  17%, 60% { opacity: .9; }
+  to { opacity: 0; transform: translate(-90vw,39vw) rotate(-21deg) scaleX(1.5); }
+}
+@media (width < 768px) {
+  .beyond-orrery { width: 86px; top: 18%; }
+  .scene-atmosphere .lane-local, .scenery-artboard :is(.lab-vial, .lab-vapour, .plaza-fountain-near) { display: none; }
+}

@@ -41,18 +41,18 @@
   :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) .assistant-portrait[data-active="true"] .portrait-breath { animation: portrait-breathe var(--breath-time) ease-in-out infinite; }
   :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) .assistant-portrait[data-active="true"] .portrait-lids { animation: portrait-blink calc(var(--blink-time) * 2) linear infinite; }
   .assistant-portrait[data-active="true"][data-gesture="greeting"] .portrait-gesture { animation: portrait-nod .65s ease-in-out both; }
-  .assistant-portrait[data-active="true"][data-gesture="attention"] .portrait-gesture { animation: portrait-listen .48s ease-out both; }
+  .assistant-portrait[data-active="true"][data-gesture="attention"] .portrait-gesture { animation: portrait-listen .74s ease-out both; }
   .assistant-portrait[data-active="true"][data-gesture="processing"] { --lid-rest: -68%; }
-  .assistant-portrait[data-active="true"][data-gesture="processing"] .portrait-gesture { animation: portrait-consider 1s ease-in-out both; }
+  .assistant-portrait[data-active="true"][data-gesture="processing"] .portrait-gesture { animation: portrait-consider 1.5s ease-in-out both; }
   .assistant-portrait[data-active="true"][data-gesture="reply"] .portrait-gesture { animation: portrait-present .64s ease-out both; }
   .assistant-portrait[data-active="true"][data-gesture="error"] { --lid-rest: -46%; }
-  .assistant-portrait[data-active="true"][data-gesture="error"] .portrait-gesture { animation: portrait-recoil .55s ease-out both; }
+  .assistant-portrait[data-active="true"][data-gesture="error"] .portrait-gesture { animation: portrait-recoil .85s ease-out both; }
   .garage-workbench[data-active="true"] .box-plunger { transition: transform .12s ease-out; }
-  .garage-workbench[data-active="true"] .summon-ring { animation: summon-ring .24s ease-out both; }
+  .garage-workbench[data-active="true"] .summon-ring { animation: summon-ring .4s ease-out both; }
   :is(.project-morty-stage,.citadel-reception)[data-active="true"] .morty-gaze { transition: transform .16s ease-out; }
   .project-morty-stage[data-active="true"] [data-expanded="true"] .morty-drawing,
-  .citadel-reception[data-active="true"] [aria-pressed="true"] .morty-drawing { transform-origin: 50% 95%; animation: morty-startle .55s ease-out; }
-  .citadel-reception[data-active="true"] [aria-pressed="true"] .paper-stack { animation: paper-shuffle .44s ease-out; }
+  .citadel-reception[data-active="true"] [aria-pressed="true"] .morty-drawing { transform-origin: 50% 95%; animation: morty-startle .9s ease-out; }
+  .citadel-reception[data-active="true"] [aria-pressed="true"] .paper-stack { animation: paper-shuffle .73s ease-out; }
   :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) .citadel-windows[data-active="true"] .series-character img {
     transform-origin: center bottom; animation: window-glance 18s var(--glance-delay) ease-in-out infinite both;
   }
