@@ -146,7 +146,7 @@ export default function PortfolioPage({ activeSection, projectFocus, onSectionLi
         <ScrollReveal delay={beyond ? 0 : .08} className="hero-profile glass-panel">
           {dimensional && !beyond && <div className="dimension-scan-label">{t(secret ? 'rick.citizen' : 'rick.researcher')}<span>{t(secret ? 'rick.dockOnline' : 'rick.stable')}</span></div>}
           <div className="portrait-orbit" aria-hidden="true" />
-          {dimensional ? <PortraitPortal variant={beyond ? BEYOND_CURVE : secret ? 'citadel' : 'garage'} effectsPaused={effectsPaused || (beyond && crossing)}>{portrait}</PortraitPortal> : heist ? <HeistPortrait /> : portrait}
+          {dimensional ? <PortraitPortal key={dimension} variant={beyond ? BEYOND_CURVE : secret ? 'citadel' : 'garage'} effectsPaused={effectsPaused || crossing || Boolean(introScene)}>{portrait}</PortraitPortal> : heist ? <HeistPortrait /> : portrait}
           <div className="hero-profile-caption">
             <span>{t("interface.PortfolioPage.developer")} <b>/</b> {t("interface.PortfolioPage.student")}</span>
             <strong>{galo && <MapPin size={16} aria-hidden="true" />}{perfil.localizacao}</strong>

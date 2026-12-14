@@ -28,6 +28,8 @@ interface DrawingRefs {
   light: RefObject<SVGGElement | null>;
   rim: RefObject<SVGGElement | null>;
   drops: RefObject<SVGGElement | null>;
+  wave: RefObject<SVGCircleElement | null>;
+  aim: RefObject<number>;
 }
 
 // Mount only while visible and moving. The elapsed drawing time survives a
@@ -42,7 +44,14 @@ function CurrentClock({ refs, elapsed, speed, rate }: {
     elapsed.current += speed * accumulated.current / 1000;
     accumulated.current = 0;
     const t = elapsed.current;
-    refs.deep.current?.setAttribute('transform', `rotate(${(t*3.6)%360} 120 120)`);
+    const wave = refs.wave.current;
+    const angle = refs.aim.current;
+    const pulse = Math.sin(t*1.37) * Math.cos(t*.84);
+    if (wave) {
+      wave.setAttribute('transform', `rotate(${Number.isFinite(angle) ? angle-18 : t*19+5*pulse} 120 120)`);
+      wave.setAttribute('opacity', Number.isFinite(angle) ? '1' : String(.49+.25*pulse));
+    }
+    refs.deep.current?.setAttribute('transform', `rotate(${(t*5.6+3*pulse)%360} 120 120)`);
     refs.surface.current?.setAttribute('transform', `rotate(${(-t*2.15)%360} 120 120)`);
     refs.noise.current?.setAttribute('dx', String(3.2*Math.sin(t*.48)));
     refs.noise.current?.setAttribute('dy', String(2.1*Math.sin(t*.66)));
@@ -77,7 +86,8 @@ export default function DimensionalPortal({ isOpen, variant = 'garage', size = 3
   const reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? livePreference : Boolean(motionPreference);
   const progress = useMotionValue(0);
   const opacity = useTransform(progress, [0,.42,1], [0,.83,1]);
-  const scale = useTransform(progress, n => Math.max(.055, .055+.945*n));
+  const scaleX = useTransform(progress, [0,.24,.48,.92,1], [.015,.035,.2,.96,1]);
+  const scaleY = useTransform(progress, [0,.24,.48,.92,1], [.055,.55,.91,1.03,1]);
   const rotate = useTransform(progress, n => (1-n)*-13);
   const photoOpacity = useTransform(progress, [.48,.94], [0,1]);
   const openingGlow = useTransform(progress, [0,.65,1], [.12,1,.78]);
@@ -90,7 +100,7 @@ export default function DimensionalPortal({ isOpen, variant = 'garage', size = 3
     completed.current = null;
     let current = true;
     const control = animate(progress, target, {
-      ...(reduced ? { type: 'tween', duration: .14 } : { type: 'spring', ...style.spring }),
+      ...(reduced || effectsPaused ? { type: 'tween', duration: 0 } : { type: 'spring', ...style.spring }),
       onComplete: () => {
         if (!current) return;
         completed.current = isOpen;
@@ -99,17 +109,23 @@ export default function DimensionalPortal({ isOpen, variant = 'garage', size = 3
       },
     });
     return () => { current = false; control.stop(); };
-  }, [isOpen, progress, reduced, style]);
+  }, [isOpen, progress, reduced, effectsPaused, style]);
   const elapsed = useRef(0);
   const refs = { deep: useRef<SVGGElement>(null), surface: useRef<SVGGElement>(null),
     noise: useRef<SVGFEOffsetElement>(null), light: useRef<SVGGElement>(null), rim: useRef<SVGGElement>(null),
-    drops: useRef<SVGGElement>(null) };
+    drops: useRef<SVGGElement>(null), wave: useRef<SVGCircleElement>(null), aim: useRef(NaN) };
   const flowing = isOpen && visible && !effectsPaused && !reduced;
   const box = { '--portal-width': portalWidth(size), aspectRatio: bounded(aspectRatio, 1, .65, 1.6) } as CSSProperties;
   return <div ref={host} className={`dimensional-portal ${className}`.trim()} style={box}
+    onPointerMove={event => {
+      if (!flowing) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      refs.aim.current = Math.atan2((event.clientY-rect.top)/rect.height-.5, (event.clientX-rect.left)/rect.width-.5)*180/Math.PI;
+    }}
+    onPointerLeave={() => { refs.aim.current = NaN; }}
     data-portal-variant={variant} data-quality={level} data-flowing={flowing} data-rick-motion>
     <motion.div aria-hidden="true" className="dimensional-portal-energy"
-      style={{ opacity, scale: reduced ? 1 : scale, rotate: reduced ? 0 : rotate }}>
+      style={{ opacity, scaleX: reduced ? 1 : scaleX, scaleY: reduced ? 1 : scaleY, rotate: reduced ? 0 : rotate }}>
       <svg viewBox="0 0 240 240" preserveAspectRatio="none" focusable="false">
         <defs>
           <radialGradient id={id+'-pool'} cx="46%" cy="53%" r="59%">
@@ -184,6 +200,15 @@ export default function DimensionalPortal({ isOpen, variant = 'garage', size = 3
             <path fill={p.light} d="M117 120Q119 115 124 116Q128 118 124 120Q120 121 118 125Q115 125 117 120Z"/>
             <path fill={p.light} d="M104 119Q107 113 114 114Q109 115 107 121Q105 124 104 119Z"/>
           </g>}
+        </g>
+        <g fill="none" stroke={p.accent} strokeLinecap="round">
+          {variant === 'garage'
+            ? <path className="portal-surge" d={silhouette} strokeDasharray="39 9 4 62 2 14 76 88" strokeWidth="2.1" />
+            : <g className="portal-surge">
+              <circle cx="120" cy="120" r="112" pathLength="360" strokeDasharray={variant === 'citadel' ? '20 4 2 4' : '62 10 4 14'} strokeWidth="1.5"/>
+              <circle cx="120" cy="120" r="116" pathLength="360" strokeDasharray={variant === 'citadel' ? '1 5' : '1 14'} strokeWidth="2.1"/>
+            </g>}
+          <circle ref={refs.wave} cx="120" cy="120" r="102" stroke={p.light} strokeWidth="2.3" pathLength="360" strokeDasharray="30 4 2 324" />
         </g>
         <g ref={refs.drops}>{drops.slice(0, detail.particles).map((drop,i)=>{
           const pose = dropPose(drop, elapsed.current);

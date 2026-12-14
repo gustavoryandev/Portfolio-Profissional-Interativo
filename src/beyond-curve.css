@@ -26,6 +26,7 @@
 }
 
 .beyond-transit {
+  --flight-color: #ffdc71;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -39,6 +40,27 @@
   color: #f5f3eb;
   background: #09090d;
 }
+.beyond-transit[data-destination="lab"] { --flight-color: #c2fa74; }
+.beyond-transit[data-destination="corrupted"] { --flight-color: #9ef8ec; }
+.beyond-transit .rick-transit-music {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.transit-meter {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #ffffff20;
+}
+.transit-meter i {
+  display: block;
+  height: 100%;
+  background: var(--flight-color);
+  transform: scaleX(var(--flight-progress, 0));
+  transform-origin: left;
+}
+.beyond-transit[data-renderer="fallback"] .transit-meter { display: none; }
 .beyond-transit::backdrop { background: #09090d; }
 .beyond-transit-field, .beyond-transit-field::after,
 .beyond-transit-destination, .beyond-transit-canvas {
@@ -61,8 +83,12 @@
 .beyond-transit[data-renderer="fallback"] .beyond-transit-canvas { display: none; }
 .beyond-transit-field::after {
   content: '';
-  background: linear-gradient(0deg, #09090df2, #09090d68 27%, transparent 49%, #09090d20);
+  background: linear-gradient(0deg, #09090df2, #09090d4a 23%, transparent 36%, #09090d14);
 }
+.beyond-transit:is([data-shot="garage"], [data-shot="mansion"]) .beyond-transit-field::after {
+  background: linear-gradient(0deg, #09090df2, #09090d8a 27%, transparent 52%);
+}
+.beyond-transit .rick-transit-music { --primary: var(--flight-color); }
 .beyond-transit-caption {
   position: absolute;
   inset-inline: clamp(20px, 8vw, 140px);
@@ -70,9 +96,30 @@
   text-shadow: 0 2px 12px #09090d;
 }
 .beyond-transit-caption p {
+  display: flex;
+  align-items: center;
+  gap: .8em;
   margin: 0;
   color: #f5f3eb;
   font: 650 clamp(.8rem, 1.5vw, 1.1rem)/1.4 ui-monospace, monospace;
+}
+.beyond-transit-caption p::before {
+  content: "";
+  width: 2.8em;
+  height: .76em;
+  background: repeating-linear-gradient(115deg, var(--flight-color) 0 3px, transparent 3px 6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .beyond-transit-caption { animation: flight-label .32s cubic-bezier(.2,.7,.2,1) both; }
+  .beyond-transit:not([data-destination="beyond-curve"]) .beyond-transit-caption { animation-duration: .55s; }
+  .beyond-transit:is([data-shot="portal"],[data-shot="transit"],[data-shot="mansion"]):not([data-destination="lab"]) .beyond-transit-destination {
+    animation: flight-landing 2.85s cubic-bezier(.12,.78,.25,1) both;
+  }
+  .beyond-transit[data-shot="garage"] .beyond-transit-destination {
+    animation: flight-landing var(--arrival-duration) cubic-bezier(.24,.63,.28,1) both;
+  }
+  @keyframes flight-label { from { opacity: 0; transform: translateY(9px); } }
+  @keyframes flight-landing { from { transform: scale(1.1); } }
 }
 .beyond-transit-caption h2 {
   max-width: 24ch;
@@ -93,6 +140,14 @@
   background: #13131a;
 }
 .beyond-transit-skip:focus-visible { outline: 2px solid #ffd84a; outline-offset: 3px; }
+@media (width < 440px) {
+  .beyond-transit .rick-transit-music { left: 10px; }
+  .beyond-transit-skip { right: 10px; max-width: 43%; padding: 6px 9px; font-size: .82rem; }
+  .beyond-transit-caption { bottom: max(106px, 17dvh); }
+}
+@media (height < 500px) {
+  .beyond-transit-caption h2 { font-size: 1.55rem; }
+}
 
 .dimension-intro[data-covered] *,
 .dimension-intro[data-covered] *::before,

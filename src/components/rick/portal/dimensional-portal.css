@@ -11,6 +11,26 @@
   transform-origin: 50% 50%;
 }
 .dimensional-portal-energy svg { display: block; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .dimensional-portal[data-flowing="true"] .portal-surge {
+    transform-origin: 120px 120px;
+    animation: portal-register 28s linear infinite reverse;
+  }
+  [data-flowing="true"][data-portal-variant="garage"] .portal-surge {
+    animation: portal-discharge 10.2s ease-in-out infinite;
+  }
+  [data-flowing="true"][data-portal-variant="citadel"] .portal-surge {
+    animation-direction: normal;
+    animation-duration: 45s;
+  }
+}
+@keyframes portal-register { to { transform: rotate(1turn); } }
+@keyframes portal-discharge {
+  0%,100% { opacity: .32; stroke-dashoffset: 0; }
+  36% { opacity: .8; stroke-dashoffset: -98; }
+  58% { opacity: .4; stroke-dashoffset: -78; }
+  75% { opacity: .92; stroke-dashoffset: -113; }
+}
 .dimensional-portal-opening {
   position: absolute;
   inset: 12.5% 13.5% 13.5% 12.5%;

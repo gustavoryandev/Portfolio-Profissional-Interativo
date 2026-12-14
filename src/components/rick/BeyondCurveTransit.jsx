@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useLayoutEffect, useRef, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { REDUCED_MOTION_QUERY, RICK_ARRIVAL_DURATION } from '../../motionPreferences';
 import { BEYOND_CURVE } from '../../data/rickDimensions';
 import SceneBackdrop from './SceneBackdrop';
 import { preloadScene } from './sceneAssets';
-import { curveFlightCues, curveFlightRoutes, paintCurveFlight } from './curveFlight.js';
+import { flightQuality, flightRoute, monitorFlightFrames } from './flightTimeline.js';
+import { createFlightClock } from '../../services/rickThemeMusic.js';
+import { ThemeContext } from '../../context/ThemeState';
+import { RickTransitMusic } from '../RickThemeMusic';
 
 export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCue }) {
   const { t } = useTranslation();
@@ -18,9 +21,12 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
   const backdrop = incoming ? 'mansion' : dock ? 'dock' : 'garage';
   const portal = incoming || trip.origin === BEYOND_CURVE ? undefined : trip.origin;
   const extended = incoming && trip.extended;
-  const route = extended ? curveFlightRoutes.discovery
-    : trip.origin === BEYOND_CURVE && !incoming ? curveFlightRoutes.departure : curveFlightRoutes.revisit;
-  const [shot, setShot] = useState(extended ? 'instability' : 'portal');
+  const arrivalDuration = incoming
+    ? (trip.quick ? RICK_ARRIVAL_DURATION.repeatBeyond : RICK_ARRIVAL_DURATION.beyond)
+    : (trip.quick ? RICK_ARRIVAL_DURATION.repeatGarage : RICK_ARRIVAL_DURATION.garage);
+  const { getMusicTime, playRickSfx } = useContext(ThemeContext);
+  const route = useMemo(() => flightRoute(trip), [trip]);
+  const [shot, setShot] = useState(route.cues[0].shot);
   const [fallback, setFallback] = useState(false);
 
   useLayoutEffect(() => {
@@ -41,8 +47,9 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
       if (!active) return;
       active = false;
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       arrive();
+      if (interrupted) playRickSfx('stop');
       onFinish(interrupted);
     };
     const interrupt = () => settle(true);
@@ -76,57 +83,78 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
       }
       present(now);
       stage.style.visibility = 'hidden';
-      // Keep the overlapping reveal at its original speed and time only the destination shot.
-      timer = window.setTimeout(() => settle(false), Math.max(0, presentationStart + RICK_ARRIVAL_DURATION - now));
+      // The first glimpse of the destination overlaps the last frames of the tunnel.
+      timer = window.setTimeout(() => settle(false), Math.max(0, presentationStart + arrivalDuration - now));
     }
 
     const context = stage.getContext('2d');
-    let viewWidth = 0;
-    let viewHeight = 0;
-    let lowQuality;
+    const start = window.performance.now();
+    const elapsed = createFlightClock(start, extended ? getMusicTime : null);
+    const monitor = monitorFlightFrames();
+    const device = {
+      hardwareConcurrency: navigator.hardwareConcurrency, connection: navigator.connection,
+      devicePixelRatio: window.devicePixelRatio,
+    };
+    let prev = start;
+    let level = 0;
     let dirty = true;
+    let quality, width, height;
+    let cueIndex = 0;
     const resize = () => { dirty = true; };
-    function paint(progress) {
-      if (dirty) {
-        const { width, height } = stage.getBoundingClientRect();
-        viewWidth = Math.max(1, width);
-        viewHeight = Math.max(1, height);
-        lowQuality = width < 768 || (navigator.hardwareConcurrency || 4) <= 4;
-        const density = Math.min(window.devicePixelRatio || 1, lowQuality ? 1.15 : 1.45,
-          Math.sqrt(1850000 / (viewWidth * viewHeight)));
-        stage.width = Math.max(1, Math.round(viewWidth * density));
-        stage.height = Math.max(1, Math.round(viewHeight * density));
-        context.setTransform(density, 0, 0, density, 0, 0);
-        dirty = false;
-      }
-      paintCurveFlight(context, viewWidth, viewHeight, progress, lowQuality, portal);
+    function fallbackScene() {
+      if (!active || presentationStart !== undefined) return;
+      window.clearTimeout(timer);
+      setFallback(true);
+      playRickSfx('stop');
+      finishFlight(window.performance.now());
     }
-    if (context) {
-      let cueIndex = curveFlightCues.findLastIndex(cue => route.from >= cue.progress);
-      const start = window.performance.now();
-      paint(route.from);
+    function begin({ createFlightRenderer }) {
+      if (!active || presentationStart !== undefined) return;
+      window.clearTimeout(timer);
+      const draw = createFlightRenderer(trip);
       function advance(now) {
         if (!active) return;
-        const fraction = Math.min(1, Math.max(0, (now - start) / route.duration));
-        const progress = route.from + (route.to - route.from) * fraction;
-        paint(progress);
-        if (dock && progress >= .78) arrive(true);
-        while (curveFlightCues[cueIndex + 1]?.progress <= progress) {
-          const cue = curveFlightCues[++cueIndex];
-          if (extended && cue.volume) onMusicCue?.(cue.volume);
-          if (cue.shot === 'mansion') {
-            if (!dock) present(now);
-          } else if (extended) setShot(cue.shot);
+        const time = Math.min(route.duration, elapsed(now));
+        const nextLevel = monitor(now - prev);
+        prev = now;
+        if (nextLevel) { level = nextLevel; dirty = true; }
+        if (dirty) {
+          width = Math.max(1, stage.clientWidth);
+          height = Math.max(1, stage.clientHeight);
+          quality = flightQuality(width, height, device, level);
+          node.dataset.quality = quality.detail;
+          stage.width = Math.round(width * quality.density);
+          stage.height = Math.round(height * quality.density);
+          context.setTransform(stage.width / width, 0, 0, stage.height / height, 0, 0);
+          dirty = false;
         }
-        if (fraction === 1) finishFlight(now);
+        while (route.cues[cueIndex + 1]?.at <= time) {
+          const cue = route.cues[++cueIndex];
+          if (cue.gain) onMusicCue?.(cue.gain);
+          if (cue.sound && time - cue.at < 260) playRickSfx(cue.sound);
+          if (cue.arrival) {
+            if (dock) arrive(true);
+            else present(now);
+          } else setShot(cue.shot);
+        }
+        node.style.setProperty('--flight-progress', time / route.duration);
+        try {
+          draw(context, width, height, time, route.duration, quality.detail === 'low');
+        } catch {
+          // Loss of an accelerated surface must not trap the visitor in the dialog.
+          interrupt();
+          return;
+        }
+        if (time === route.duration) finishFlight(now);
         else frame = requestAnimationFrame(advance);
       }
       frame = requestAnimationFrame(advance);
-      window.addEventListener('resize', resize);
-    } else {
-      setFallback(true);
-      finishFlight(window.performance.now());
     }
+    if (context) {
+      timer = window.setTimeout(fallbackScene, 1500);
+      void import('./curveFlight.js').then(begin).catch(fallbackScene);
+      window.addEventListener('resize', resize);
+    } else fallbackScene();
     preference?.addEventListener('change', onPreference);
     stage.addEventListener('contextlost', interrupt);
     document.addEventListener('visibilitychange', onVisibility);
@@ -134,7 +162,7 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
     return () => {
       active = false;
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       preference?.removeEventListener('change', onPreference);
       stage.removeEventListener('contextlost', interrupt);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -146,9 +174,10 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
       const opener = returnFocus.current;
       if (restore && opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [backdrop, dock, extended, incoming, onArrive, onFinish, onMusicCue, portal, route, trip]);
+  }, [arrivalDuration, backdrop, dock, extended, incoming, onArrive, onFinish, onMusicCue, getMusicTime, playRickSfx, route, trip]);
 
   return <dialog ref={dialog} className="beyond-transit" data-shot={shot} data-destination={trip.destination}
+    style={{ '--arrival-duration': `${arrivalDuration}ms` }}
     data-portal={portal ?? BEYOND_CURVE} data-renderer={fallback ? 'fallback' : 'canvas'}
     aria-label={t('rick.beyond.scenes.transit')}
     onCancel={event => { event.preventDefault(); finish.current?.(); }}
@@ -159,11 +188,13 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
       <SceneBackdrop scene={backdrop} className="beyond-transit-destination" />
       <canvas ref={canvas} className="beyond-transit-canvas" />
     </div>
-    <div className="beyond-transit-caption">
+    <div className="transit-meter" aria-hidden="true"><i /></div>
+    <div key={shot} className="beyond-transit-caption">
       {shot === 'mansion' ? <><p>{t('rick.beyond.scenes.mansion')}</p><h2>{t('rick.beyond.name')}</h2></>
         : shot === 'garage' ? <h2>{t('rick.garageName')}</h2>
-          : <p>{t(portal ? 'rick.beyond.scenes.transit' : `rick.beyond.scenes.${shot}`)}</p>}
+          : <p>{t(`rick.beyond.scenes.${shot}`)}</p>}
     </div>
+    <RickTransitMusic destination={trip.destination} />
     <button ref={skip} type="button" className="beyond-transit-skip" onClick={() => finish.current?.()}>
       {t('rick.beyond.skip')}
     </button>

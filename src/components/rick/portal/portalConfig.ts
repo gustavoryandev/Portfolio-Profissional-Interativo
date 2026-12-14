@@ -21,15 +21,15 @@ interface PortalStyle {
 export const portalVariants: Record<PortalVariant, PortalStyle> = {
   garage: {
     palette: { abyss: '#102f18', shadow: '#246421', body: '#58b52b', energy: '#39ff14', current: '#b1f73d', accent: '#ddff74', light: '#ffffce' },
-    speed: 1, displacement: 4.6, spring: { stiffness: 178, damping: 19, mass: .82 },
+    speed: .68, displacement: 4.6, spring: { stiffness: 74, damping: 12.3, mass: .82 },
   },
   citadel: {
     palette: { abyss: '#082e38', shadow: '#106172', body: '#1ba4aa', energy: '#45f6ed', current: '#79e9d6', accent: '#c4f785', light: '#ecffff' },
-    speed: .71, displacement: 3.2, spring: { stiffness: 166, damping: 21, mass: .82 },
+    speed: .49, displacement: 3.2, spring: { stiffness: 69, damping: 13.5, mass: .82 },
   },
   'beyond-curve': {
     palette: { abyss: '#645000', shadow: '#c0a000', body: '#f1cc04', energy: '#ffea26', current: '#ffde00', accent: '#fff481', light: '#fffbd0' },
-    speed: 1.32, displacement: 2.8, spring: { stiffness: 166, damping: 24, mass: .82 },
+    speed: .87, displacement: 2.8, spring: { stiffness: 69, damping: 15.5, mass: .82 },
   },
 };
 

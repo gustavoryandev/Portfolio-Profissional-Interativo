@@ -1,39 +1,9 @@
-const TAU = Math.PI * 2;
-const clamp = value => Math.min(1, Math.max(0, value));
-const mix = (from, to, amount) => from + (to - from) * amount;
-const ease = (start, end, value) => {
-  const x = clamp((value - start) / (end - start));
-  return x * x * (3 - 2 * x);
-};
-const noise = index => {
-  const value = Math.sin(index * 83.173 + 17.4) * 41372.295;
-  return value - Math.floor(value);
-};
+import { BEYOND_CURVE } from '../../data/rickDimensions.js';
+import { score } from './flightTimeline.js';
+import { barrier, shockwave, worlds } from './finiteCurve.js';
+import { TAU, mix, clamp, ease, noise, oval, line, disc, bloom, streaks, skiff, deepSky, texture } from './flightArt.js';
 
-export const curveFlightCues = [
-  { progress: 0, shot: 'instability' },
-  { progress: .135, shot: 'curve' },
-  { progress: .43, shot: 'rupture', volume: .78 },
-  { progress: .6, shot: 'portal', volume: 1 },
-  { progress: .88, shot: 'mansion' },
-];
-
-export const curveFlightRoutes = {
-  discovery: { duration: 6700, from: 0, to: 1 },
-  revisit: { duration: 1180, from: .59, to: 1 },
-  departure: { duration: 640, from: .57, to: .83 },
-};
-
-const gold = [255, 197, 55];
-const indigo = [122, 113, 255];
-const ice = [107, 194, 246];
-const energy = [255, 241, 170];
-const portalTints = {
-  lab: { hue: [118, 225, 70], light: [218, 255, 155], core: [43, 83, 21], mist: [18, 40, 22] },
-  corrupted: { hue: [47, 220, 225], light: [178, 255, 247], core: [14, 69, 86], mist: [11, 33, 51] },
-};
 const tint = (color, alpha) => `rgba(${color.join(',')},${alpha})`;
-const blendColor = (a, b, amount) => a.map((channel, index) => Math.round(mix(channel, b[index], amount)));
 
 function ringPoints(samples, at, depth, focal, x, y, clock, strength) {
   const radius = focal / (1 + depth * .72);
@@ -65,10 +35,11 @@ function traceRidge(ctx, points) {
   ctx.closePath();
 }
 
-function drawTunnel(ctx, camera, lowQuality) {
-  const { x, y, focal, clock, distance, visible, golden, dissolve, hue, highlight } = camera;
-  const samples = lowQuality ? 28 : 44;
-  const depthCount = lowQuality ? 14 : 22;
+function labTunnel(ctx, camera, lowQuality) {
+  const { x, y, focal, clock, distance, visible } = camera;
+  const hue = [100, 237, 48], highlight = [227, 255, 156];
+  const samples = lowQuality ? 24 : 36;
+  const depthCount = lowQuality ? 10 : 16;
   const step = lowQuality ? .76 : .61;
   const baseIndex = Math.floor(distance / step);
   const rings = [];
@@ -76,15 +47,15 @@ function drawTunnel(ctx, camera, lowQuality) {
     const at = (baseIndex + i) * step;
     const depth = at - distance + .025;
     if (depth < 0) continue;
-    rings.push({ points: ringPoints(samples, at, depth, focal, x, y, clock, 1 + golden), depth });
+    rings.push({ points: ringPoints(samples, at, depth, focal, x, y, clock, 1.38), depth });
   }
   if (!rings.length) return;
   // Broad, softly lit ribbons spiral between the fine ridges.
   if (rings.length > 2) {
     const veil = ctx.createRadialGradient(x, y, 0, x, y, focal * 1.1);
-    veil.addColorStop(0, tint(highlight, .03 * visible * dissolve));
-    veil.addColorStop(.33, tint(highlight, (.13 + .07 * golden) * visible * dissolve));
-    veil.addColorStop(.69, tint(hue, .16 * visible * dissolve));
+    veil.addColorStop(0, tint(highlight, .03 * visible));
+    veil.addColorStop(.33, tint(highlight, .19 * visible));
+    veil.addColorStop(.69, tint(hue, .16 * visible));
     veil.addColorStop(1, tint(hue, 0));
     ctx.fillStyle = veil;
     for (let band = 0; band < samples; band += lowQuality ? 7 : 8) {
@@ -101,21 +72,21 @@ function drawTunnel(ctx, camera, lowQuality) {
     ctx.beginPath();
     trace(ctx, rings.map(ring => ring.points[band]));
     ctx.lineWidth = 2.8;
-    ctx.strokeStyle = tint(hue, .16 * visible * dissolve);
+    ctx.strokeStyle = tint(hue, .16 * visible);
     ctx.stroke();
     ctx.lineWidth = .7;
-    ctx.strokeStyle = tint(highlight, .28 * visible * dissolve);
+    ctx.strokeStyle = tint(highlight, .28 * visible);
     ctx.stroke();
   }
   for (const { points, depth } of rings) {
     const near = 1 / (1 + depth * .28);
-    const opacity = near * visible * dissolve;
+    const opacity = near * visible;
     ctx.beginPath();
     traceRidge(ctx, points);
-    ctx.lineWidth = 7 + near * (9 + golden * 10);
+    ctx.lineWidth = 7 + near * 12;
     ctx.strokeStyle = tint(hue, opacity * .075);
     ctx.stroke();
-    ctx.lineWidth = 3 + near * (3 + golden * 5);
+    ctx.lineWidth = 3 + near * 4;
     ctx.strokeStyle = tint(hue, opacity * .18);
     ctx.stroke();
     ctx.lineWidth = .7 + near * 1.45;
@@ -135,137 +106,262 @@ function drawTunnel(ctx, camera, lowQuality) {
   }
 }
 
-function drawParticles(ctx, camera, lowQuality, progress) {
-  const { x, y, focal, clock, distance, golden, dissolve, highlight } = camera;
-  const speed = .008 + .045 * ease(.05, .59, progress) * (1 - ease(.72, 1, progress));
-  const count = lowQuality ? 66 : 126;
-  for (let index = 0; index < count; index++) {
-    const depth = (noise(index * 3 + 1) * 24 - distance + 48) % 24;
-    const radius = focal * (.19 + noise(index * 3 + 2) * 2.6) / (1 + depth * .49);
-    const angle = noise(index * 3 + 3) * TAU + clock * (.16 + golden * .53) + depth * .04;
-    const dx = Math.cos(angle) * radius;
-    const dy = Math.sin(angle) * radius * .83;
-    const alpha = (.38 + noise(index + 240) * .48) * (1 - Math.min(.9, depth / 27)) * dissolve;
-    ctx.strokeStyle = tint(highlight, alpha);
-    ctx.lineWidth = .6 + (1 - depth / 24) * 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x + dx * (1 - speed * (4 - depth / 9)), y + dy * (1 - speed * (4 - depth / 9)));
-    ctx.lineTo(x + dx, y + dy + 1);
-    ctx.stroke();
-  }
-}
-
-function drawBreach(ctx, camera, progress, lowQuality) {
-  const { x, y, focal, clock } = camera;
-  const fracture = ease(.365, .5, progress);
-  const release = ease(.495, .676, progress);
-  const opacity = fracture * (1 - release);
-  if (opacity < .01) return;
-  const radius = focal * mix(.16, 1.7, release);
-  const branches = lowQuality ? 9 : 14;
-  const points = [];
-  ctx.beginPath();
-  for (let i = 0; i < branches; i++) {
-    const angle = i * TAU / branches;
-    const uneven = 1 + .26 * Math.sin(i * 2.42 + clock * 6);
-    points.push([x + Math.cos(angle) * radius * uneven * 1.14, y + Math.sin(angle) * radius * uneven * .88]);
-  }
-  trace(ctx, points);
-  ctx.closePath();
-  const opening = ctx.createRadialGradient(x, y, radius * .15, x, y, radius * 1.3);
-  opening.addColorStop(0, tint([46, 25, 6], opacity * .86));
-  opening.addColorStop(.52, tint(gold, opacity * .13));
-  opening.addColorStop(.82, tint(energy, opacity * .34));
-  opening.addColorStop(1, tint(gold, 0));
-  ctx.fillStyle = opening;
-  ctx.fill();
-  ctx.strokeStyle = tint(gold, opacity * .64);
-  ctx.lineWidth = 8;
-  ctx.stroke();
-  ctx.strokeStyle = tint(energy, opacity * .93);
-  ctx.lineWidth = 1.7;
-  ctx.stroke();
-  ctx.beginPath();
-  for (let i = 0; i < branches; i++) {
-    const [startX, startY] = points[i];
-    let angle = i * TAU / branches;
-    const length = focal * fracture * (.27 + noise(i + 801) * .88);
-    let endX = startX;
-    let endY = startY;
-    ctx.moveTo(endX, endY);
-    for (let joint = 0; joint < 4; joint++) {
-      angle += (noise(i * 4 + joint + 812) - .5) * 1.12;
-      endX += Math.cos(angle) * length * .25;
-      endY += Math.sin(angle) * length * .23;
-      ctx.lineTo(endX, endY);
-      if (joint === 1) {
-        ctx.lineTo(endX + Math.cos(angle + .8) * length * .38, endY + Math.sin(angle + .8) * length * .34);
-        ctx.moveTo(endX, endY);
-      }
-    }
-  }
-  ctx.strokeStyle = tint(gold, opacity * .49);
-  ctx.lineWidth = 4;
-  ctx.stroke();
-  ctx.strokeStyle = tint(energy, opacity * .85);
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  if (release > 0) {
-    ctx.fillStyle = tint(energy, opacity * .63);
-    for (let i = 0; i < branches; i++) {
-      const angle = i * TAU / branches + release * .32;
-      const travel = radius * (1.05 + release * noise(i + 838));
-      const px = x + Math.cos(angle) * travel;
-      const py = y + Math.sin(angle) * travel * .8;
-      const size = (3 + noise(i + 854) * 11) * (1 - release);
+// A rigid traffic lane made of independent docking gantries. Staggering
+// their markers makes the two directions of approach readable.
+function approachDock(ctx, { x, y, f, travel, low }) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(.23 * Math.sin(travel * .45));
+  for (let i = low ? 8 : 13; i >= 0; i--) {
+    const depth = i - travel % 1;
+    const r = f / (1.25 + depth * .69);
+    const dx = .13 * f * Math.sin(depth * .28);
+    ctx.save();
+    ctx.translate(dx, 0);
+    ctx.globalAlpha *= clamp(1 - depth * .076);
+    for (let j = 0; j < 6; j++) {
+      ctx.rotate(TAU / 6);
       ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(px + Math.cos(angle) * size * 2.6, py + Math.sin(angle) * size * 2.6);
-      ctx.lineTo(px - Math.sin(angle) * size, py + Math.cos(angle) * size);
-      ctx.fill();
+      ctx.moveTo(-.51 * r, .82 * r);
+      ctx.lineTo(-.36 * r, .72 * r);
+      ctx.lineTo(.36 * r, .72 * r);
+      ctx.lineTo(.51 * r, .82 * r);
+      line(ctx, '#0c2c42', .093 * r);
+      line(ctx, '#3d9fba', .024 * r);
+      line(ctx, '#a8ffff', .006 * r);
+      ctx.fillStyle = j % 3 === 1 ? '#ffb548' : '#63ece5';
+      ctx.fillRect(-.26 * r, .79 * r, .52 * r, .013 * r);
+      ctx.fillRect(.28 * r, .779 * r, .035 * r, .034 * r);
     }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Green fluid folds back on itself. The gold aperture assembles in opposing
+// concentric sectors and stays perfectly true even during the final dive.
+function aperture(ctx, x, y, radius, t, gold, low) {
+  if (radius < 1) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(radius, radius);
+  if (gold) {
+    for (let j = 0; j < 5; j++) {
+      const r = .83 + j * .066;
+      oval(ctx, 0, 0, r);
+      line(ctx, j === 2 ? '#ffc53991' : '#e882113c', .115);
+      line(ctx, j === 2 ? '#fffdd3' : '#ffda6d', j === 2 ? .03 : .007);
+      ctx.beginPath();
+      const sectors = j === 4 ? 36 : 9;
+      for (let i = 0; i < sectors; i++) {
+        const a = (i + .06) * TAU / sectors + t * (j % 2 ? .00072 : -.00048);
+        ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.arc(0, 0, r, a, a + (i % 3 === 0 ? .57 : .23) * TAU / sectors);
+      }
+      line(ctx, j === 4 ? '#fffcca' : '#fff6ae', .023);
+    }
+    for (let j = 0; j < 4; j++) {
+      ctx.rotate(Math.PI / 2);
+      bloom(ctx, 1, 0, .29, '#ffe579da');
+      disc(ctx, 1, 0, .027, '#fffde4');
+    }
+  } else {
+    for (let j = 0; j < (low ? 4 : 7); j++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const a = TAU * i / 96;
+        const r = .86 + j * .045 + .065 * Math.sin(5 * a + t * .007) +
+          .048 * Math.cos(a * 9 - t * .012 + j) + .027 * Math.sin(21 * a + t * .005 + j * .49);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      line(ctx, '#88f70e4e', .14);
+      line(ctx, j % 2 ? '#b8fa3b' : '#f3ffd8', j % 3 ? .017 : .036);
+    }
+    for (let i = 0; i < 35; i++) {
+      const a = i * 2.4 - t * .003, z = (noise(i) + t * .0013) % 1;
+      const r = 1.44 - z * .68;
+      disc(ctx, Math.cos(a) * r, Math.sin(a) * r, .026 * Math.sin(z * Math.PI), '#dafe66');
+    }
+  }
+  ctx.restore();
+}
+
+function launchGate(ctx, trip, view, p) {
+  if (p > .55) return;
+  const { x, y, f, t, width, height, low } = view;
+  const pull = ease(0, .21, p);
+  const open = ease(.14, .5, p);
+  const px = mix(width * (trip.launch?.x ?? .5), x, pull);
+  const py = mix(height * (trip.launch?.y ?? .42), y, pull);
+  const gold = trip.destination === BEYOND_CURVE || (trip.origin === BEYOND_CURVE && trip.destination === 'corrupted');
+  const r = (.029 + .19 * pull + open ** 2) * f;
+  ctx.save();
+  ctx.globalAlpha = 1 - ease(.42, .55, p);
+  ctx.translate(px, py);
+  ctx.scale(.095 + .9 * ease(.09, .32, p), 1);
+  bloom(ctx, 0, 0, r * 1.5, gold ? '#ffb826ae' : '#93ff3abf');
+  aperture(ctx, 0, 0, r, t, gold, low);
+  ctx.restore();
+}
+
+// The ship belongs only to the space sequence. It breaks the wall at the
+// downbeat and disappears into the breach before the change of viewpoint.
+function spaceFlight(ctx, view, sprites) {
+  const { x, y, width, height, f, t, low } = view;
+  const thrust = ease(score.ignition, score.thrust, t);
+  const hold = ease(score.hold - 580, score.hold + 430, t);
+  const burst = ease(score.breach, score.beyond, t);
+  const velocity = thrust * (1 - hold) + Math.sin(burst * Math.PI);
+  const travel = 18 * ease(0, score.hold + 250, t) + 8 * burst;
+  if (hold && burst < 1) {
+    ctx.fillStyle = `rgba(3,3,12,${hold * (1 - burst) * .81})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+  streaks(ctx, x, y, f, travel, velocity, low, '#fff2b0');
+  barrier(ctx, view, sprites);
+  const curve = ease(score.thrust, score.hold, t);
+  const bank = Math.sin(t * .00191) * (1 - hold);
+  const span = Math.min(width * .32, f * .25) * (1 - .48 * curve + .3 * hold) * (1 - burst);
+  const sweep = Math.min(width * .19, f * .24);
+  const altitude = height * (.7 - .073 * curve + .05 * hold);
+  skiff(ctx, x - bank * sweep, mix(altitude, y, burst), span, bank * .32, velocity, t, '#ffc34d');
+  shockwave(ctx, x, y, f, t);
+}
+
+// The far side has a horizon again. A crescent rises over several layers
+// of rock, giving the viewer a fixed place from which to take the next step.
+function farSide(ctx, view) {
+  const { width, height, f, t } = view;
+  const settle = ease(score.beyond - 280, score.portal, t);
+  const walk = ease(score.step, score.reveal, t);
+  ctx.save();
+  ctx.globalAlpha = ease(score.beyond - 280, score.beyond + 240, t);
+  const px = width * (.19 - .08 * walk);
+  const py = height * (.22 + .08 * (1 - settle));
+  const r = f * .18;
+  bloom(ctx, px, py, r * 1.95, '#92ffc394');
+  disc(ctx, px, py, r, '#91edd8');
+  disc(ctx, px - .079 * r, py + .08 * r, r * .99, '#10132e');
+  const horizon = height * .63;
+  const haze = ctx.createLinearGradient(0, horizon - height * .52, 0, height);
+  haze.addColorStop(0, '#a752ff00');
+  haze.addColorStop(.44, '#9350bc5d');
+  haze.addColorStop(.57, '#ffb57cbb');
+  haze.addColorStop(.66, '#201948');
+  haze.addColorStop(1, '#040313');
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, width, height);
+  for (let i = 0; i < 3; i++) {
+    const d = (1 - settle) * (i + 1) * .041;
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    for (let k = -2; k <= 72; k++) {
+      const u = k / 70;
+      const v = .63 + .066 * i + d - Math.abs(u - .5) * (.13 + .09 * i);
+      const high = Math.abs(Math.sin(12 * u + i * 3.2)) ** 4 * .097;
+      ctx.lineTo(width * (u + (u - .5) * walk * .62),
+        height * (v - high * noise(k + i * 79) + walk * .13 * i));
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = ['#5438699c', '#302052dc', '#0b0b22'][i];
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// A vertical cut in the landscape opens onto the real destination below the
+// canvas. Two small shifts in eye height precede the step across the rim.
+function walkThrough(ctx, view) {
+  const { x, width, height, t, low } = view;
+  const first = ease(score.portal, score.stable, t);
+  const stride = ease(score.step, score.reveal, t);
+  const through = ease(score.threshold, score.clear, t);
+  const lift = Math.sin(stride * Math.PI * 2);
+  const px = x + width * (.074 * (1 - stride) - .018 * lift);
+  const py = height * (.42 + .022 * Math.abs(lift) + .042 * stride);
+  const base = Math.min(width * .34, height * .255);
+  const radius = base * first / (1 - .87 * stride);
+  if (radius < 1) return;
+  const ratio = .026 + .71 * ease(score.portal + 130, score.stable + 120, t);
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(ratio, 1);
+  ctx.rotate(.03 * lift);
+  ctx.globalCompositeOperation = 'destination-out';
+  disc(ctx, 0, 0, radius * .96, '#000');
+  ctx.globalCompositeOperation = 'source-over';
+  const film = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+  film.addColorStop(0, '#ffdc5744');
+  film.addColorStop(.68, '#f4a213a3');
+  film.addColorStop(.94, '#fff6a3fe');
+  film.addColorStop(1, '#f7b418c7');
+  ctx.globalAlpha = 1 - through;
+  disc(ctx, 0, 0, radius, film);
+  aperture(ctx, 0, 0, radius, t, true, low);
+  ctx.restore();
+  if (through > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.sin(through * Math.PI) * .72;
+    streaks(ctx, px, py, Math.hypot(width, height), through * 4, .53, low, '#ffe781');
+    ctx.restore();
   }
 }
 
-export function paintCurveFlight(ctx, width, height, progress, lowQuality, portal) {
-  const clock = clamp(progress);
-  const revolve = ease(.015, .24, clock);
-  const golden = ease(.39, .64, clock);
-  const palette = portalTints[portal];
-  const landing = ease(.78, 1, clock);
-  const focus = Math.min(width, height);
-  const x = width * (.5 + Math.sin(clock * 9.4) * .09 * (1 - landing));
-  const y = height * (.48 + Math.sin(clock * 6.5) * .063 * (1 - landing));
-  const focal = Math.max(focus * .89, Math.hypot(width, height) * .335);
-  const distance = .8 * clock + 19 * ease(.04, .91, clock);
-  const camera = { x, y, focal, clock, distance, golden,
-    hue: palette?.hue ?? blendColor(indigo, gold, golden),
-    highlight: palette?.light ?? blendColor(ice, energy, golden),
-    visible: (.14 + .86 * revolve) * (1 - .13 * ease(.47, .54, clock)), dissolve: 1 - landing };
+function shortFlight(ctx, trip, view, p) {
+  const { f, x, y, t, low } = view;
+  const gold = trip.destination === BEYOND_CURVE;
+  const dock = trip.destination === 'corrupted';
+  const hue = gold ? '#ffd253' : dock ? '#6df7fc' : '#beff59';
+  const speed = ease(.18, .6, p) * (1 - ease(.63, .93, p));
+  const travel = 13 * ease(.25, .97, p);
+  // Keep the fluid edge from cycling faster than the camera approaches.
+  launchGate(ctx, trip, gold ? view : { ...view, t: p * 1720 }, p);
+  if (p < .19) return;
+  ctx.save();
+  ctx.globalAlpha = ease(.19, .47, p) * (1 - ease(.77, 1, p));
+  if (dock) approachDock(ctx, { ...view, travel });
+  else if (!gold) labTunnel(ctx, { x, y, focal: f, clock: p, distance: travel, visible: 1 }, low);
+  else aperture(ctx, x, y, f * (.12 + .22 * p + .6 * ease(.74, 1, p)), t, true, low);
+  streaks(ctx, x, y, f, travel, speed, low, hue);
+  ctx.restore();
+}
 
-  ctx.clearRect(0, 0, width, height);
-  const atmosphere = ctx.createRadialGradient(x, y, 0, x, y, focal * 1.85);
-  atmosphere.addColorStop(0, tint(palette?.core ?? blendColor([35, 27, 85], [88, 51, 9], golden), 1));
-  atmosphere.addColorStop(.45, tint(palette?.mist ?? blendColor([21, 14, 46], [42, 26, 14], golden), 1));
-  atmosphere.addColorStop(1, '#09090d');
-  ctx.fillStyle = atmosphere;
+// Erase the foreground outward, exposing the actual responsive picture below.
+function reveal(ctx, { x, y, width, height }, amount) {
+  if (amount <= 0) return;
+  const r = Math.hypot(width, height) * (.02 + amount ** 1.27 * .89);
+  const iris = ctx.createRadialGradient(x, y, r * .67, x, y, r);
+  iris.addColorStop(0, '#000');
+  iris.addColorStop(.88, '#000b');
+  iris.addColorStop(1, '#0000');
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = iris;
   ctx.fillRect(0, 0, width, height);
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  drawTunnel(ctx, camera, lowQuality);
-  if (!palette) drawBreach(ctx, camera, clock, lowQuality);
+  ctx.globalCompositeOperation = 'source-over';
+}
 
-  if (landing > 0) {
-    ctx.globalCompositeOperation = 'destination-out';
-    const radius = Math.hypot(width, height) * (.03 + Math.pow(landing, 1.35));
-    const iris = ctx.createRadialGradient(x, y, radius * .56, x, y, radius);
-    iris.addColorStop(0, '#000');
-    iris.addColorStop(.72, '#000e');
-    iris.addColorStop(1, '#0000');
-    ctx.fillStyle = iris;
-    ctx.fillRect(0, 0, width, height);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  drawParticles(ctx, camera, lowQuality, clock);
+export function createFlightRenderer(trip) {
+  const sky = texture(512, deepSky);
+  const sprites = trip.extended ? worlds() : null;
+  return (ctx, width, height, t, duration, low) => {
+    const p = clamp(t / duration);
+    const landing = trip.extended ? ease(score.reveal, score.clear, t) : ease(.77, 1, p);
+    const f = Math.min(Math.hypot(width, height) * .61, Math.min(width, height) * 1.33);
+    const bank = trip.extended ? Math.sin(7 * p) * (1 - ease(.28, .51, p)) : Math.sin(8 * p) * (1 - landing);
+    const x = width * (.5 + bank * .1);
+    const y = height * (.43 + .048 * Math.sin(6 * p));
+    const view = { x, y, f, t, width, height, low };
+    const size = Math.max(width, height) * (1.17 + .13 * p);
+    ctx.drawImage(sky, (width - size) / 2 - bank * 28, (height - size) / 2, size, size);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (trip.extended) {
+      if (t < score.beyond) spaceFlight(ctx, view, sprites);
+      if (t >= score.beyond - 280) farSide(ctx, view);
+      if (t >= score.portal) walkThrough(ctx, view);
+    } else shortFlight(ctx, trip, view, p);
+    reveal(ctx, view, landing);
+  };
 }

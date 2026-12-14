@@ -5,9 +5,14 @@ import { themes } from '../src/data/themes.js';
 import { RICK_ARRIVAL_DURATION, RICK_INTRO_DURATION } from '../src/motionPreferences.js';
 
 test('Rick introductions reserve the full presentation time for each destination', () => {
-  assert.equal(RICK_INTRO_DURATION.garage, 3650);
-  assert.equal(RICK_INTRO_DURATION.citadel, 2850);
-  assert.equal(RICK_ARRIVAL_DURATION, 2850);
+  assert.equal(RICK_INTRO_DURATION.garage, 5800);
+  assert.equal(RICK_INTRO_DURATION.citadel, 4600);
+  assert.equal(RICK_INTRO_DURATION.repeatDock, 2700);
+  assert.equal(RICK_INTRO_DURATION.astra, 4200);
+  assert.equal(RICK_ARRIVAL_DURATION.garage, 3900);
+  assert.equal(RICK_ARRIVAL_DURATION.repeatGarage, 2500);
+  assert.equal(RICK_ARRIVAL_DURATION.beyond, 2850);
+  assert.equal(RICK_ARRIVAL_DURATION.repeatBeyond, 990);
 });
 
 test('the secret command is an exact normalized utterance inside the Rick theme', () => {

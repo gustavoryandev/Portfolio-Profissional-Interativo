@@ -59,12 +59,12 @@ export const drops = Array.from({ length: 8 }, (_, i) => ({
 
 export function dropPose(drop: typeof drops[number], elapsed: number) {
   const t = (drop.phase + elapsed/drop.period)%1;
-  const angle = drop.angle + (drop.escaping ? .19*t : elapsed*.12);
-  const radius = drop.radius + (drop.escaping ? 12*t : 2*Math.sin(t*TAU));
+  const angle = drop.angle + (drop.escaping ? .19*t : elapsed*.12 + t*t*1.7);
+  const radius = drop.escaping ? drop.radius + 12*t : 118 - 27*t*t;
   const [x,y] = point(angle, radius);
   const scale = drop.size * (drop.escaping ? .65+.28*t : .79);
   return {
     transform: `translate(${num(x)} ${num(y)}) rotate(${num(angle*180/Math.PI)}) scale(${num(scale*(drop.escaping?1+t:1))} ${num(scale)})`,
-    opacity: drop.escaping ? Math.pow(Math.sin(t*Math.PI),1.4)*.93 : .85,
+    opacity: Math.pow(Math.sin(t*Math.PI),1.4)*.93,
   };
 }

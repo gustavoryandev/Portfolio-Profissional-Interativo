@@ -1,0 +1,63 @@
+import { BEYOND_CURVE } from '../../data/rickDimensions.js';
+
+// PCM of the supplied 30 s excerpt, 44.1 kHz. Left channel RMS in 10 ms
+// windows. Leave the low-energy interval before the downbeat free of SFX.
+export const score = {
+  ignition: 200, thrust: 1010, align: 2620, fracture: 3400, hold: 5500,
+  breach: 7430, beyond: 8220, portal: 9820, stable: 10600,
+  step: 11410, threshold: 12190, reveal: 13010, clear: 13800,
+};
+const discovery = {
+  duration: score.clear,
+  cues: [
+    { at: 0, shot: 'detected' },
+    { at: score.thrust, shot: 'curve', sound: 'thrust' },
+    { at: score.fracture, shot: 'instability' },
+    { at: score.breach, shot: 'rupture', sound: 'rupture', gain: .83 },
+    { at: score.beyond, shot: 'beyond', gain: 1 },
+    { at: score.portal, shot: 'portal', sound: 'portal' },
+    { at: score.step, shot: 'transit', sound: 'cross' },
+    { at: score.reveal, arrival: true, sound: 'arrival' },
+  ],
+};
+
+export function flightRoute({ destination, extended, quick }) {
+  if (extended && destination === BEYOND_CURVE) return discovery;
+  const duration = destination === BEYOND_CURVE ? 1280
+    : destination === 'corrupted' ? (quick ? 2700 : 4050)
+    : (quick ? 2500 : 3600);
+  return {
+    duration,
+    cues: [
+      { at: 0, shot: 'transit' },
+      { at: duration * .21, shot: destination === BEYOND_CURVE ? 'portal' : 'transit', sound: 'portal' },
+      { at: duration * .43, shot: 'transit', sound: 'cross' },
+      { at: duration * .77, arrival: true, sound: 'arrival' },
+    ],
+  };
+}
+
+export function flightQuality(width, height, device, level = 0) {
+  const compact = width < 768 || device.connection?.saveData || device.hardwareConcurrency <= 4;
+  const pixels = compact ? [610000, 400000, 252000] : [1490000, 920000, 590000];
+  return {
+    detail: compact || level > 0 ? 'low' : 'high',
+    density: Math.min(compact ? 1.25 : 1.5, device.devicePixelRatio || 1,
+      Math.sqrt(pixels[level] / (width * height))),
+  };
+}
+
+// Use a rolling window to avoid downgrading for a single missed frame on mount.
+export function monitorFlightFrames() {
+  let level = 0;
+  let sample = 0;
+  let late = 0;
+  return delta => {
+    if (level >= 2) return;
+    if (delta > 23) late++;
+    if (++sample < 16) return;
+    const reduce = late >= 6;
+    late = sample = 0;
+    if (reduce) return ++level;
+  };
+}

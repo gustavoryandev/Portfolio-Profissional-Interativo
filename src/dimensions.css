@@ -27,8 +27,8 @@
   --rick-layer-controls: 40;
   --rick-layer-intro: 9000;
   --rick-motion-quick: 160ms;
-  --rick-motion-beat: 280ms;
-  --rick-motion-reveal: 420ms;
+  --rick-motion-beat: 410ms;
+  --rick-motion-reveal: 680ms;
   --rick-motion-ease: cubic-bezier(.22, .68, .28, 1);
   --rick-motion-exit: cubic-bezier(.55, .05, .8, .45);
 }
@@ -154,6 +154,25 @@
 }
 .portal-hint { position: absolute; bottom: 0; font: 700 9px/1.4 ui-monospace, monospace; letter-spacing: .08em; }
 .portal-art { position: relative; display: block; width: 34px; height: 38px; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-rick-effects-paused],[data-rick-tab-hidden]) .dimension-portal:is(:hover,:focus-visible,:active) .portal-art::after {
+    position: absolute;
+    content: "";
+    inset: 0 7%;
+    border: 2px solid #c4ff72;
+    border-radius: 44% 56% 64% 36% / 53% 40% 60% 47%;
+    animation: portal-feedback 1.06s ease-out both;
+  }
+  :root:not([data-rick-effects-paused],[data-rick-tab-hidden]) .dimension-portal-gold:is(:hover,:focus-visible,:active) .portal-art::after {
+    border: 2px dashed #ffe999;
+    border-radius: 50%;
+  }
+}
+@keyframes portal-feedback {
+  from { transform: scaleX(.28) rotate(-22deg); opacity: 0; }
+  38% { opacity: .92; }
+  to { transform: scale(1.27) rotate(22deg); opacity: 0; }
+}
 .portal-art > img {
   position: absolute;
   inset: 0;
@@ -163,7 +182,7 @@
   filter: var(--rick-portal-filter);
 }
 @media (width >= 768px) and (prefers-reduced-motion: no-preference) {
-  :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) .dimension-portal .portal-art > img { animation: portal-breathe 5s ease-in-out infinite; }
+  :root:not([data-rick-effects-paused], [data-rick-tab-hidden]) .dimension-portal .portal-art > img { animation: portal-breathe 7.2s ease-in-out infinite; }
 }
 @media (width < 768px) and (prefers-reduced-motion: no-preference) {
   .dimension-portal[data-crossing="true"] .portal-art { animation: portal-tap var(--rick-motion-beat) var(--rick-motion-ease); }

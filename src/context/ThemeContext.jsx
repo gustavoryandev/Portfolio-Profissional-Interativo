@@ -16,7 +16,8 @@ export { ThemeContext } from './ThemeState';
 const galoAnthemUrl = '/hino-do-galo.mp3';
 
 export function ThemeProvider({ children }) {
-  const { selectMusic, setMusicCue, stopMusic, toggleMusic, musicStatus, musicVolume, changeMusicVolume } = useRickThemeMusic();
+  const { selectMusic, setMusicCue, stopMusic, toggleMusic, musicStatus, musicVolume, changeMusicVolume,
+    getMusicTime, playRickSfx } = useRickThemeMusic();
   const { progress, enable: enableExploration, reset: resetJournal, recordDiscovery } = useRickExploration();
   const [theme, setSelectedTheme] = useState(() => {
     let initial = document.documentElement.dataset.theme;
@@ -59,6 +60,8 @@ export function ThemeProvider({ children }) {
     } catch { return 'lab'; }
   });
   const [introScene, setIntroScene] = useState(null);
+  const [quickDock, setQuickDock] = useState(false);
+  const visited = useRef(new Set([dimension]));
   const tripLocked = useRef(false);
   const [signals, setSignals] = useState({});
   const eggMessage = signals[dimension] ?? '';
@@ -110,9 +113,9 @@ export function ThemeProvider({ children }) {
     if (seen || garageSeen.current) return;
     garageSeen.current = true;
     try { sessionStorage.setItem('rick-garage-intro-seen', '1'); } catch {}
-    if (tripLocked.current || window.matchMedia?.(REDUCED_MOTION_QUERY).matches) { markShipDeparted(); return; }
+    if (effectsPaused || tripLocked.current || window.matchMedia?.(REDUCED_MOTION_QUERY).matches) { markShipDeparted(); return; }
     setIntroScene('garage');
-  }, [theme, dimension, markShipDeparted]);
+  }, [theme, dimension, effectsPaused, markShipDeparted]);
   useEffect(() => {
     if (theme !== 'rick-morty' || dimension !== 'lab' || shipDeparted) return;
     const motion = window.matchMedia?.(REDUCED_MOTION_QUERY);
@@ -143,11 +146,12 @@ export function ThemeProvider({ children }) {
   }, [achievementVisible]);
 
   const replayIntro = useCallback((scene, trigger) => {
-    if (!isDimensionalTheme(selectedTheme.current) || tripLocked.current || introScene || document.hidden
+    if (!isDimensionalTheme(selectedTheme.current) || tripLocked.current || introScene || effectsPaused || document.hidden
       || window.matchMedia?.(REDUCED_MOTION_QUERY).matches) return;
     replayTrigger.current = trigger;
+    setQuickDock(false);
     setIntroScene(scene);
-  }, [introScene]);
+  }, [introScene, effectsPaused]);
 
   const playAnthem = useCallback(() => {
     if (!anthem.current) {
@@ -210,6 +214,7 @@ export function ThemeProvider({ children }) {
       };
     }
     selectedDimension.current = next;
+    visited.current.add(next);
     if (next === 'corrupted') recordDiscovery('citadel');
     if (next === BEYOND_CURVE && !earnedBeyond.current) {
       earnedBeyond.current = true;
@@ -237,7 +242,7 @@ export function ThemeProvider({ children }) {
     if (destination === BEYOND_CURVE && !unlocked.current) return false;
     tripLocked.current = true;
     if (destination === BEYOND_CURVE || selectedDimension.current === BEYOND_CURVE) {
-      selectMusic(destination, !isEmbeddedPortfolio(), extended && !direct ? .48 : 1);
+      selectMusic(destination, !isEmbeddedPortfolio(), 1, extended && !direct);
     }
     setAchievementVisible(false);
     if (introScene === 'garage') markShipDeparted();
@@ -247,12 +252,17 @@ export function ThemeProvider({ children }) {
       return true;
     }
     const button = event?.currentTarget;
+    const bounds = button?.classList?.contains('dimension-portal') && button.getBoundingClientRect();
+    const launch = bounds && { x: (bounds.left + bounds.width / 2) / innerWidth, y: (bounds.top + bounds.height / 2) / innerHeight };
+    const quick = !extended && (destination === BEYOND_CURVE || visited.current.has(destination));
+    if (!isEmbeddedPortfolio()) playRickSfx?.('charge');
+    setQuickDock(quick);
     setIntroScene(null);
-    setTrip({ destination, extended, origin: selectedDimension.current,
+    setTrip({ destination, extended, quick, launch, origin: selectedDimension.current,
       opener: button ?? document.getElementById('chat-input'),
     });
     return true;
-  }, [arrive, effectsPaused, finishTrip, introScene, markShipDeparted, selectMusic]);
+  }, [arrive, effectsPaused, finishTrip, introScene, markShipDeparted, playRickSfx, selectMusic]);
   const replayBeyond = useCallback(event => {
     if (selectedDimension.current === BEYOND_CURVE) crossDimension(event, BEYOND_CURVE, true);
   }, [crossDimension]);
@@ -322,9 +332,9 @@ export function ThemeProvider({ children }) {
   }, [theme, dimension, darkMode, palette]);
 
   return (
-      <ThemeContext.Provider value={{ musicStatus, musicVolume, changeMusicVolume, toggleMusic, effectsPaused, changeEffectsPaused, theme, darkMode, setTheme, anthemPlaying, toggleAnthem, crossDimension, crossing, dimension, beyondUnlocked, discoverBeyond, achievementVisible, eggMessage, setEggMessage, shipDeparted, markShipDeparted, introScene, replayIntro, replayBeyond, progress, enableExploration, resetExploration, recordDiscovery }}>
+      <ThemeContext.Provider value={{ musicStatus, musicVolume, changeMusicVolume, toggleMusic, getMusicTime, playRickSfx, effectsPaused, changeEffectsPaused, theme, darkMode, setTheme, anthemPlaying, toggleAnthem, crossDimension, crossing, dimension, beyondUnlocked, discoverBeyond, achievementVisible, eggMessage, setEggMessage, shipDeparted, markShipDeparted, introScene, replayIntro, replayBeyond, progress, enableExploration, resetExploration, recordDiscovery }}>
       {children}
-      {introScene && <DimensionalIntro key={introScene} scene={introScene} covered={Boolean(trip)} onDismiss={dismissIntro} />}
+      {introScene && <DimensionalIntro key={introScene} scene={introScene} quick={quickDock} covered={Boolean(trip)} onDismiss={dismissIntro} />}
       {trip && <DimensionTransit trip={trip} onArrive={arrive} onFinish={finishTrip} onMusicCue={setMusicCue} />}
     </ThemeContext.Provider>
   );

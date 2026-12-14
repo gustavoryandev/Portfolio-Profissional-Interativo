@@ -334,7 +334,10 @@ test('one moving canvas survives a missing mansion image and Escape settles the 
   let rendered = 0;
   const noop = () => {};
   t.mock.method(window.HTMLCanvasElement.prototype, 'getContext', () => ({
-    clearRect() { rendered++; },
+    drawImage() { rendered++; },
+    save: noop, restore: noop, translate: noop, scale: noop, rotate: noop,
+    ellipse: noop, arc: noop, clip: noop,
+    createLinearGradient: () => ({ addColorStop: noop }),
     setTransform: noop, beginPath: noop, closePath: noop, moveTo: noop, lineTo: noop,
     stroke: noop, fill: noop, fillRect: noop, quadraticCurveTo: noop,
     createRadialGradient: () => ({ addColorStop: noop }),
@@ -352,7 +355,7 @@ test('one moving canvas survives a missing mansion image and Escape settles the 
   const portal = $('.astra-full .dimension-portal-gold');
   await click(portal);
   assert.equal($('.beyond-transit[open]'), dialog);
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 1060)); });
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 1450)); });
   assert.equal(dialog.dataset.shot, 'curve');
   assert.equal(dialog.querySelector('canvas'), canvas);
   assert.ok(rendered > initialFrames);
