@@ -1,0 +1,71 @@
+/* Feedback stays on the controls and artwork. The gallery measures each
+   slide, so transforms on its containers would corrupt keyboard scrolling. */
+:root[data-theme="rick-morty"] {
+  --panel-entry: rick-switch-on;
+  --panel-ease: cubic-bezier(.18,.81,.26,1.19);
+  --panel-tilt: -9deg;
+}
+:root[data-theme="rick-morty"][data-dimension="corrupted"] {
+  --panel-entry: rick-register;
+  --panel-ease: cubic-bezier(.22,.65,.2,1);
+  --panel-tilt: 0deg;
+}
+:root[data-theme="rick-morty"][data-dimension="beyond-curve"] {
+  --panel-entry: rick-resolve;
+  --panel-ease: cubic-bezier(.14,.63,.27,1);
+  --panel-tilt: 4deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="rick-morty"]:not([data-rick-effects-paused], [data-rick-tab-hidden]) {
+    & :is(.rick-fold-arrow, .rick-tv-channel > svg, .option-menu-disclosure > svg) {
+      transition: transform var(--rick-motion-beat) var(--panel-ease);
+    }
+    & :is(.rick-tv-controls, .project-action, .project-ask-astra, .nav-astra, .cv-link, .astra-fab,
+          .header-actions > [aria-haspopup="menu"], .projects-track-controls, .astra-starter)
+      :is(svg, img, b) {
+      transition: translate .22s var(--panel-ease), rotate .25s var(--panel-ease);
+    }
+    & :is(.project-action, .rick-extra-links a):is(:hover, :focus-visible) > svg { translate: 2px -2px; }
+    & :is(.project-ask-astra, .nav-astra, .cv-link, .astra-fab, .astra-starter):is(:hover, :focus-visible)
+      :is(svg, img, b) { rotate: var(--panel-tilt); translate: 0 -2px; }
+    & .header-actions > [aria-haspopup="menu"][aria-expanded="true"] svg { rotate: -35deg; }
+    & :is(.rick-tv-controls, .projects-track-controls) button:first-of-type:is(:hover, :focus-visible) svg { translate: -2px; }
+    & :is(.rick-tv-controls, .projects-track-controls) button:last-of-type:is(:hover, :focus-visible) svg { translate: 2px; }
+    & :is(.neon-cta, .project-action, .project-filter, .project-ask-astra, .rick-extra-control, .menu-option,
+          .mobile-nav > *, .mobile-menu nav a, .language-switch button, .astra-starter):not(:disabled):active {
+      translate: 0 1px;
+      box-shadow: inset 0 0 0 2px currentColor;
+    }
+    & .scroll-nav a:is(:hover, :focus-visible, [aria-current="location"])::after {
+      transition: transform .28s var(--panel-ease), opacity .15s linear;
+      transform: scaleX(1.45);
+    }
+    & :is(.option-menu:popover-open, .project-image-modal[open] .project-image-modal-content,
+          .astra-shell-modal[open] .center-panel, .astra-resources[open], .rick-fold[open] > .rick-fold-body,
+          .dimension-project-details[open] .dossier-sheet) {
+      animation: var(--panel-entry) .23s var(--panel-ease);
+    }
+    & .project-tile:is(:hover, :focus-within)::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 12%, var(--relay-color), transparent 85%);
+      pointer-events: none;
+      animation: rick-read-card .65s var(--rick-motion-ease) forwards;
+    }
+    & .dimension-project-details[open] .dossier-sheet dt { animation: rick-register .3s ease-out; }
+    & .dimension-project-details[open] .dossier-sheet div:nth-child(2) dt { animation-delay: 55ms; }
+    & .dimension-project-details[open] .dossier-sheet div:nth-child(n+3) dt { animation-delay: 105ms; }
+  }
+}
+@keyframes rick-switch-on {
+  from { opacity: .74; translate: 0 -5px; }
+  48% { translate: 0 1px; }
+}
+@keyframes rick-register { from { opacity: .78; translate: -6px 0; } }
+@keyframes rick-resolve { from { opacity: .7; translate: 0 4px; } }
+@keyframes rick-read-card { from { transform: translateX(-72%); } to { transform: translateX(85%); opacity: 0; } }

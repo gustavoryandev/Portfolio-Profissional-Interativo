@@ -31,3 +31,146 @@
   .demo-center .rick-tv-screen { padding: 2px; }
   .demo-close { margin-inline-start: 0; }
 }
+
+/* The dial reads the channel index even with motion disabled. */
+.demo-center:is([data-presentation="garage"], [data-presentation="citadel"], [data-presentation="beyond"]) .rick-tv-screen {
+  position: relative;
+  isolation: isolate;
+}
+.rick-tv-screen:has(.tv-receiver) > :is(p, button:focus-visible) { position: relative; z-index: 1; }
+.demo-center[data-presentation="garage"] { --tuner: var(--primary); }
+.demo-center[data-presentation="citadel"] { --tuner: var(--accent); }
+.demo-center[data-presentation="beyond"] { --tuner: var(--beyond-energy); }
+.tv-dial {
+  position: relative;
+  flex: 0 1 clamp(48px, 14vw, 148px);
+  height: 12px;
+  margin-inline-start: auto;
+  color: var(--tuner);
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, var(--rick-frame) 0 1px, transparent 1px 6px) bottom / 100% 5px no-repeat;
+}
+.tv-dial i {
+  position: absolute;
+  inset-block: -4px;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.demo-center[data-presentation="citadel"] .tv-dial {
+  background: repeating-linear-gradient(90deg, var(--rick-frame) 0 5px, transparent 5px 8px);
+}
+.demo-center[data-presentation="citadel"] .tv-dial i { width: 6px; inset-block: -2px; }
+.demo-center[data-presentation="beyond"] .tv-dial {
+  background: linear-gradient(var(--rick-frame) 0 0) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 15px) center / 100% 5px no-repeat;
+}
+.demo-center[data-presentation="beyond"] .tv-dial i { width: 10px; height: 10px; inset-block: 1px; rotate: 45deg; }
+@media (width < 440px) {
+  .tv-dial { flex: 1 1 0; max-width: 72px; overflow: clip; height: 14px; }
+}
+.tv-receiver {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--tuner);
+  opacity: 0;
+  --tune-time: 1000ms;
+}
+.tv-receiver[data-signal="live"] { --tune-time: 550ms; }
+.tv-receiver[data-signal="lost"] { --tune-time: 680ms; color: var(--muted); }
+.tv-receiver svg {
+  position: absolute;
+  inset: 0;
+  width: min(24%, 168px);
+  height: 72%;
+  margin: auto;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.tv-shutter, .tv-beam { position: absolute; inset: 0; }
+.tv-shutter { background: var(--rick-console); }
+.tv-beam { background: linear-gradient(transparent 43%, currentColor 50%, transparent 52%); }
+[data-presentation="garage"] .tv-shutter {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--palette-primary-rgb) / .19) 3px 4px),
+    linear-gradient(150deg, var(--rick-console), var(--page) 65%);
+}
+[data-presentation="garage"] .tv-beam {
+  inset-inline: -8%;
+  /* Reuse a small monochrome noise tile. Only its position changes. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='96'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.18 .72' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='none' filter='url(%23s)' d='M0 0h144v96H0z'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, transparent 0 4px, rgb(var(--palette-primary-rgb) / .35) 4px 5px);
+  mask-image: linear-gradient(transparent 6%, #000 11%, transparent 13% 31%, #000 32% 36%, transparent 38% 67%, #000 70% 71%, transparent 79%);
+}
+[data-presentation="citadel"] .tv-shutter {
+  background:
+    linear-gradient(90deg, rgb(var(--palette-accent-rgb) / .18) 1px, transparent 1px) center / 32px 32px,
+    linear-gradient(rgb(var(--palette-accent-rgb) / .18) 1px, transparent 1px) center / 32px 32px,
+    var(--rick-console);
+}
+[data-presentation="beyond"] .tv-shutter {
+  background: radial-gradient(ellipse at center, var(--beyond-glow), var(--page) 62%);
+}
+[data-presentation="beyond"] .tv-beam {
+  background: radial-gradient(ellipse, currentColor, transparent 65%);
+  height: 3px;
+  margin-block: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-rick-effects-paused]) .tv-dial i { transition: left .5s cubic-bezier(.22,.82,.21,1.17); }
+  :root:not([data-rick-effects-paused]) .tv-receiver {
+    display: block;
+    animation: tv-capture var(--tune-time) linear;
+  }
+  :root:not([data-rick-effects-paused]) .tv-receiver[data-signal="tuning"] {
+    animation: tv-acquire 2.8s ease-in-out infinite;
+  }
+  .tv-receiver[data-signal="tuning"] .tv-shutter { opacity: .76; }
+  .tv-receiver[data-signal="live"] .tv-shutter { opacity: .38; }
+  .tv-receiver[data-signal="lost"] .tv-shutter { opacity: .46; }
+  [data-presentation="garage"] .tv-shutter { animation: tv-electron-gun var(--tune-time) var(--rick-motion-ease); }
+  [data-presentation="garage"] .tv-beam { animation: tv-static var(--tune-time) steps(8); }
+  [data-presentation="garage"] .tv-receiver svg { animation: tv-trace var(--tune-time) ease-out; }
+  [data-presentation="citadel"] .tv-shutter { animation: tv-split var(--tune-time) var(--rick-motion-ease); }
+  [data-presentation="citadel"] .tv-beam { animation: tv-raster var(--tune-time) ease-in-out; }
+  [data-presentation="citadel"] .tv-receiver svg { animation: tv-lock var(--tune-time) ease-out; }
+  [data-presentation="beyond"] .tv-shutter { animation: tv-iris var(--tune-time) ease-in; }
+  [data-presentation="beyond"] .tv-beam { animation: tv-horizon var(--tune-time) ease-out; }
+  [data-presentation="beyond"] .tv-receiver svg { animation: tv-orbit var(--tune-time) ease-out; }
+  .tv-receiver[data-signal="tuning"] .tv-beam { opacity: .12; }
+  .tv-receiver[data-signal="tuning"] svg { animation: tv-sweep 2.5s ease-in-out infinite alternate; }
+  :root[data-rick-tab-hidden] .demo-center .tv-receiver, :root[data-rick-tab-hidden] .demo-center .tv-receiver *,
+  :root .demo-center .tv-receiver[data-active="false"], :root .demo-center .tv-receiver[data-active="false"] * {
+    animation-play-state: paused;
+  }
+}
+@keyframes tv-capture { 0%, 19% { opacity: .9; } 62% { opacity: .53; } 100% { opacity: 0; } }
+@keyframes tv-acquire { 0%, 100% { opacity: .63; } 50% { opacity: .87; } }
+@keyframes tv-trace { from { stroke-dasharray: 1 180; } to { stroke-dasharray: 180 1; } }
+@keyframes tv-sweep { from { stroke-dasharray: 32 48; } to { stroke-dasharray: 168 6; stroke-dashoffset: -70; } }
+@keyframes tv-electron-gun {
+  0% { clip-path: inset(49% 35%); }
+  27% { clip-path: inset(48% 1%); }
+  58% { clip-path: inset(3% 0); }
+}
+@keyframes tv-static {
+  0% { transform: translate(7%, -23%); opacity: .18; }
+  37% { transform: translate(-6%, 7%); opacity: .55; }
+  100% { transform: translate(4%, 22%); opacity: 0; }
+}
+@keyframes tv-split {
+  0%, 18% { clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%, 0 50%, 100% 50%, 100% 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0, 0 100%, 100% 100%, 100% 100%, 0 100%); }
+}
+@keyframes tv-raster { from { transform: translateY(-55%); } to { transform: translateY(55%); } }
+@keyframes tv-lock { from { transform: scale(1.6); } 52% { transform: scale(.94); } }
+@keyframes tv-iris { from { clip-path: circle(80%); } to { clip-path: circle(0); } }
+@keyframes tv-horizon { from { transform: scaleX(.02); } 62% { transform: scaleX(1.6); } }
+@keyframes tv-orbit { from { transform: rotate(-60deg) scale(.5); } to { transform: rotate(12deg) scale(1.2); } }

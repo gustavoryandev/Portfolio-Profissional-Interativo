@@ -1,0 +1,181 @@
+.relay-portrait, :root[data-theme="rick-morty"] .astra-entrance-avatar {
+  display: block;
+  position: relative;
+  flex: none;
+}
+.rick-relay {
+  position: absolute;
+  top: -14%;
+  left: -14%;
+  width: 128%;
+  height: 128%;
+  color: var(--relay-color);
+  pointer-events: none;
+  opacity: .76;
+}
+.relay-scope {
+  display: inline-block;
+  width: 45px;
+  height: 11px;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+  color: var(--relay-color);
+  opacity: .65;
+}
+:root[data-theme="rick-morty"] {
+  --relay-color: var(--primary);
+  --relay-step: 46deg;
+  --relay-lock: relay-interference;
+  --relay-speed: 2.2s;
+}
+:root[data-theme="rick-morty"][data-dimension="corrupted"] {
+  --relay-color: var(--accent);
+  --relay-step: -90deg;
+  --relay-lock: relay-sync;
+  --relay-speed: 3.4s;
+}
+:root[data-theme="rick-morty"][data-dimension="beyond-curve"] {
+  --relay-color: var(--accent);
+  --relay-step: 21deg;
+  --relay-lock: relay-eclipse;
+  --relay-speed: 5.6s;
+}
+
+.dimension-astra-signal p { min-width: 0; }
+.dimension-astra-signal[data-relay="listening"] .relay-scope { opacity: 1; }
+.dimension-astra-signal .assistant-portrait[data-persona="meeseeks"] {
+  --greeting: relay-spring; --breath-time: 6s; --blink-time: 6.6s;
+}
+.dimension-astra-signal .assistant-portrait[data-persona="poopybutthole"] {
+  --greeting: relay-peek; --blink-time: 8.1s;
+}
+.dimension-astra-signal .assistant-portrait[data-persona="birdperson"] {
+  --greeting: relay-bow; --breath-time: 10.2s; --blink-time: 11.1s; --gesture-angle: -3deg;
+}
+.dimension-astra-signal .assistant-portrait[data-persona="evil-rick"] {
+  --greeting: relay-adjust; --breath-time: 9s; --blink-time: 8.6s; --gesture-angle: 3deg;
+}
+.dimension-astra-signal .assistant-portrait[data-persona="evil-morty"] {
+  --greeting: relay-glance; --breath-time: 11s; --blink-time: 12s; --gesture-angle: -1.5deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dimension-astra-signal[data-active="true"] .relay-portrait > :first-child {
+    animation: var(--relay-lock) .96s var(--rick-motion-ease);
+  }
+  .dimension-astra-signal[data-active="true"] .rick-relay {
+    animation: relay-align 1.2s var(--rick-motion-ease);
+  }
+  .dimension-astra-signal[data-active="true"] .relay-head {
+    transform-origin: center;
+    transform-box: view-box;
+    transition: transform .5s var(--rick-motion-ease);
+  }
+  .dimension-astra-signal[data-active="true"]:is([data-relay="listening"], :hover, :active) .relay-head {
+    transform: rotate(var(--relay-step));
+  }
+  .dimension-astra-signal[data-active="true"][data-relay="processing"] .relay-head {
+    animation: relay-seek var(--relay-speed) linear infinite;
+  }
+  .dimension-astra-signal[data-active="true"] .relay-scope path {
+    stroke-dasharray: 100;
+    animation: relay-trace 1.32s ease-out;
+  }
+  .dimension-astra-signal[data-active="true"][data-relay="processing"] .relay-scope path {
+    stroke-dasharray: 20 10;
+    animation: relay-wait 1.55s linear infinite;
+  }
+  .dimension-astra-signal[data-active="true"][data-relay="speaking"] .relay-scope {
+    animation: relay-voice 1.88s ease-in-out infinite;
+  }
+  .dimension-astra-signal[data-active="true"][data-relay="speaking"] .relay-scope path { animation: none; }
+  .dimension-astra-signal[data-active="true"][data-relay="speaking"] .relay-head {
+    animation: relay-align .9s ease-out;
+  }
+  /* Register the blink to the artwork. The irregular long/short pairs run
+     on the compositor and stop when the shared observer loses the portrait. */
+  :root .dimension-astra-signal[data-active="true"] .assistant-portrait[data-active="true"] .portrait-lids {
+    animation: relay-blink calc(var(--blink-time) * 3) linear infinite;
+  }
+  :root .dimension-astra-signal[data-active="true"] .assistant-portrait[data-active="true"] .portrait-breath {
+    animation: relay-breathe var(--breath-time) ease-in-out infinite;
+  }
+  .dimension-astra-signal .assistant-portrait[data-active="true"]:is([data-gesture="greeting"], [data-gesture="reply"]) .portrait-gesture {
+    animation: var(--greeting, portrait-present) 1.08s var(--rick-motion-ease);
+  }
+  .dimension-astra-signal .assistant-portrait[data-active="true"][data-persona="evil-morty"][data-gesture="processing"] .portrait-gesture {
+    animation: relay-glance 1.48s ease-in-out;
+  }
+  /* Use the entrance's own duration so the dial and progress line end on
+     the same frame as its automatic dismissal. */
+  :root[data-theme="rick-morty"]:not([data-rick-effects-paused]) .astra-entrance-panel {
+    animation-duration: 1.24s;
+  }
+  :root[data-theme="rick-morty"]:not([data-rick-effects-paused]) .astra-entrance-avatar .rick-relay {
+    animation: relay-connect var(--relay-duration) var(--rick-motion-ease) both;
+  }
+  :root[data-theme="rick-morty"]:not([data-rick-effects-paused]) .astra-entrance-avatar img {
+    animation: var(--relay-lock) 1.28s .25s var(--rick-motion-ease) both;
+  }
+  :root[data-theme="rick-morty"]:not([data-rick-effects-paused]) .astra-entrance-line {
+    animation: relay-line var(--relay-duration) var(--rick-motion-ease) both;
+  }
+  :root[data-rick-effects-paused] .astra-entrance :is(.astra-entrance-line, .astra-entrance-panel) {
+    animation: none;
+    translate: none;
+  }
+}
+@keyframes relay-interference {
+  0% { clip-path: inset(48% 0); opacity: .45; }
+  27% { clip-path: inset(20% 0); transform: translateX(-2%); }
+  48% { clip-path: inset(0); transform: translateX(3%); }
+  70% { transform: translateX(-1%); }
+  100% { clip-path: inset(0); }
+}
+@keyframes relay-sync {
+  from { clip-path: inset(0 45%); opacity: .4; }
+  to { clip-path: inset(0); }
+}
+@keyframes relay-eclipse {
+  from { clip-path: circle(0% at 36% 62%); }
+  to { clip-path: circle(82% at 36% 62%); }
+}
+@keyframes relay-align { from { transform: rotate(var(--relay-step)) scale(1.2); opacity: .18; } }
+@keyframes relay-seek { to { transform: rotate(1turn); } }
+@keyframes relay-trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes relay-wait { to { stroke-dashoffset: -60; } }
+@keyframes relay-voice {
+  0%, 55%, 100% { transform: scaleY(.5); opacity: .65; }
+  18%, 75% { transform: scaleY(1.18); opacity: 1; }
+  32%, 87% { transform: scaleY(.74); }
+  41%, 92% { transform: scaleY(1.05); }
+}
+@keyframes relay-blink {
+  0%, 17%, 18.2%, 48%, 49.3%, 50.4%, 51.4%, 88%, 89.3%, 100% { transform: translateY(var(--lid-rest)); }
+  17.55%, 17.72%, 48.6%, 48.85%, 50.88%, 88.5%, 88.75% { transform: translateY(0); }
+}
+@keyframes relay-breathe { 42% { transform: translateY(-.9%); } }
+@keyframes relay-bow { 38% { transform: translateY(3%) rotate(-2deg); } 79% { transform: translateY(-.4%); } }
+@keyframes relay-spring {
+  13% { transform: translateY(5%); }
+  42% { transform: translateY(-5%) rotate(var(--gesture-angle)); }
+  66% { transform: translateY(1.5%) rotate(-3deg); }
+}
+@keyframes relay-peek { 30% { transform: rotate(var(--gesture-angle)); } 62% { transform: translateY(-3%) rotate(-4deg); } }
+@keyframes relay-adjust {
+  28%, 39% { transform: translateX(-1.5%) rotate(-3deg); }
+  52%, 76% { transform: translateX(1%) rotate(2deg); }
+}
+@keyframes relay-glance { 41%, 70% { transform: translateY(-1%) rotate(-1.5deg); } }
+@keyframes relay-connect {
+  0% { transform: rotate(-80deg) scale(1.34); opacity: 0; }
+  27% { transform: rotate(0) scale(1); opacity: 1; }
+  82% { transform: rotate(var(--relay-step)); }
+  100% { transform: rotate(var(--relay-step)) scale(.92); opacity: .14; }
+}
+@keyframes relay-line {
+  from { transform: scaleX(.01); }
+  24% { transform: scaleX(.37); }
+  78% { transform: scaleX(.89); }
+  to { transform: scaleX(1); opacity: .25; }
+}

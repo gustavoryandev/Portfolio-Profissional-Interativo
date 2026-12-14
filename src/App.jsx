@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import PortfolioPage from './pages/PortfolioPage';
 import PortfolioIntro from './components/PortfolioIntro';
 import AstraEntrance from './components/AstraEntrance';
+import { RICK_INTRO_DURATION } from './motionPreferences';
+import { useReducedSceneMotion } from './components/rick/sceneAssets';
 import { AstraContext } from './context/AstraContext';
 import useMobileViewport from './hooks/useMobileViewport';
 import useMobileLayout from './hooks/useMobileLayout';
@@ -32,7 +34,8 @@ export default function App() {
   const { t, i18n } = useTranslation();
   const [route, setRoute] = useState(readRoute);
   const { path } = route;
-  const { theme, setTheme, introScene } = useContext(ThemeContext) ?? {};
+  const { theme, setTheme, introScene, effectsPaused } = useContext(ThemeContext) ?? {};
+  const reduced = useReducedSceneMotion();
   const [lab] = useState(() => createLaboratory({ uiLanguage: () => i18n.resolvedLanguage }));
   const [actions] = useState(() => createAstraActionEngine({ lab, projectIds }));
   const [labHandoff, setLabHandoff] = useState(null);
@@ -49,11 +52,12 @@ export default function App() {
   const fullPersona = useAssistantPersona('full');
   const assistantName = persona?.name ?? 'Astra';
   const mobile = useMobileLayout();
-  const showIntro = full && !introSeen && !mobile;
+  const skipIntro = mobile || (theme === 'rick-morty' && (effectsPaused || reduced));
+  const showIntro = full && !introSeen && !skipIntro;
   const finishIntro = useCallback(() => setIntroSeen(true), []);
   useEffect(() => {
-    if (full && mobile) finishIntro();
-  }, [full, mobile, finishIntro]);
+    if (full && skipIntro) finishIntro();
+  }, [full, skipIntro, finishIntro]);
   const portfolioVisited = useRef(!full);
   if (!full) portfolioVisited.current = true;
   const close = () => { dialog.current?.close(); setOpened(false); };
@@ -168,6 +172,6 @@ export default function App() {
         arcade={full ? route.arcade : null} arcadeChallenge={route.challenge} onOpenArcade={openArcade} onCloseArcade={() => navigate('/chat')} /></Suspense>}
       {(full || opened) && <BeyondAchievement />}
     </dialog>
-    {showIntro && <AstraEntrance duration={theme === 'rick-morty' ? 2800 : 1600} onFinish={finishIntro} />}
+    {showIntro && <AstraEntrance duration={theme === 'rick-morty' ? RICK_INTRO_DURATION.astra : 1600} onFinish={finishIntro} />}
   </AstraContext.Provider>;
 }
