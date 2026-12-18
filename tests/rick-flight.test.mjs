@@ -35,6 +35,8 @@ test('only sustained slow frames lower resolution, with bounded backing stores f
   assert.equal(sample(8), 1);
   assert.equal(sample(12), 2);
   assert.equal(sample(16), undefined);
+  const cold = monitorFlightFrames();
+  assert.deepEqual([120, 17, 100, 93].map(cold), [undefined, undefined, undefined, 1]);
   const mobile = flightQuality(390, 844, { devicePixelRatio: 3 }, 2);
   assert.equal(mobile.detail, 'low');
   assert.ok(390 * 844 * mobile.density ** 2 <= 252001);

@@ -39,7 +39,7 @@ export function flightRoute({ destination, extended, quick }) {
 
 export function flightQuality(width, height, device, level = 0) {
   const compact = width < 768 || device.connection?.saveData || device.hardwareConcurrency <= 4;
-  const pixels = compact ? [610000, 400000, 252000] : [1490000, 920000, 590000];
+  const pixels = compact ? [490000, 310000, 208000] : [1080000, 650000, 398000];
   return {
     detail: compact || level > 0 ? 'low' : 'high',
     density: Math.min(compact ? 1.25 : 1.5, device.devicePixelRatio || 1,
@@ -52,12 +52,14 @@ export function monitorFlightFrames() {
   let level = 0;
   let sample = 0;
   let late = 0;
+  let stalled = 0;
   return delta => {
     if (level >= 2) return;
     if (delta > 23) late++;
-    if (++sample < 16) return;
-    const reduce = late >= 6;
-    late = sample = 0;
+    if (delta > 75) stalled++;
+    if (++sample < 16 && stalled < 3) return;
+    const reduce = late >= 6 || stalled >= 3;
+    stalled = late = sample = 0;
     if (reduce) return ++level;
   };
 }
