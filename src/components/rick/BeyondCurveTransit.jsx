@@ -4,7 +4,7 @@ import { REDUCED_MOTION_QUERY, RICK_ARRIVAL_DURATION } from '../../motionPrefere
 import { BEYOND_CURVE } from '../../data/rickDimensions';
 import SceneBackdrop from './SceneBackdrop';
 import { preloadScene } from './sceneAssets';
-import { flightQuality, flightRoute, monitorFlightFrames } from './flightTimeline.js';
+import { flightQuality, flightRoute, monitorFlightFrames, portalClock } from './flightTimeline.js';
 import { createFlightClock } from '../../services/rickThemeMusic.js';
 import { ThemeContext } from '../../context/ThemeState';
 import { RickTransitMusic } from '../RickThemeMusic';
@@ -112,7 +112,7 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
       });
       // A cold import must not consume the opening of a short trip.
       let prev = performance.now();
-      const elapsed = extended ? createFlightClock(start, getMusicTime) : createFlightClock(prev);
+      const elapsed = extended ? createFlightClock(start, getMusicTime) : portalClock(prev);
       function advance(now) {
         if (!active) return;
         const time = Math.min(route.duration, elapsed(now));

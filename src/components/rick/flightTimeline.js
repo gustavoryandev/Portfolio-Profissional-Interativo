@@ -38,6 +38,21 @@ export function flightRoute({ destination, extended, quick }) {
   };
 }
 
+// Short trips have no backing track. Keep their sound and camera together
+// when a cold image upload or a long frame would skip a whole portal.
+export function portalClock(start) {
+  let previous = start;
+  let elapsed = 0;
+  return now => {
+    // Bound the extension on persistently overloaded devices. Once the
+    // two-second allowance is exhausted, keep pace with wall time.
+    const step = Math.min(50, Math.max(0, now - previous));
+    elapsed = Math.max(elapsed + step, now - start - 2000);
+    previous = Math.max(previous, now);
+    return elapsed;
+  };
+}
+
 export function flightQuality(width, height, device, level = 0) {
   const compact = width < 768 || device.connection?.saveData || device.hardwareConcurrency <= 4;
   const pixels = compact ? [490000, 310000, 208000] : [1080000, 650000, 398000];

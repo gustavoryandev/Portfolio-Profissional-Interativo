@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flightQuality, flightRoute, monitorFlightFrames, score } from '../src/components/rick/flightTimeline.js';
+import { flightQuality, flightRoute, monitorFlightFrames, portalClock, score } from '../src/components/rick/flightTimeline.js';
 import { crossingAt } from '../src/components/rick/curveFlight.js';
 
 test('the Curve, the breach and the final threshold keep their musical cues', () => {
@@ -26,6 +26,38 @@ test('repeat trips cross on foot, reach one destination and never start an engin
     }
     assert.deepEqual(cues.map(c => c.sound).filter(Boolean), ['portal', 'cross', 'arrival']);
     assert.equal(cues.filter(c => c.arrival).length, 1);
+  }
+});
+
+test('a stalled frame cannot skip the membrane, the interior or the far rim', () => {
+  const elapsed = portalClock(500);
+  assert.equal(elapsed(499), 0);
+  assert.equal(elapsed(516), 16);
+  assert.equal(elapsed(1300), 66);
+  assert.equal(elapsed(1316), 82);
+  for (const duration of [2500, 2700, 3600, 4050]) {
+    const clock = portalClock(0);
+    let now = 0, time = 0, contact = 0, interior = 0, exit = 0;
+    const stalls = [.35, .49, .74, .83];
+    let last = crossingAt(0, duration, false);
+    while (time < duration) {
+      if (time / duration >= stalls[0]) {
+        now += 370;
+        stalls.shift();
+      }
+      time = clock(now += 50);
+      const pose = crossingAt(time, duration, false);
+      if (pose.contact > 0 && pose.contact < 1) contact++;
+      if (pose.contact === 1 && !pose.exit) interior++;
+      if (pose.exit > 0 && pose.exitZ > .25) exit++;
+      assert.ok(last.entryZ / pose.entryZ < 1.23);
+      assert.ok(last.exitZ / pose.exitZ < 1.23);
+      last = pose;
+    }
+    assert.ok(contact >= 7 && interior >= 5 && exit >= 12);
+    const overloaded = portalClock(0);
+    for (let ms = 0; ms < duration + 2000; ms += 250) overloaded(ms);
+    assert.ok(overloaded(duration + 2000) >= duration);
   }
 });
 
