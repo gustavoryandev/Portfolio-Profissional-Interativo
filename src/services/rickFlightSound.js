@@ -19,7 +19,7 @@ export function createFlightSound(clock, volume) {
   }
 
   // Each voice is a one-shot with its own attack, pitch sweep and decay.
-  // Filtered wind supplies propulsion without another recording or asset.
+  // Resonant noise and pitch sweeps are generated only for the crossing.
   function voice(type, from, to, gain, attack, duration, delay = 0) {
     const start = context.currentTime + delay;
     const end = start + duration;
@@ -63,21 +63,26 @@ export function createFlightSound(clock, volume) {
         voice('triangle', 392, 784, .014, .012, .19, .08);
         break;
       case 'thrust':
-        voice('wind', 180, 2000, .15, .32, 1.42);
-        voice('sine', 56, 137, .038, .23, 1.15);
+        voice('wind', 260, 2500, .12, .71, 1.38);
+        voice('sine', 78, 152, .036, .54, 1.12);
+        voice('sine', 680, 126, .026, .055, .48, .87);
         break;
       case 'rupture':
-        voice('sine', 168, 38, .085, .015, .66);
-        voice('wind', 3600, 170, .16, .008, .71);
+        voice('sine', 168, 38, .085, .015, .79);
+        voice('wind', 3800, 170, .16, .008, .71);
+        voice('triangle', 1580, 304, .016, .009, .29, .04);
+        voice('wind', 1700, 4200, .033, .025, .32, .19);
         break;
       case 'portal':
-        voice('wind', 920, 3800, .058, .13, .64);
-        voice('sine', 349, 698, .032, .12, .85);
-        voice('sine', 415, 831, .021, .16, .8, .045);
+        voice('wind', 4200, 950, .079, .012, .24);
+        voice('sine', 840, 159, .044, .024, .39);
+        voice('wind', 640, 3100, .062, .12, .57, .07);
+        voice('sine', 208, 627, .023, .16, .57, .1);
         break;
       case 'cross':
         voice('wind', 2300, 120, .14, .1, .78);
         voice('sine', 392, 98, .044, .08, .55);
+        voice('triangle', 124, 481, .015, .09, .24, .17);
         break;
       case 'arrival':
         voice('sine', 585, 587, .018, .085, 1.15);
