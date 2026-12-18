@@ -1,4 +1,6 @@
-import { mix, ease, noise, shape, fill, line, drop, bloom } from './flightArt.js';
+import { drawNebula, prepareNebula } from './curveNebula.js';
+import { score } from './flightTimeline.js';
+import { TAU, mix, ease, noise, shape, fill, line, drop, bloom, contour } from './flightArt.js';
 
 // Bake distant clouds once. All nearer features are projected from world
 // coordinates, with a shared, gently curving path for the viewer's eyes.
@@ -130,6 +132,54 @@ function windowInto(ctx, photo, x, y, size, angle, offset, gold) {
   ctx.restore();
 }
 
+// On a replay, the origin and the destination are the same garden.
+// Interleave glimpses of other worlds along the Curve, even in that case.
+function otherWorld(index) {
+  const image = document.createElement('canvas');
+  image.width = image.height = 128;
+  const ctx = image.getContext('2d');
+  if (!ctx) return null;
+  const [sky, sun, ridge] = [
+    ['#6c168b', '#ffb05c', '#35105f'], ['#0b4481', '#83ffd1', '#063858'],
+    ['#941756', '#ffe577', '#521255'], ['#3849ad', '#ffadb7', '#1d185a'],
+  ][index];
+  const air = ctx.createLinearGradient(0, 10, 0, 100);
+  air.addColorStop(0, sky);
+  air.addColorStop(.7, sun);
+  air.addColorStop(1, sky);
+  ctx.fillStyle = air;
+  ctx.fillRect(0, 0, 128, 128);
+  drop(ctx, 45 + 9 * index, 52, 25, '#ffffb4');
+  drop(ctx, 92, 29, 7, sun);
+  for (let layer = 0; layer < 3; layer++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 128);
+    for (let i = 0; i <= 32; i++) {
+      const peak = noise(i + 71 * layer + index * 33);
+      const y = 79 + 15 * layer + 9 * Math.sin(i * .3 + layer) - 43 * peak ** 4;
+      ctx.lineTo(4 * i, y);
+    }
+    ctx.lineTo(128, 128);
+    fill(ctx, layer === 2 ? ridge : ridge + '99');
+  }
+  return { image, x: 0, y: 0, w: 128, h: 128 };
+}
+
+// Reuse the small, distant lenses. The larger, free-floating lenses
+// refract in real time as the viewer passes them.
+function lensStrip(photo, firstWorld) {
+  const strip = document.createElement('canvas');
+  strip.width = 512;
+  strip.height = 128;
+  const ctx = strip.getContext('2d');
+  if (!ctx) return null;
+  for (let i = 0; i < 4; i++) {
+    const landscape = i % 2 ? photo : otherWorld(firstWorld + i / 2);
+    windowInto(ctx, landscape, 64 + i * 128, 64, 50, 0, (i + .5) / 4, true);
+  }
+  return strip;
+}
+
 function drift(ctx, view, images) {
   const { travel, low, width, height, clock, f } = view;
   // A fixed depth lattice keeps every droplet on its own continuous path.
@@ -154,6 +204,172 @@ function drift(ctx, view, images) {
     }
   }
   ctx.globalAlpha = 1;
+}
+
+// Light curves towards the eye. Two successive wavefronts overtake it
+// at different depths before the amber film gives way.
+function acceleration(ctx, view) {
+  const { width, height, time, f, clock, low } = view;
+  const boost = ease(2360, 3060, time);
+  if (!boost) return;
+  const front = ease(3090, 3790, time);
+  const x = width * .5 + f * (.12 - .095 * front), y = height * .45;
+  const length = Math.hypot(width, height);
+  ctx.save();
+  ctx.globalAlpha = boost;
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, length * .64);
+  glow.addColorStop(0, '#fff9c5');
+  glow.addColorStop(.07, '#ff9a45');
+  glow.addColorStop(.25, '#be214c');
+  glow.addColorStop(.52, '#382076');
+  glow.addColorStop(1, '#061839');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  for (let i = 0; i < (low ? 60 : 100); i++) {
+    const a = i * 2.4;
+    const z = (noise(i + 79) + clock * (.49 + .45 * noise(i))) % 1;
+    const r = length * (.022 + z * z * .99);
+    const w = .003 + noise(i + 38) ** 3 * .054;
+    const point = (d, angle) => [x + d * Math.cos(angle), y + d * Math.sin(angle)];
+    ctx.globalAlpha = boost * (1 - ease(.79, 1, z));
+    ctx.beginPath();
+    ctx.moveTo(...point(r * .09, a));
+    const bend = .38 * Math.sin(clock * 2 + 2 * a);
+    ctx.quadraticCurveTo(...point(r * .38, a + bend), ...point(r, a - w));
+    ctx.lineTo(...point(r * 1.18, a + w));
+    ctx.quadraticCurveTo(...point(r * .38, a + bend + .05), ...point(r * .09, a));
+    fill(ctx, ['#ff644077', '#fff3a592', '#ee4a4955', '#4e8befad'][i % 4]);
+  }
+  for (let i = 0; i < 3; i++) {
+    const sweep = ease(2420 + 345 * i, 3370 + 345 * i, time);
+    if (sweep === 1 || !sweep) continue;
+    const amber = i === 2;
+    const base = length * (.018 + .78 * sweep ** 3);
+    ctx.globalAlpha = boost * ease(0, .25, sweep);
+    const crest = [];
+    for (let j = 0; j < 112; j++) {
+      const a = j * TAU / 112;
+      const r = base * (1 + .09 * Math.sin(3 * a + clock * 3)
+        + .028 * Math.cos(9 * a - clock * 5) + .06 * noise(j + 8));
+      crest.push([x + r * Math.cos(a), y + .85 * r * Math.sin(a)]);
+    }
+    shape(ctx, crest);
+    line(ctx, amber ? '#ff6d166d' : '#007dff98', .25 * base);
+    line(ctx, amber ? '#ffcb32' : '#37ffff', .077 * base);
+    line(ctx, '#ffffd9', .024 * base);
+    ctx.beginPath();
+    for (let j = 0; j < crest.length; j += 2) {
+      const [px, py] = crest[j];
+      const outward = 1 + .41 * noise(j) ** 2;
+      ctx.moveTo(px, py);
+      ctx.lineTo(mix(x, px, outward), mix(y, py, outward));
+    }
+    line(ctx, '#c3ffffbb', Math.max(1, .006 * base));
+  }
+  ctx.restore();
+}
+
+function barrier(ctx, view, lenses) {
+  const { width, height, f, clock, time, low } = view;
+  const flare = ease(3610, 3990, time) * (1 - ease(4120, 4630, time));
+  if (!flare) return;
+  const pulse = ease(3670, 4580, time);
+  const x = width * (.55 - .32 * pulse), y = height * (.43 + .12 * pulse);
+  const far = Math.hypot(width, height);
+  ctx.save();
+  ctx.globalAlpha = flare;
+  const field = ctx.createRadialGradient(x, y, 0, x, y, far * .62);
+  field.addColorStop(0, '#fffdd2');
+  field.addColorStop(.21, '#ffdd32');
+  field.addColorStop(.57, '#ff8b16');
+  field.addColorStop(1, '#ab2e49');
+  ctx.fillStyle = field;
+  ctx.fillRect(0, 0, width, height);
+  ctx.translate(x, y);
+  for (let i = 0; i < (low ? 22 : 36); i++) {
+    const a = i * 2.4 + .04 * clock;
+    const r = (.12 + .67 * noise(i + 4)) * f * (.65 + pulse * 1.44);
+    const size = r * (.12 + .29 * noise(i));
+    const px = r * Math.cos(a), py = r * Math.sin(a);
+    contour(ctx, { x: px, y: py, rx: size * 1.28, ry: size }, clock, 1.7);
+    fill(ctx, i % 2 ? '#ff811b55' : '#ff6f192d');
+    line(ctx, '#fffd9b8a', f * .005);
+    if (i % 4 === 0 && lenses.destination && r > f * .23) {
+      ctx.drawImage(lenses.destination, i % 16 * 32, 0, 128, 128,
+        px - size, py - size, 2 * size, 2 * size);
+    }
+  }
+  for (let i = 0; i < 20; i++) {
+    const a = TAU * i / 20, r = f * (.19 + noise(i) * .45);
+    ctx.beginPath();
+    ctx.moveTo(r * Math.cos(a), r * Math.sin(a));
+    ctx.lineTo(0, f * .018);
+    ctx.lineTo(0, -f * .018);
+    fill(ctx, '#fffcd398');
+  }
+  bloom(ctx, 0, 0, f * .33, '#fffff9');
+  ctx.restore();
+}
+
+// Each turn of the Curve carries a string of small golden worlds.
+// The break travels outwards along the coil, scattering embers in its wake.
+function spiral(ctx, view, lenses) {
+  const { time, width, height, f, clock, low } = view;
+  const reveal = ease(score.hold - 160, score.hold + 940, time);
+  if (!reveal || time >= score.beyond) return;
+  const rupture = ease(score.breach, score.beyond, time);
+  const count = low ? 84 : 122;
+  const scale = f * (.74 + .26 * reveal + .07 * Math.sin(clock * 3));
+  const coil = u => {
+    const a = u * 13.8 - .8 * clock + .06 * Math.sin(8 * u + clock * 4);
+    const z = 1 + .17 * u * Math.cos(a + clock) - .61 * rupture;
+    const r = scale * (.028 + .37 * u ** 1.5) / z;
+    return [r * Math.cos(a), r * .91 * Math.sin(a)];
+  };
+  ctx.save();
+  ctx.translate(width * .51, height * .415);
+  ctx.rotate(-.38);
+  ctx.globalAlpha = reveal * (1 - rupture);
+  bloom(ctx, 0, 0, scale * .6, '#311740bc');
+  const end = Math.floor(count * reveal);
+  ctx.beginPath();
+  for (let i = 0; i <= end; i++) ctx.lineTo(...coil(i / count));
+  line(ctx, '#ff89226b', .041 * scale);
+  line(ctx, '#ffcf2d', .012 * scale);
+  line(ctx, '#ffffa4', .004 * scale);
+  for (let i = 0; i <= end; i++) {
+    const u = i / count;
+    const [x, y] = coil(u);
+    const radius = scale * (.006 + .026 * u ** 2) * (.7 + .5 * noise(i)) / (1 - .61 * rupture);
+    const split = ease(.48 * u, .48 * u + .5, rupture);
+    const map = i % 2 ? lenses.origin : lenses.destination;
+    ctx.globalAlpha = reveal * (1 - split);
+    if (split < 1) {
+      drop(ctx, x, y, radius * 1.15, '#ffad24');
+      if (map && radius > 4) {
+        const r = radius * 1.23;
+        ctx.drawImage(map, i % 4 * 128, 0, 128, 128, x - r, y - r, r * 2, r * 2);
+      }
+      drop(ctx, x, y, radius, '#fff5458d');
+      line(ctx, '#fff895', 1.5);
+      drop(ctx, x - radius * .35, y - radius * .4, radius * .2, '#ffffef');
+    }
+    if (!split || split === 1) continue;
+    ctx.globalAlpha = Math.sin(Math.PI * split);
+    for (let j = 0; j < 3; j++) {
+      const a = i * 2.4 + j * 1.63;
+      const d = f * split ** 1.7 * (.05 + .6 * noise(i + j * 41));
+      drop(ctx, x + d * Math.cos(a), y + d * Math.sin(a), 1 + radius * .12,
+        ['#fffdb6', '#ff8815', '#ff4a14'][j], 1.4 + split * 5, a);
+    }
+  }
+  if (rupture) {
+    ctx.globalAlpha = Math.sin(Math.PI * rupture);
+    const [px, py] = coil(Math.min(1, rupture * 1.16));
+    bloom(ctx, px, py, scale * .18, '#ff7023');
+    bloom(ctx, px, py, scale * .055, '#ffffc2');
+  }
+  ctx.restore();
 }
 
 // Fractures subdivide as the eye passes them. Adjacent faces share an
@@ -204,7 +420,7 @@ function fractures(ctx, view, origin) {
   ctx.restore();
 }
 
-export function between(ctx, view, images, clouds) {
+function currents(ctx, view, images, clouds) {
   const { width, height, x, y, f, low, travel } = view;
   view.eyeX = bendX(travel);
   view.eyeY = bendY(travel);
@@ -225,4 +441,19 @@ export function between(ctx, view, images, clouds) {
   ctx.restore();
   fractures(ctx, view, images.origin);
   drift(ctx, view, images);
+}
+
+export function between(ctx, view, images, clouds, cache) {
+  const { extended, time } = view;
+  if (!extended || time < 3060) currents(ctx, view, images, clouds);
+  if (!extended) return;
+  if (time < score.beyond) {
+    if (images.origin) cache.origin ??= lensStrip(images.origin, 0);
+    if (images.destination) cache.destination ??= lensStrip(images.destination, 2);
+  }
+  prepareNebula(view, cache);
+  if (time < 3990) acceleration(ctx, view);
+  else if (time > 4120) drawNebula(ctx, view, cache);
+  barrier(ctx, view, cache);
+  spiral(ctx, view, cache);
 }

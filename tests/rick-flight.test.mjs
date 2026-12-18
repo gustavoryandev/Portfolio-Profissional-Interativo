@@ -29,6 +29,16 @@ test('repeat trips cross on foot, reach one destination and never start an engin
   }
 });
 
+test('the golden membrane closes the view until the musical step into Beyond', () => {
+  const pose = time => crossingAt(time, score.clear, true);
+  assert.equal(pose(score.portal).exit, 0);
+  assert.equal(pose(score.stable).exit, 1);
+  assert.equal(pose(score.stable).aperture, 0);
+  assert.ok(pose(score.step).aperture > 0);
+  assert.equal(pose(score.threshold).aperture, 1);
+  assert.ok(pose(score.threshold).exitZ > pose(score.reveal).exitZ);
+});
+
 test('the eye crosses two planes in order and sees the destination before arrival', () => {
   for (const destination of ['lab', 'corrupted', 'beyond-curve']) {
     for (const quick of [true, false]) {
