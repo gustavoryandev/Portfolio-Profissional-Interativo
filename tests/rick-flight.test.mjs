@@ -29,6 +29,18 @@ test('repeat trips cross on foot, reach one destination and never start an engin
   }
 });
 
+test('both portals present the Citadel before landing, including return trips', () => {
+  for (const origin of ['lab', 'beyond-curve']) {
+    for (const quick of [false, true]) {
+      const route = flightRoute({ origin, destination: 'corrupted', quick });
+      const cue = route.cues.find(item => item.arrival);
+      assert.equal(cue.shot, 'citadel');
+      assert.ok(crossingAt(cue.at, route.duration, false).aperture > .98);
+      assert.ok(cue.at + route.presentationMs > route.duration + 480);
+    }
+  }
+});
+
 test('a stalled frame cannot skip the membrane, the interior or the far rim', () => {
   const elapsed = portalClock(500);
   assert.equal(elapsed(499), 0);

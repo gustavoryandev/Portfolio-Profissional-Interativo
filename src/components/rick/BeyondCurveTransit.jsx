@@ -18,7 +18,7 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
   const finish = useRef(null);
   const incoming = trip.destination === BEYOND_CURVE;
   const dock = trip.destination === 'corrupted';
-  const backdrop = incoming ? 'mansion' : dock ? 'plaza' : 'garage';
+  const backdrop = incoming ? 'mansion' : dock ? 'dock' : 'garage';
   const origin = trip.origin === BEYOND_CURVE ? 'mansion' : trip.origin === 'corrupted' ? 'plaza' : 'garage';
   const portal = incoming || trip.origin === BEYOND_CURVE ? undefined : trip.origin;
   const extended = incoming && trip.extended;
@@ -65,16 +65,16 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
     skip.current.focus({ preventScroll: true });
     if (!incoming) void preloadScene(dock ? 'citadelExterior' : 'labExterior');
 
-    function present(now) {
+    function present(now, arrivalShot) {
       if (presentationStart !== undefined) return;
       presentationStart = now;
-      if (!dock) setShot(backdrop);
+      setShot(arrivalShot);
     }
 
     function finishFlight(now) {
       // Mount the new theme under the completed landscape, after the rim
       // has left the frame. The compositor carries the last forward drift.
-      const presentation = extended ? RICK_ARRIVAL_DURATION.beyond : 0;
+      const presentation = extended ? RICK_ARRIVAL_DURATION.beyond : route.presentationMs ?? 0;
       const duration = Math.max(480, presentationStart + presentation - now);
       node.style.setProperty('--settle-duration', `${duration}ms`);
       node.dataset.landed = 'true';
@@ -133,7 +133,7 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
           const cue = route.cues[++cueIndex];
           if (cue.gain) onMusicCue?.(cue.gain);
           if (cue.sound && time - cue.at < 260) playRickSfx(cue.sound);
-          if (cue.arrival) present(now);
+          if (cue.arrival) present(now, cue.shot ?? backdrop);
           else setShot(cue.shot);
         }
         node.style.setProperty('--flight-progress', time / route.duration);
@@ -190,6 +190,7 @@ export default function BeyondCurveTransit({ trip, onArrive, onFinish, onMusicCu
     <div className="transit-meter" aria-hidden="true"><i /></div>
     <div key={shot} className="beyond-transit-caption">
       {shot === 'mansion' ? <><p>{t('rick.beyond.scenes.mansion')}</p><h2>{t('rick.beyond.name')}</h2></>
+        : shot === 'citadel' ? <><p>{t('rick.welcomeGustavo')}</p><h2>{t('rick.citadelName')}</h2></>
         : shot === 'garage' ? <h2>{t('rick.garageName')}</h2>
           : <p>{t(`rick.beyond.scenes.${shot}`)}</p>}
     </div>

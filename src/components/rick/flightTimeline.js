@@ -28,12 +28,16 @@ export function flightRoute({ destination, extended, quick }) {
     : (quick ? 2500 : 3600);
   return {
     duration,
+    // The Citadel's welcome starts inside the portal and continues across
+    // the landing. Give returning visitors a shorter presentation.
+    ...(destination === 'corrupted' && { presentationMs: quick ? 1750 : 2400 }),
     cues: [
       { at: 0, shot: 'transit' },
       { at: duration * .21, shot: 'transit', sound: 'portal' },
       { at: duration * .43, shot: 'transit', sound: 'cross' },
       ...(destination === BEYOND_CURVE ? [{ at: duration * .62, shot: 'portal' }] : []),
-      { at: duration * .77, arrival: true, sound: 'arrival' },
+      { at: duration * .77, arrival: true, sound: 'arrival',
+        shot: destination === 'corrupted' ? 'citadel' : destination === BEYOND_CURVE ? 'mansion' : 'garage' },
     ],
   };
 }

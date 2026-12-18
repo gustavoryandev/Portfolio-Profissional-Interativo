@@ -36,9 +36,12 @@ function plane(width, height, x, y, radius, ratio) {
   return { x, y, rx, ry: radius, covers: Math.hypot(farX, farY * ratio) < rx * .75 };
 }
 
-function landscape(image, dimension) {
+// Arrivals face the Citadel itself. Departures start at the plaza fountain.
+// Keep the crowd and peripheral traffic outside the crop, even in reflections.
+function landscape(image, dimension, dock = false) {
   if (!image?.naturalWidth || image.hidden) return;
-  const [x, y, w, h] = dimension === 'corrupted' ? [.676, .245, .324, .69]
+  const [x, y, w, h] = dock ? [.115, .055, .78, .945]
+    : dimension === 'corrupted' ? [.676, .245, .324, .69]
     : dimension === BEYOND_CURVE ? [.01, .1, .72, .8] : [0, 0, 1, 1];
   return { image, x: x * image.naturalWidth, y: y * image.naturalHeight,
     w: w * image.naturalWidth, h: h * image.naturalHeight };
@@ -194,7 +197,7 @@ export function createFlightRenderer(trip, pictures = {}) {
   return (ctx, width, height, time, duration, low) => {
     const images = {
       origin: landscape(pictures.origin, origin),
-      destination: landscape(pictures.destination, destination),
+      destination: landscape(pictures.destination, destination, dock),
     };
     const pose = crossingAt(time, duration, extended);
     const { contact, travel, exit, exitZ, steady } = pose;

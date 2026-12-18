@@ -75,7 +75,7 @@
   content: '';
   background: linear-gradient(0deg, #09090df2, #09090d4a 23%, transparent 36%, #09090d14);
 }
-.beyond-transit:is([data-shot="garage"], [data-shot="mansion"]) .beyond-transit-field::after {
+.beyond-transit:is([data-shot="garage"], [data-shot="mansion"], [data-shot="citadel"]) .beyond-transit-field::after {
   background: linear-gradient(0deg, #09090df2, #09090d8a 27%, transparent 52%);
 }
 .beyond-transit .rick-transit-music { --primary: var(--flight-color); }
@@ -108,9 +108,13 @@
   .beyond-transit[data-landed] .beyond-transit-canvas {
     animation: flight-coast var(--settle-duration) ease-out both;
   }
+  .beyond-transit[data-shot="citadel"] .beyond-transit-canvas {
+    --coast-scale: 1.12;
+    transform-origin: 50% 34%;
+  }
   @keyframes flight-label { from { opacity: 0; transform: translateY(9px); } }
   @keyframes flight-landing { to { opacity: 0; } }
-  @keyframes flight-coast { to { transform: scale(1.027); } }
+  @keyframes flight-coast { to { transform: scale(var(--coast-scale, 1.027)); } }
 }
 .beyond-transit-caption h2 {
   max-width: 24ch;
