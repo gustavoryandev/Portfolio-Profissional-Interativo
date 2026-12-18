@@ -23,15 +23,16 @@ const discovery = {
 
 export function flightRoute({ destination, extended, quick }) {
   if (extended && destination === BEYOND_CURVE) return discovery;
-  const duration = destination === BEYOND_CURVE ? 1280
+  const duration = destination === BEYOND_CURVE ? 2500
     : destination === 'corrupted' ? (quick ? 2700 : 4050)
     : (quick ? 2500 : 3600);
   return {
     duration,
     cues: [
       { at: 0, shot: 'transit' },
-      { at: duration * .21, shot: destination === BEYOND_CURVE ? 'portal' : 'transit', sound: 'portal' },
+      { at: duration * .21, shot: 'transit', sound: 'portal' },
       { at: duration * .43, shot: 'transit', sound: 'cross' },
+      ...(destination === BEYOND_CURVE ? [{ at: duration * .62, shot: 'portal' }] : []),
       { at: duration * .77, arrival: true, sound: 'arrival' },
     ],
   };

@@ -1,224 +1,228 @@
-import { score } from './flightTimeline.js';
-import { TAU, mix, clamp, ease, noise, bloom, oval, disc, line, texture } from './flightArt.js';
+import { mix, ease, noise, shape, fill, line, drop, bloom } from './flightArt.js';
 
-// A miniature sky sealed inside a transparent shell. The ring crosses in
-// front of the equator but passes behind the north limb.
-export function worlds() {
-  return ['#39dcd7', '#fdad51', '#bc89ff', '#709cff', '#ffbf52', '#fed87c'].map((hue, n) =>
-    texture(192, ctx => {
-      ctx.translate(96, 96);
-      ctx.rotate(n * .6 - .7);
-      bloom(ctx, 0, 0, 95, hue + '68');
-      const ringed = n === 2 || n === 4;
-      if (ringed) {
-        oval(ctx, 0, 0, 82, 19, -.35);
-        line(ctx, hue + 'be', 1.4);
-      }
-      const g = ctx.createRadialGradient(-23, -23, 2, 0, 0, 61);
-      g.addColorStop(0, hue);
-      g.addColorStop(.37, '#443975');
-      g.addColorStop(.75, '#0b1029');
-      g.addColorStop(.94, hue + '9a');
-      g.addColorStop(1, '#fffade');
-      disc(ctx, 0, 0, 60, g);
-      line(ctx, '#fff9c7', 2);
-      ctx.save();
-      ctx.clip();
-      for (let j = 0; j < 292; j++) {
-        const r = 55 * noise(j + 70), a = r * (.075 + .023 * n) + j * Math.PI + noise(j) * 1.08;
-        const x = r * Math.cos(a), y = r * Math.sin(a) * (.44 + .09 * n);
-        if (j % 4 === 0) bloom(ctx, x, y, 15, hue + '37');
-        disc(ctx, x, y, .32 + noise(j + 800) ** 3 * 1.38, j % 5 ? hue + 'b9' : '#fffbe5');
-      }
-      bloom(ctx, 0, 0, 26, '#fffbdfbf');
-      if (n % 3 === 1) {
-        disc(ctx, 0, 0, 10, '#0d0a22');
-        line(ctx, '#fffbd1', 1.8);
-      } else {
-        disc(ctx, 0, 0, 4, '#ffffff');
-      }
-      ctx.restore();
-      if (ringed) {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 82, 19, -.35, 0, Math.PI);
-        line(ctx, '#fff6c4c9', 2);
-      }
-      ctx.beginPath();
-      ctx.arc(0, 0, 55, 3.6, 4.3);
-      line(ctx, '#fff8d9c9', 4);
-    }));
+// Bake distant clouds once. All nearer features are projected from world
+// coordinates, with a shared, gently curving path for the viewer's eyes.
+export function atmosphere() {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 512;
+  const ctx = tile.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#071426';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 84; i++) {
+    const a = i * 2.4;
+    const r = 28 + 240 * noise(i);
+    bloom(ctx, 256 + r * Math.cos(a), 256 + r * Math.sin(a),
+      40 + noise(i + 36) * 108, ['#004b6246', '#19ca7935', '#0b092bbd', '#6621ca51'][i % 4]);
+  }
+  bloom(ctx, 250, 256, 94, '#04f3a9a3');
+  return tile;
 }
 
-// Project a curved lattice in camera space. The two nearest meridians
-// peel apart first. Outlying worlds keep their own angular momentum.
-export function barrier(ctx, view, sprites) {
-  const { width, height, x, y, f, t, low } = view;
-  const open = ease(score.breach, score.beyond + 130, t);
-  const form = ease(score.thrust, score.align, t);
-  if (open === 1 || form === 0) return;
-  const approach = ease(score.thrust, score.hold + 250, t);
-  const focus = ease(score.hold, score.breach, t);
-  const arc = mix(.46, 1.55, form) + approach * 1.65 + focus * .28;
-  const scale = Math.min(width * .83, f) * arc;
-  const tilt = mix(-.48, .13, approach) - focus * .15;
-  const offset = (1 - approach) * .28;
-  const drift = .09 * Math.sin(t / 1380);
+const bendX = z => .36 * Math.sin(z * .86) + .13 * Math.sin(z * 1.27);
+const bendY = z => .24 * Math.cos(z * .89);
+
+function project(view, depth, a, r) {
+  const z = view.travel + depth;
+  const scale = view.f / depth;
+  return [
+    view.x + scale * ((bendX(z) - view.eyeX) * view.curvature + r * Math.cos(a)),
+    view.y + scale * ((bendY(z) - view.eyeY) * view.curvature + r * Math.sin(a)),
+  ];
+}
+
+// Build a surface along a twisting stream. Its two banks have different
+// depths and the moving, thinner crest shares the same projected vertices.
+function current(ctx, view, index, far) {
+  const { low, clock, f, x, y } = view;
+  const count = low ? 32 : 52;
+  const seed = index * 2.4;
+  const radius = .84 + noise(index + 5) * .73;
+  const pace = .39 + noise(index + 43) * .31;
+  const width = index % 3 ? .055 + .27 * noise(index) : .42;
+  const crest = [];
+  const body = [];
+  const light = [];
+  const streak = [];
+  for (let i = 0; i <= count; i++) {
+    const u = i / count;
+    // Sample more densely near the eye, where a small bend subtends a
+    // larger angle. Let the surrounding fluid part around the exit.
+    const d = mix(far, .49, u * (1.56 - .56 * u));
+    const z = view.travel + d;
+    const wave = Math.sin(1.33 * z - 1.2 * clock + seed);
+    const a = seed + .56 * z + .4 * wave - pace * clock + .16 * Math.cos(1.9 * z + seed);
+    const r = radius + .22 * wave + .13 * Math.sin(2.7 * z + seed + clock) + view.exit * .33;
+    const fringe = .047 * Math.sin(7 * z + seed - 2 * clock);
+    const w = width * (.73 + .28 * Math.cos(z * 2 + seed) + fringe) * ease(0, .25, u);
+    const j = 2 * count + 1 - i;
+    const inside = project(view, d, a, r - w);
+    body[i] = inside;
+    body[j] = project(view, d + w, a + w * .78, r + w);
+    crest[i] = inside;
+    crest[j] = project(view, d, a + .17 * w, r - w * (.57 + 4 * fringe));
+    light.push(inside);
+    if (u > .48) streak.push(project(view, d, a + .3 * w, r + w * (.15 + 6 * fringe)));
+  }
+  const violet = index % 5 === 1;
+  const kind = violet ? 2 : index % 2;
+  let shade = view.shades[kind];
+  if (!shade) {
+    shade = ctx.createRadialGradient(x, y, .06 * f, x, y, f * .86);
+    shade.addColorStop(0, '#00153442');
+    shade.addColorStop(.42, violet ? '#7736bfc7' : index % 2 ? '#1dbd4bbe' : '#007a73da');
+    shade.addColorStop(.85, violet ? '#380e5ce9' : '#022e34de');
+    shade.addColorStop(1, '#080e28ed');
+    view.shades[kind] = shade;
+  }
+  shape(ctx, body);
+  fill(ctx, shade);
+  shape(ctx, crest);
+  fill(ctx, violet ? '#ac73ff96' : index % 2 ? '#94ff26bf' : '#07ff9296');
+  const shine = violet ? '#eeafff' : '#d4ff78';
+  for (const path of low ? [light] : [light, streak]) {
+    ctx.beginPath();
+    ctx.moveTo(...path[0]);
+    for (let i = 1; i < path.length; i++) ctx.lineTo(...path[i]);
+    if (!low && path === light) line(ctx, shine + '20', 9);
+    line(ctx, shine + (path === light ? 'd9' : '77'), index % 3 === 0 ? 2.2 : .94);
+  }
+  if (index % 3 === 0) {
+    for (let i = 0; i < streak.length; i += 2) {
+      const [px, py] = streak[i];
+      const r = .5 + noise(i + index) * 4 * i / streak.length;
+      drop(ctx, px + r * Math.sin(i + clock) * 6, py + r * Math.cos(seed + i) * 4, r, shine + 'cd');
+    }
+  }
+}
+
+// The curved boundary is made out of windows into the two environments.
+// Unlike a sky of stars, a window changes its view as the eye passes it.
+function windowInto(ctx, photo, x, y, size, angle, offset, gold) {
+  if (!photo || size < .8) return;
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.globalAlpha = form * (1 - open ** 3) * (1 - .64 * ease(score.hold, score.hold + 1080, t) * (1 - ease(score.breach - 85, score.breach + 70, t)));
-  const projection = (u, v) => {
-    const z = 1 + .67 * u * u;
-    return [scale * ((u + offset) / z + v * drift), scale * (v / z + .29 * u * u - offset * .22)];
-  };
-  const rows = low ? 4 : 6;
-  const cols = low ? 7 : 10;
-  const dx = 1.18 / cols;
-  const dy = .57 / rows;
-  const bright = ease(score.align, score.hold, t);
-  const arr = [];
-  for (const sign of [-1, 1]) {
+  ctx.rotate(angle);
+  ctx.scale(size, size);
+  ctx.beginPath();
+  ctx.moveTo(-1, -.12);
+  ctx.quadraticCurveTo(-.66, -.95, .34, -.7);
+  ctx.quadraticCurveTo(1.5, -.48, .71, .41);
+  ctx.quadraticCurveTo(.22, .94, -.51, .63);
+  ctx.quadraticCurveTo(-1.14, .38, -1, -.12);
+  ctx.closePath();
+  const color = gold ? '#ffce42' : '#75ffb7';
+  line(ctx, color + '38', .23);
+  line(ctx, color, .075);
+  ctx.clip();
+  ctx.rotate(-angle * .66);
+  const side = Math.min(photo.h, photo.w) * (.61 + .39 * offset);
+  ctx.drawImage(photo.image, photo.x + (photo.w - side) * offset, photo.y + (photo.h - side) * (1 - offset),
+    side, side, -1.12, -1.12, 2.24, 2.24);
+  const glass = ctx.createRadialGradient(0, 0, .03, 0, 0, 1);
+  glass.addColorStop(0, gold ? '#fff377a0' : '#15254321');
+  glass.addColorStop(.68, gold ? '#af600830' : '#005b4a66');
+  glass.addColorStop(1, color + 'dd');
+  ctx.fillStyle = glass;
+  ctx.fillRect(-1.2, -1.2, 2.4, 2.4);
+  drop(ctx, -.38, -.46, .042, '#fbffffdc', 3.3, -.37);
+  drop(ctx, -.6, -.32, .037, '#ffffffea');
+  ctx.restore();
+}
+
+function drift(ctx, view, images) {
+  const { travel, low, width, height, clock, f } = view;
+  // A fixed depth lattice keeps every droplet on its own continuous path.
+  // Wrap only beyond the near plane, where its projection is offscreen.
+  for (let i = 0; i < (low ? 85 : 155); i++) {
+    const window = i < 5;
+    const speed = window ? 1 : .64 + noise(i + 51) * .64;
+    const d = 7 - ((travel * speed + 7 * noise(i + 33)) % 7);
+    if (d < .25) continue;
+    const a = i * 2.4 + .46 * (travel + d) - clock * .73;
+    const [x, y] = project(view, d, a, .84 + .63 * noise(i + 111));
+    const r = f * (window ? .23 : .002 + .017 * noise(i) ** 4) / d;
+    if (x < -r || x > width + r || y < -r || y > height + r) continue;
+    ctx.globalAlpha = ease(7, 5.2, d) * ease(.25, .64, d);
+    if (window) {
+      windowInto(ctx, i % 2 ? images.origin : images.destination, x, y, r, .48 * Math.sin(a),
+        .5 + .35 * Math.cos(d + i), false);
+    } else {
+      const tangent = Math.atan2(y - view.y, x - view.x) + .49;
+      drop(ctx, x, y, r, i % 3 ? '#caff81' : '#70ffd7', 1 + 1.4 / d, tangent);
+      if (r > 3) drop(ctx, x, y, r * .64, '#078761');
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Fractures subdivide as the eye passes them. Adjacent faces share an
+// edge but peel away in depth, carrying slivers of the original world.
+function fractures(ctx, view, origin) {
+  const { width, height, f, low, clock, travel, contact } = view;
+  const strength = ease(.35, 1, contact) * (1 - ease(3.5, 5.1, travel));
+  if (!strength) return;
+  ctx.save();
+  for (let i = 0; i < (low ? 6 : 9); i++) {
+    const depth = 3.2 + 2.9 * noise(i + 39) - travel;
+    if (depth < .34) continue;
+    const angle = i * 2.4 + .1 * clock;
+    const [x, y] = project(view, depth, angle, .84 + .52 * noise(i + 11));
+    const size = f * (.17 + .28 * noise(i + 42)) / depth;
+    if (x < -2 * size || x > width + 2 * size || y < -2 * size || y > height + 2 * size) continue;
+    const light = ['#ff98ed', '#85faff', '#a6ff75'][i % 3];
     ctx.save();
-    ctx.translate(sign * open * width * .94, -open * f * .2);
-    ctx.rotate(sign * open * .35);
-    const wall = ctx.createLinearGradient(0, -scale * .54, 0, scale * .51);
-    wall.addColorStop(0, '#5440b100');
-    wall.addColorStop(.35, '#4c5dbe69');
-    wall.addColorStop(.52, '#c99aff54');
-    wall.addColorStop(1, '#157fa600');
-    ctx.beginPath();
-    ctx.moveTo(...projection(0, -.57));
-    for (let i = 1; i <= cols; i++) ctx.lineTo(...projection(i * sign * dx, -.57));
-    for (let i = cols; i >= 0; i--) ctx.lineTo(...projection(i * sign * dx, .57));
-    ctx.fillStyle = wall;
-    ctx.fill();
-    ctx.beginPath();
-    for (let i = 0; i <= cols; i++) {
-      const u = i * sign * dx;
-      ctx.moveTo(...projection(u, -.57));
-      ctx.lineTo(...projection(u, .57));
-    }
-    for (let j = -rows; j <= rows; j++) {
-      ctx.moveTo(...projection(0, j * dy));
-      for (let i = 1; i <= cols; i++) ctx.lineTo(...projection(sign * i * dx, j * dy));
-    }
-    line(ctx, '#a7edff35', .9);
-    for (let lane = -2; lane <= 2; lane++) {
+    ctx.translate(x, y);
+    ctx.rotate(angle + .6 * Math.sin(clock * 1.7 + i));
+    ctx.scale(size, size);
+    ctx.globalAlpha = strength * ease(.34, 1.2, depth);
+    const facets = (x, y, r, level) => {
       ctx.beginPath();
-      for (let k = 0; k <= 88; k++) {
-        const u = sign * k / 75;
-        const v = (.28 + lane * .032) * Math.sin(u * 5.3 + offset * 6);
-        const p = projection(u, v);
-        if (k === 0) ctx.moveTo(...p);
-        else ctx.lineTo(...p);
-      }
-      if (!lane) line(ctx, '#ffbc4b48', 11);
-      line(ctx, lane % 2 ? '#ffca6abb' : '#fff0be', lane === 0 ? 2.2 : .8);
-    }
-    for (let j = -rows; j < rows; j++) {
-      for (let i = cols - 1; i >= 0; i--) {
-        const key = 100 + i + j * 23 + sign * 780;
-        const u = sign * (i + .5) * dx;
-        const v = (j + .5) * dy;
-        const [px, py] = projection(u, v);
-        const r = scale * dy * (.24 + noise(key) * .46) / (1 + u * u);
-        if (Math.abs(px) > width * .81 + r || Math.abs(py) > height * .86 + r) continue;
-        const wave = Math.sin(t * .003 + u * 6 - v * 4);
-        const hot = bright * Math.exp(-Math.hypot(u, v) * 2.5);
-        if (noise(key + 19) < .39 || (low && i % 2 && j % 2)) {
-          disc(ctx, px, py, 1 + .8 * wave, '#d0ecf6');
-          continue;
-        }
+      ctx.moveTo(x - r, y);
+      ctx.lineTo(x + .7 * r, y - .58 * r);
+      ctx.lineTo(x + .32 * r, y + .44 * r);
+      ctx.closePath();
+      if (level === 2 && origin) {
         ctx.save();
-        ctx.globalAlpha *= .68 + .25 * wave + hot * .07;
-        const type = Math.floor(noise(key + 32) * 4);
-        ctx.translate(px, py);
-        ctx.rotate(key * .73 + t * .00015);
-        ctx.drawImage(sprites[type], -r, -r, r * 2, r * 2);
-        if (hot > .23) {
-          ctx.globalAlpha *= ease(.23, .61, hot);
-          ctx.drawImage(sprites[[1,4,5][Math.abs(key) % 3]], -r, -r, r * 2, r * 2);
-        }
+        ctx.clip();
+        ctx.globalAlpha *= .6;
+        const cut = Math.min(origin.w, origin.h) * .67;
+        ctx.drawImage(origin.image, origin.x + (origin.w - cut) * noise(i),
+          origin.y + (origin.h - cut) * noise(i + 3), cut, cut, -1, -1, 2, 2);
         ctx.restore();
       }
-    }
+      fill(ctx, light + '35');
+      line(ctx, light + 'c4', .012);
+      if (level > 0) {
+        facets(x + .67 * r, y + .09 * r, r * .38, level - 1);
+        facets(x + .31 * r, y - .58 * r, r * .45, level - 1);
+      }
+    };
+    facets(0, 0, 1, 2);
     ctx.restore();
   }
-
-  // At first the damage is confined to hairline paths between worlds.
-  // The same vertices define independent shards at the downbeat.
-  const crack = ease(score.fracture, score.hold, t);
-  if (crack > 0) {
-    const count = low ? 11 : 17;
-    const travel = Math.max(0, (t - score.breach) / 890);
-    for (let i = 0; i < count; i++) {
-      const angle = TAU * (i + .22 * noise(i)) / count;
-      let px = 0, py = 0;
-      const radius = f * (.26 + noise(i + 93) * .58);
-      for (let j = 1; j <= 7; j++) {
-        const a = angle + .37 * (noise(37 * i + j) - .5);
-        const d = radius * Math.min(crack, j / 7);
-        const qx = Math.cos(a) * d, qy = Math.sin(a) * d;
-        arr.push([px, py, qx, qy, i * 7 + j]);
-        px = qx; py = qy;
-        if (j / 7 >= crack) break;
-      }
-    }
-    ctx.beginPath();
-    for (const [ax, ay, bx, by, id] of arr) {
-      const k = 1 + travel * (1 + noise(id) * 10);
-      ctx.moveTo(ax * k, ay * k);
-      ctx.lineTo(bx * k, by * k);
-    }
-    line(ctx, '#fa830e42', 6);
-    line(ctx, '#ffe598', 1.2);
-    if (travel > 0) {
-      for (const [ax, ay, bx, by, id] of arr) {
-        const d = f * travel * (.21 + noise(id + 61) * 1.18);
-        const angle = Math.atan2(by, bx) + .23 * travel;
-        ctx.save();
-        ctx.translate(ax + Math.cos(angle) * d, ay + Math.sin(angle) * d);
-        ctx.rotate(travel * (noise(id + 21) - .5) * 11);
-        ctx.scale(1 + travel, Math.cos(travel * 9 + id));
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(bx - ax, by - ay);
-        ctx.lineTo((ax - bx) * .25 - (by - ay) * .47, (bx - ax) * .38);
-        ctx.closePath();
-        ctx.fillStyle = ['#ffcd63cb', '#55467bac', '#80cfdf8e'][id % 3];
-        ctx.fill();
-        line(ctx, '#ffe7a9', 1.1);
-        ctx.restore();
-      }
-    }
-  }
   ctx.restore();
 }
 
-export function shockwave(ctx, x, y, f, t) {
-  const gather = ease(score.fracture, score.hold, t);
-  const hold = ease(score.hold, score.breach, t);
-  const burst = clamp((t - score.breach) / 910);
-  if (!gather || burst === 1) return;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(-.12 + burst * .18);
-  const r = f * (.008 + gather * .082 * (1 - hold) + burst ** .57 * .93);
-  const peak = ease(score.breach - 85, score.breach, t) * (1 - burst);
-  ctx.globalAlpha = gather * (1 - burst * burst);
-  bloom(ctx, 0, 0, r * 1.99, peak ? '#ffb63290' : '#ffb6324d');
-  // A jagged lightning seam, visually distinct from the later gold doorway.
-  for (const sign of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let i = 1; i <= 16; i++) {
-      const offset = (noise(i + 30 * sign) - .5) * .12;
-      ctx.lineTo(r * (offset + .15 * sign * i / 16), r * sign * i / 16);
-    }
-    line(ctx, '#ffca7066', 5 + peak * 7);
-    line(ctx, '#fffde0', 1 + peak * 3);
+export function between(ctx, view, images, clouds) {
+  const { width, height, x, y, f, low, travel } = view;
+  view.eyeX = bendX(travel);
+  view.eyeY = bendY(travel);
+  view.curvature = 1 - .92 * view.exit;
+  view.shades = [];
+  const size = Math.max(width, height) * 1.58;
+  if (clouds) ctx.drawImage(clouds, x - size / 2, y - size / 2, size, size);
+  else {
+    ctx.fillStyle = '#07263b';
+    ctx.fillRect(0, 0, width, height);
   }
-  ctx.scale(1, .021 + peak * .09);
-  bloom(ctx, 0, 0, f * (.22 + peak * .88), '#fff5b8');
+  for (let i = 0; i < (low ? 10 : 15); i++) current(ctx, view, i, 8.5 + noise(i) * 4);
+  const [throatX, throatY] = project(view, 7, 0, 0);
+  bloom(ctx, throatX, throatY, f * .38, '#041029ca');
+  ctx.save();
+  bloom(ctx, throatX, throatY, f * .29, '#21ffb897');
+  bloom(ctx, throatX, throatY, f * .09, '#baff41a6');
   ctx.restore();
+  fractures(ctx, view, images.origin);
+  drift(ctx, view, images);
 }

@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flightQuality, flightRoute, monitorFlightFrames, score } from '../src/components/rick/flightTimeline.js';
+import { crossingAt } from '../src/components/rick/curveFlight.js';
 
-test('spaceflight, the breach and the first-person crossing have separate musical cues', () => {
+test('the Curve, the breach and the final threshold keep their musical cues', () => {
   const { cues, duration } = flightRoute({ destination: 'beyond-curve', extended: true });
   assert.deepEqual(cues.map(({ at, shot }) => [at, shot ?? 'arrival']), [
     [0, 'detected'], [1010, 'curve'], [3400, 'instability'], [7430, 'rupture'],
@@ -17,7 +18,7 @@ test('spaceflight, the breach and the first-person crossing have separate musica
 test('repeat trips cross on foot, reach one destination and never start an engine', () => {
   for (const destination of ['lab', 'corrupted', 'beyond-curve']) {
     const { cues, duration } = flightRoute({ destination, quick: true });
-    if (destination === 'beyond-curve') assert.equal(duration, 1280);
+    if (destination === 'beyond-curve') assert.equal(duration, 2500);
     else {
       const first = flightRoute({ destination, quick: false });
       assert.ok(duration >= 2500 && duration < first.duration);
@@ -25,6 +26,38 @@ test('repeat trips cross on foot, reach one destination and never start an engin
     }
     assert.deepEqual(cues.map(c => c.sound).filter(Boolean), ['portal', 'cross', 'arrival']);
     assert.equal(cues.filter(c => c.arrival).length, 1);
+  }
+});
+
+test('the eye crosses two planes in order and sees the destination before arrival', () => {
+  for (const destination of ['lab', 'corrupted', 'beyond-curve']) {
+    for (const quick of [true, false]) {
+      const extended = destination === 'beyond-curve' && !quick;
+      const { cues, duration } = flightRoute({ destination, quick, extended });
+      const pose = time => crossingAt(time, duration, extended);
+      let previous = pose(0);
+      assert.equal(previous.open, 0);
+      let inside = 0;
+      for (let i = 1; i <= 200; i++) {
+        const next = pose(duration * i / 200);
+        assert.ok(next.entryZ > 0 && next.entryZ <= previous.entryZ);
+        assert.ok(next.exitZ > 0 && next.exitZ <= previous.exitZ);
+        assert.ok(next.travel >= previous.travel);
+        assert.ok(next.aperture >= previous.aperture && next.aperture <= next.exit);
+        if (next.contact === 1 && next.exit === 0) inside++;
+        if (next.exit > 0) assert.equal(next.contact, 1);
+        previous = next;
+      }
+      assert.ok(inside >= 20);
+      assert.equal(previous.steady, 1);
+      const arrival = cues.find(cue => cue.arrival).at;
+      assert.equal(pose(arrival - 50).exit, 1);
+      assert.ok(pose(arrival - 50).aperture > .98);
+      if (destination === 'beyond-curve') {
+        const portal = cues.find(cue => cue.shot === 'portal');
+        assert.equal(pose(portal.at).contact, 1);
+      }
+    }
   }
 });
 
